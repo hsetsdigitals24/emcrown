@@ -37,18 +37,19 @@ export default function Navigation({ content, contact }: { content: NavigationCo
       <details className="navigation-mobile xl:hidden">
         <summary className="navigation-link hamburger-toggle cursor-pointer" aria-label={content.menuLabel}><span className="hamburger-icon" aria-hidden="true"><span /><span /><span /></span><span className="sr-only">{content.menuLabel}</span></summary>
         <div className="menu-backdrop" aria-hidden="true" />
-        <ul className="navigation-mobile-panel">{content.home && <li><Link className="navigation-link navigation-home" href={content.home.href}>{content.home.label}</Link></li>}{content.items.map((item) => <li key={item.href}>
+        <ul className="navigation-mobile-panel">
+          <li className="navigation-drawer-close"><button type="button" className="navigation-link" aria-label={`Close ${content.menuLabel.toLowerCase()}`} data-close-navigation><span aria-hidden="true">×</span></button></li>
+          {content.home && <li><Link className="navigation-link navigation-home" href={content.home.href}>{content.home.label}</Link></li>}{content.items.map((item) => <li key={item.href}>
           {item.previews?.length ? <details className="mobile-submenu">
             <summary className="navigation-link">{item.label}<NavIcon dropdown /></summary>
             <div className="mobile-submenu-links"><Link className="navigation-link" href={item.href}>{content.viewAllLabel ?? item.label}</Link>
               {item.previews.map((preview) => <Link key={preview.href} className="navigation-link" href={preview.href}>{preview.photo && <Image src={preview.photo} alt="" width={48} height={56} className="navigation-physician-photo" unoptimized referrerPolicy="no-referrer" />}<span>{preview.label}</span></Link>)}
             </div>
           </details> : <Link className="navigation-link" href={item.href}>{item.label}<NavIcon /></Link>}
-        </li>)}</ul>
+        </li>)}
+          <li className="navigation-drawer-booking"><NavigationBookingLink link={content.booking} /></li>
+        </ul>
       </details>
     </nav></NavigationShadow>
-    <div data-cms-group="navigation" className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-4 border-t border-border bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] xl:hidden">
-      <NavigationBookingLink link={content.booking} />
-    </div>
   </>;
 }

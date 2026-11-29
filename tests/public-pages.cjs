@@ -46,6 +46,7 @@ const available = renderToStaticMarkup(React.createElement(InsurancePlans, { set
 assert.match(available, /\[APPROVED PLAN\]/);
 const locations = renderToStaticMarkup(React.createElement(PracticeLocations, { practice:PRACTICE }));
 assert.doesNotMatch(locations, /Jensen Beach/);
+assert.doesNotMatch(locations, /Free parking|ADA accessible/);
 assert.match(locations, /www.google.com\/maps/);
 assert.equal(PRACTICE.locations.length, 1);
 assert.equal(PRACTICE.locationSelectorEnabled, false);
@@ -84,10 +85,13 @@ async function checkRoutes() {
   assert.match(rendered, /Published fixture/);
   assert.match(rendered, /href="\/physicians\/published-fixture"/);
   const cmsHome = CMS_DEFINITIONS.find(entry => entry.path === '/');
+  for (const prefix of ['principles.', 'insurance.items.']) assert.ok(!cmsHome.fields.some(field => field.key.startsWith(prefix)), `Retired homepage CMS fields remain: ${prefix}`);
+  for (const key of ['insurance.subheading', 'location.badges']) assert.ok(!cmsHome.fields.some(field => field.key === key), `Retired homepage CMS field remains: ${key}`);
   const cmsHomeValues = { ...cmsHome.initial, 'about.buttonLabel': 'CMS about action', 'insurance.buttonLabel': 'CMS insurance action', 'physicians.labels.profile': 'CMS profile action' };
   const cmsHomeHtml = renderToStaticMarkup(React.createElement(HomeContent, { content: applyContent(HOME_SEED, cmsHomeValues), records: [record] }));
   for (const label of ['CMS about action', 'CMS insurance action', 'CMS profile action']) assert.ok(cmsHomeHtml.includes(label));
   assert.doesNotMatch(cmsHomeHtml, /stock imagery|not emcrown staff|demonstration|website demo/i);
+  assert.doesNotMatch(cmsHomeHtml, /Our approach|Please bring to each appointment|Free parking|ADA accessible/);
   const { Window } = await import('happy-dom');
   const cmsWindow = new Window();
   cmsWindow.document.body.innerHTML = cmsHomeHtml;
@@ -115,6 +119,7 @@ async function checkRoutes() {
     const html = renderToStaticMarkup(React.createElement(SiteLayout, {navigation:SITE_NAVIGATION,footer:SITE_FOOTER}, await PublishedPage((await route.default()).props)));
     assert.equal((html.match(/<h1 /g)||[]).length,1,path);
     assert.equal((html.match(/<main /g)||[]).length,1,path);
+    assert.doesNotMatch(html, /pb-24/);
     assert.doesNotMatch(html,/\[(?:SERVICE NAME|ARTICLE TITLE|APPROVED PRIVACY|PRACTICE INTRODUCTION)/);
     const metadata = await route.generateMetadata();
     assert.equal(metadata.robots.index,false,path);
@@ -125,6 +130,7 @@ async function checkRoutes() {
       assert.match(html, /src="https:\/\/www.google.com\/maps\?/);
     } else assert.doesNotMatch(html, /<iframe/);
     if (path==='contact') { assert.doesNotMatch(html,/<form/); assert.match(html,/href="tel:/); assert.doesNotMatch(html,/href="mailto:/); }
+    if (path==='contact') assert.doesNotMatch(html, /Free parking|ADA accessible/);
   }
   for (const [family, entries] of [['services',SERVICE_ENTRIES],['physicians',PHYSICIAN_ENTRIES],['resources',ARTICLE_ENTRIES]]) {
     const route = require(`../src/app/(public)/${family}/[slug]/page.tsx`);

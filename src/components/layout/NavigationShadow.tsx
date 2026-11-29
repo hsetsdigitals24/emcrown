@@ -47,7 +47,16 @@ export default function NavigationShadow({ children }: { children: ReactNode }) 
     }
     if (event.key === "Escape" && ref.current) closeDisclosures(ref.current, true);
   }} onClick={(event) => {
-    if (event.target instanceof Element && (event.target.closest("a") || event.target.closest(".menu-backdrop")) && ref.current) closeDisclosures(ref.current);
+    if (!(event.target instanceof Element) || !ref.current) return;
+    if (event.target.closest("[data-close-navigation]")) {
+      const mobile = ref.current.querySelector<HTMLDetailsElement>(".navigation-mobile");
+      if (mobile) {
+        mobile.open = false;
+        mobile.querySelector<HTMLElement>(":scope > summary")?.focus();
+      }
+      return;
+    }
+    if (event.target.closest("a, .menu-backdrop")) closeDisclosures(ref.current);
   }} onFocusCapture={(event) => {
     const details = event.target.closest<HTMLDetailsElement>(".navigation-disclosure");
     if (details && ref.current && !details.open) { closeDisclosures(ref.current); details.open = true; }

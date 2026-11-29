@@ -6,6 +6,7 @@ export type HomeItem = {
   image?: { src: string; label: string };
 };
 export type HomeBlock = SectionContent & { items: HomeItem[] };
+export type InsuranceContent = Pick<SectionContent, "id" | "status" | "isMock" | "eyebrow" | "headline" | "highlightedPhrase" | "body" | "buttonLabel" | "buttonLink">;
 export type HeroContent = HomeBlock & {
   photoLabel: string; chip: string;
   notice: string; imageCaption: string;
@@ -23,6 +24,6 @@ export type TestimonialsContent = HomeBlock & {
 };
 export type LocationContent = HomeBlock & {
   mapLabel: string; address: string; phone: ContentLink; hours: string;
-  detailsLabel: string; badges: string[]; directions: ContentLink;
+  detailsLabel: string; directions: ContentLink;
 };
 export type FaqContent = HomeBlock & { questions: Array<{ id: string; question: string; answer: string }> };

@@ -14,7 +14,6 @@ export default function Hero({ content }: { content: HeroContent }) {
         <Heading as="h1" display id="hero-heading" highlightedPhrase={content.highlightedPhrase}
           cmsFields={{ headline: "hero.headline", highlightedPhrase: "hero.highlightedPhrase" }}>{content.headline}</Heading>
         {content.subheading && <p className="reference-hero-subheading" data-cms-field="hero.subheading">{content.subheading}</p>}
-        <p className="reference-hero-body" data-cms-field="hero.body">{content.body}</p>
         <div className="reference-actions" data-cms-field="hero.buttonLabel"><Button purpose="primary" bookingAction href={content.buttonLink}>{content.buttonLabel}<span aria-hidden="true">›</span></Button></div>
     </div></Container>
   </section>;

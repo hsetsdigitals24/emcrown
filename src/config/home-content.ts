@@ -1,13 +1,13 @@
 // Shared CMS templates: homepage copy follows the supplied Physician Services document.
 import { PRACTICE } from "@/config/practice";
-import type { AboutContent, HomeBlock, BookingStepsContent, HeroContent, PhysicianContent, TestimonialsContent, LocationContent, FaqContent } from "@/types/home";
+import type { AboutContent, HomeBlock, BookingStepsContent, HeroContent, PhysicianContent, TestimonialsContent, LocationContent, FaqContent, InsuranceContent } from "@/types/home";
 function block(id: string, eyebrow: string, headline: string, highlightedPhrase: string, body = ""): HomeBlock {
   return { id, status: "draft", isMock: true, eyebrow, headline, highlightedPhrase,
     subheading: "", body, buttonLabel: "", buttonLink: "", items: [] };
 }
 export const HERO: HeroContent = {
   ...block("home", "", "Need to see", "a doctor?",
-    "We offer access to experienced physicians who listen to provide you with the personalized attention you deserve at every visit."),
+    ""),
   subheading: "Walk-Ins & Same Day available at EmCrown Physician Services",
   buttonLabel: "Book an appointment", buttonLink: "/book",
   photoLabel: "People talking during a consultation",
@@ -19,14 +19,6 @@ export const HERO: HeroContent = {
     { id: "trust-1", title: "Free parking", description: "" },
     { id: "trust-2", title: "ADA accessible", description: "" },
     { id: "trust-3", title: "Get to know your physician", description: "" },
-  ],
-};
-export const PRINCIPLES: HomeBlock = {
-  ...block("mission", "Our approach", "Compassionate and personalized care", ""),
-  items: [
-    { id: "principle-1", title: "Physicians that listen and care", description: "Experienced physicians who listen and provide the personalized attention you deserve at every visit.", link: { label: "About us", href: "/about" } },
-    { id: "principle-2", title: "Comprehensive care for adults", description: "From preventive check-ups to managing ongoing health concerns, our team is here to keep you healthy at every stage of life.", link: { label: "Our services", href: "/services" } },
-    { id: "principle-3", title: "Walk-Ins & Same Day", description: "Need to see a doctor? Walk-Ins & Same Day available at EmCrown Physician Services.", link: { label: "Book an appointment", href: "/book" } },
   ],
 };
 export const ABOUT: AboutContent = {
@@ -77,14 +69,11 @@ export const TESTIMONIALS: TestimonialsContent = {
     attribution: "", label: "",
   })),
 };
-export const INSURANCE: HomeBlock = {
-  ...block("insurance", "Insurance", "Let’s make care", "more accessible",
-    "We work with a wide range of insurance providers to make care more accessible. Please contact us ahead of your appointment to verify your plan."),
-  subheading: "Please bring to each appointment", buttonLabel: "Verify your insurance", buttonLink: "/insurance",
-  items: [
-    { id: "insurance-card", title: "Your insurance card", description: "" },
-    { id: "insurance-id", title: "A valid photo ID", description: "" },
-  ],
+export const INSURANCE: InsuranceContent = {
+  id: "insurance", status: "draft", isMock: true, eyebrow: "Insurance",
+  headline: "Let’s make care", highlightedPhrase: "more accessible",
+  body: "We work with a wide range of insurance providers to make care more accessible. Please contact us ahead of your appointment to verify your plan.",
+  buttonLabel: "Verify your insurance", buttonLink: "/insurance",
 };
 export const LOCATION: LocationContent = {
   ...block("contact", "Contact us", "We’re here for", "your next visit",
@@ -94,7 +83,6 @@ export const LOCATION: LocationContent = {
   address: PRACTICE.locations[0].address,
   phone: PRACTICE.phone,
   hours: PRACTICE.locations[0].hours, detailsLabel: "YOUR VISIT",
-  badges: ["Free parking", "ADA accessible"],
   directions: { label: "Get directions", href: "https://www.google.com/maps/search/?api=1&query=2309%20NW%20Federal%20Highway%20Stuart%20FL%2034994" },
 };
 export const FAQ: FaqContent = {

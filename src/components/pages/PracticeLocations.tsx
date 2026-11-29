@@ -7,8 +7,6 @@ function LocationDetails({ location, copy: CONTACT_COPY }: { location: PracticeL
   return <div className="public-location-layout"><PracticeMap address={location.address} label={location.mapLabel} />
     <div className="location-details"><address>{location.address}</address><dl className="space-y-4">
       <div><dt>{CONTACT_COPY.hours}</dt><dd>{location.hours}</dd></div>
-      <div><dt>{CONTACT_COPY.parking}</dt><dd>{location.parking}</dd></div>
-      <div><dt>{CONTACT_COPY.accessibility}</dt><dd>{location.accessibility}</dd></div>
     </dl><a className="inline-flex min-h-target items-center gap-3 text-primary" href={location.directions.href}>{location.directions.label}<span aria-hidden="true">↗</span></a></div>
   </div>;
 }

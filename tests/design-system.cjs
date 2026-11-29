@@ -51,7 +51,7 @@ const SiteLayout = require('../src/components/layout/SiteLayout.tsx').default;
 const { SITE_NAVIGATION, SITE_FOOTER } = require('../src/config/site-shell.ts');
 const home = renderToStaticMarkup(React.createElement(SiteLayout, { navigation: SITE_NAVIGATION, footer: SITE_FOOTER }, React.createElement(Home, {content:HOME_SEED})));
 const sections = [...home.matchAll(/<section id="([^"]+)"/g)].map((match) => match[1]);
-assert.deepEqual(sections, ['home','mission','about','services','physicians','insurance','contact','next-step']);
+assert.deepEqual(sections, ['home','about','services','physicians','insurance','contact','next-step']);
 assert.equal((home.match(/<h1 /g) || []).length, 1);
 const Hero = require('../src/components/home/Hero.tsx').default;
 const hero = renderToStaticMarkup(React.createElement(Hero, { content: HOME_SEED.hero }));
@@ -59,6 +59,7 @@ assert.equal((hero.match(/<a /g) || []).length, 1);
 assert.doesNotMatch(hero, /<figcaption|editorial-trust|Call us|Free parking|ADA accessible/);
 assert.doesNotMatch(hero, /Compassionate and personalized care|reference-eyebrow/);
 assert.doesNotMatch(home, /href="tel:|editorial-mobile-call/);
+assert.doesNotMatch(home, /Our approach|Please bring to each appointment|Free parking|ADA accessible|pb-24/);
 assert.deepEqual([SITE_NAVIGATION.home, ...SITE_NAVIGATION.items].map(item => item.label), ['Home','About Us','Our Services','Appointment','Contact Us']);
 
 assert.equal((home.match(/class="faq-item"/g) || []).length, 0);
