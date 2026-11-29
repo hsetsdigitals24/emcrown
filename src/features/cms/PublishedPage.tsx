@@ -16,5 +16,5 @@ export default async function PublishedPage({ path }: { path: string }) {
       return [entry.path, values === undefined ? findDefinition(entry.path)!.initial : values] as const;
     }),
   ]);
-  return <PageContent path={path} values={values} siteValues={siteValues} context={Object.fromEntries(context)} physicianRecords={path === "/" ? await publicPhysicianPreview() : undefined} />;
+  return <PageContent path={path} values={values} siteValues={siteValues} context={Object.fromEntries(context)} physicianRecords={path === "/" || path === "/about" ? await publicPhysicianPreview() : undefined} />;
 }

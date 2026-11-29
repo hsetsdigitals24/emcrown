@@ -1,18 +1,6 @@
 // Shared editorial drafts: patient-facing copy without unverified practice claims.
 import { mockPage, mockSection, pageImage } from "@/config/pages/helpers";
 import type { InsuranceConfig } from "@/types/public";
-const about = mockPage("/about", "About Emcrown Physician Services", "Care starts with", "a conversation.", "Get to know Emcrown Physician Services, explore our physicians and find practical information to help you prepare for a visit.");
-export const ABOUT_PAGE = {
-  ...about,
-  hero: { ...about.hero, image: pageImage("/media/hero-care.jpg", "A clinician taking a blood pressure reading"), buttonLabel: "Meet our physicians", buttonLink: "/physicians" },
-  sections: [
-    { ...mockSection("about-story", "Start with what matters to you", "You bring more than a reason for an appointment. You bring your daily routine, your concerns and your own experience of your health. Our aim is to make room for that perspective, so conversations about care begin with you."), image: pageImage("/media/hero-consultation.jpg", "A consultation around a table") },
-    mockSection("about-mission", "Understanding is part of care", "Medical decisions can raise new questions. We believe people should feel able to ask what an option means, why it is being discussed and what the next step involves. Clear language and an open conversation are at the heart of the experience we want to offer."),
-    { ...mockSection("about-certifications", "Get to know your physician", "Choosing a physician is a personal decision. Explore our published profiles to learn about each physician’s background and areas of care. If you are unsure who to see, contact the practice before requesting an appointment."), buttonLabel: "Explore our physicians", buttonLink: "/physicians" },
-    mockSection("about-awards", "A little preparation makes a difference", "Write down the questions you want to discuss and keep any appointment instructions together. Our visit guides explain how to prepare, what to ask about coverage and which practical details to confirm before you travel."),
-    mockSection("about-affiliations", "Take the next step at your pace", "Browse our physicians, read the visit information or call with a practical question. You do not need to know every answer before you get in touch. Start with the question you have today."),
-  ],
-};
 export const SERVICES_PAGE = mockPage("/services", "Services and visit guidance", "Find your", "next step in care.", "Not sure where to start? These guides help you discuss your needs, prepare for an appointment and plan what comes afterward. Contact the practice to confirm which clinical services and visit types are available for you.");
 export const PHYSICIANS_PAGE = { ...mockPage("/physicians", "Our physicians", "Get to know the people", "behind your care.", "Choosing a physician starts with getting to know them. Explore each profile to learn about their background, areas of care and the languages they speak. When you’re ready, start an appointment request from their profile."), notice: "" };
 export const RESOURCES_PAGE = mockPage("/resources", "Patient resources", "Feel more prepared.", "Ask with confidence.", "Practical reading for the moments before and after an appointment. Start with simple ways to organise your questions, discuss your visit and check your coverage. These guides support a conversation with your physician; they do not provide a diagnosis or individual treatment advice.");

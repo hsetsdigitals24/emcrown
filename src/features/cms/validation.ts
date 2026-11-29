@@ -27,7 +27,8 @@ export function validateValues(path: string, input: unknown): CmsValues | null {
   for (const field of definition.fields) {
     const value = values[field.key];
     if (value === undefined) return null;
-    if (field.media && (!/^\/media\/[\w/.-]+\.(jpe?g|png|webp)$/i.test(value) || value.split("/").some(segment => segment === "." || segment === ".."))) return null;
+    // A seed with empty media (for example a missing headshot) can remain empty.
+    if (field.media && (value || definition.initial[field.key]) && (!/^\/media\/[\w/.-]+\.(jpe?g|png|webp)$/i.test(value) || value.split("/").some(segment => segment === "." || segment === ".."))) return null;
     if (field.link && !isSafeLink(value)) return null;
   }
   return values;

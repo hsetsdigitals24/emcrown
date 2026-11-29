@@ -25,7 +25,7 @@ export default function FieldInput({ field, value, onChange }: { field: CmsField
       {field.media || field.link ? <input value={value} onChange={event => onChange(event.target.value)} maxLength={CMS_POLICY.maxText} spellCheck={false} />
         : <textarea value={value} onChange={event => onChange(event.target.value)} rows={value.length > 160 ? 5 : 2} maxLength={CMS_POLICY.maxText} />}
     </label>
-    {field.media && <><div className="cms-image-preview"><Image src={value} alt={CMS_COPY.imageAlt} width={280} height={150} unoptimized /></div>
+    {field.media && <>{value && <div className="cms-image-preview"><Image src={value} alt={CMS_COPY.imageAlt} width={280} height={150} unoptimized /></div>}
       <label className="cms-upload">{busy ? CMS_COPY.busy : CMS_COPY.upload}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
         onChange={event => { void upload(event.target.files?.[0]); event.target.value = ""; }} /></label><p>{CMS_COPY.imageHelp}</p></>}
     {error && <p role="alert">{error}</p>}

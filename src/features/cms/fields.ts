@@ -1,6 +1,6 @@
 // Shared adapter: derive stable Puck fields from typed content without changing its shape.
 import type { CmsDefinition, CmsField, CmsValues } from "@/types/cms";
-const IMMUTABLE = new Set(["id", "slug", "path", "status", "isMock", "canonical", "state"]);
+const IMMUTABLE = new Set(["id", "icon", "slug", "path", "status", "isMock", "canonical", "state"]);
 export function humanize(value: string) {
   return value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/^./, c => c.toUpperCase());
 }

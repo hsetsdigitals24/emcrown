@@ -56,7 +56,7 @@ async function checkRoutes() {
   const { CMS_DEFINITIONS } = require('../src/config/cms/registry.ts');
   const { validateValues, storedValues } = require('../src/features/cms/validation.ts');
   const { applyContent } = require('../src/features/cms/fields.ts');
-  const { PAGE_SEEDS } = require('../src/config/cms/content.ts');
+  const { ABOUT_SEED } = require('../src/config/pages/about.ts');
   for (const definition of CMS_DEFINITIONS) {
     assert.ok(validateValues(definition.path, definition.initial), `Invalid CMS seed: ${definition.path}`);
     assert.deepEqual(storedValues(definition.path, definition.initial), definition.initial);
@@ -70,7 +70,8 @@ async function checkRoutes() {
     }
     const previous = { ...definition.initial, [change.key]: change.before };
     assert.equal(storedValues(change.path, previous)[change.key], definition.initial[change.key]);
-    const editedValue = definition.fields.find(field => field.key === change.key).link ? '/contact?topic=visit' : 'Staff-authored copy';
+    const field = definition.fields.find(field => field.key === change.key);
+    const editedValue = field.media ? '/media/cms/custom.webp' : field.link ? '/contact?topic=visit' : 'Staff-authored copy';
     previous[change.key] = editedValue;
     assert.equal(storedValues(change.path, previous)[change.key], editedValue);
   }
@@ -107,15 +108,33 @@ async function checkRoutes() {
   const stale = { ...HOME_SEED, physicians: { ...HOME_SEED.physicians, physicians: [{ id: 'stale', name: 'STALE IDENTITY' }] } };
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(HomeContent, { content: stale, records: [] })), /STALE IDENTITY/);
   const about = CMS_DEFINITIONS.find(entry => entry.path === '/about');
-  const edited = { ...about.initial, 'content.hero.body': 'Staff-edited introduction', 'content.sections.0.body': 'Staff-edited paragraph' };
+  const legacyAbout = storedValues('/about', {
+    'content.hero.headline': 'Previous published hero',
+    'content.hero.image.src': '/media/hero-care.jpg',
+    'content.hero.image.alt': 'A clinician taking a blood pressure reading',
+    'content.hero.body': 'Previous published introduction',
+    'content.sections.0.body': 'Retired paragraph',
+  });
+  assert.equal(legacyAbout['hero.headline'], 'About Us');
+  assert.equal(legacyAbout['hero.image.src'], ABOUT_SEED.hero.image.src);
+  assert.equal(legacyAbout['hero.body'], ABOUT_SEED.hero.body);
+  assert.equal(legacyAbout['content.sections.0.body'], undefined);
+  assert.ok(!about.fields.some(field => field.key.endsWith('.icon')));
+  const edited = { ...about.initial, 'hero.body': 'Staff-edited introduction', 'team.people.0.bio': 'Staff-edited biography', 'team.people.0.photo': '/media/cms/headshot.webp' };
   assert.ok(validateValues('/about', edited));
-  const updated = applyContent(PAGE_SEEDS['/about'], edited);
-  assert.equal(updated.content.hero.body, 'Staff-edited introduction');
-  assert.equal(updated.content.sections[0].body, 'Staff-edited paragraph');
+  assert.equal(validateValues('/about', { ...edited, 'team.people.1.photo': 'https://example.test/portrait.jpg' }), null);
+  const updated = applyContent(ABOUT_SEED, edited);
+  assert.equal(updated.hero.body, 'Staff-edited introduction');
+  assert.equal(updated.team.people[0].bio, 'Staff-edited biography');
+  const AboutContent = require('../src/features/cms/AboutContent.tsx').default;
+  const approved = { ...record, fullName: 'Susan Thyme', photo: '/media/cms/approved.webp' };
+  const aboutHtml = renderToStaticMarkup(React.createElement(AboutContent, { content: updated, records: [approved] }));
+  for (const value of ['Staff-edited introduction', 'Staff-edited biography', 'Susan Thyme', '/media/cms/headshot.webp', '/media/cms/approved.webp']) assert.ok(aboutHtml.includes(value));
 
   const paths = ['about','services','physicians','resources','insurance','contact','faq','legal','privacy','terms','accessibility','notice-of-privacy-practices'];
   for (const path of paths) {
-    const route = require(`../src/app/(public)/${path}/page.tsx`);
+    const group = path === 'about' ? 'about' : 'public';
+    const route = require(`../src/app/(${group})/${path}/page.tsx`);
     const html = renderToStaticMarkup(React.createElement(SiteLayout, {navigation:SITE_NAVIGATION,footer:SITE_FOOTER}, await PublishedPage((await route.default()).props)));
     assert.equal((html.match(/<h1 /g)||[]).length,1,path);
     assert.equal((html.match(/<main /g)||[]).length,1,path);
@@ -125,6 +144,15 @@ async function checkRoutes() {
     assert.equal(metadata.robots.index,false,path);
     assert.match(metadata.alternates.canonical, new RegExp(`/${path}$`));
     assert.doesNotMatch(html,/dangerouslySetInnerHTML/);
+    if (path === 'about') {
+      for (const value of ['About Us', '24/7 doctor support', 'Respect for every patient', 'Margaret Mgbemena, MPH, MD', 'Susan Thyme', 'Verify your insurance', 'A valid photo ID for each appointment']) assert.ok(html.includes(value), value);
+      for (const id of ['our-values', 'our-team', 'insurance']) {
+        assert.ok(!html.includes(`href="#${id}"`));
+        assert.equal(html.split(`id="${id}"`).length, 2);
+      }
+      assert.match(html, /\/media\/dr-margaret-mgbemena\.jpg/);
+      assert.doesNotMatch(html, /Care starts with|Understanding is part of care|A little preparation makes a difference/);
+    }
     if (path === "contact") {
       assert.equal((html.match(/<iframe/g) ?? []).length, 1);
       assert.match(html, /src="https:\/\/www.google.com\/maps\?/);

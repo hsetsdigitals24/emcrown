@@ -47,7 +47,9 @@ export default function Preview({ schedule, physicianRecords }: { schedule: Mock
       }
       const anchor = event.target.closest("a[href]");
       if (!anchor) return;
-      const url = new URL(anchor.getAttribute("href")!, window.location.origin);
+      const href = anchor.getAttribute("href")!;
+      if (href.startsWith("#")) return;
+      const url = new URL(href, window.location.origin);
       if (url.origin === window.location.origin && url.pathname === (state.path === "/_site" ? "/" : state.path) && url.hash) return;
       event.preventDefault(); event.stopPropagation();
       if (url.origin === window.location.origin && findDefinition(url.pathname) && url.pathname !== "/_site") send({ type: "cms:navigate", path: url.pathname });

@@ -7,11 +7,14 @@ import type { MockSchedule } from "@/types/booking";
 import { singlePractice } from "@/lib/practice";
 import { applyContent } from "@/features/cms/fields";
 import HomeContent from "@/features/cms/HomeContent";
+import AboutContent from "@/features/cms/AboutContent";
+import { ABOUT_SEED } from "@/config/pages/about";
 import { InformationContent, type CmsContext } from "@/features/cms/InformationContent";
 import type { CmsValues } from "@/types/cms";
 export default function PageContent({ path, values, siteValues, context = {}, preview = false, schedule, physicianRecords }: {
   path: string; values: CmsValues; siteValues: CmsValues; context?: CmsContext; preview?: boolean; schedule?: MockSchedule; physicianRecords?: PublicPhysician[] | null;
 }) {
+  if (path === "/about") return <AboutContent content={applyContent(ABOUT_SEED, values)} preview={preview} records={physicianRecords} />;
   if (path === "/physicians" && physicianRecords?.length) return <PublicPhysicianList records={physicianRecords} content={applyContent(PAGE_SEEDS["/physicians"], values).content} site={applyContent(SITE_SEED, siteValues)} />;
   if (path === "/book" && schedule) return <BookingContent content={applyContent(BOOKING_SEED, values)} site={applyContent(SITE_SEED, siteValues)} schedule={schedule} />;
   if (path === "/" || path === "/_site") {

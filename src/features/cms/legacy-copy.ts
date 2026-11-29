@@ -1,7 +1,6 @@
 // Shared compatibility: match retired starter strings before applying current CMS defaults.
 export const RETIRED_STARTER_COPY = [
-  { path: "/about", key: "content.hero.buttonLabel", before: "" },
-  { path: "/about", key: "content.hero.buttonLink", before: "" },
+  { path: "/about", key: "team.people.0.photo", before: "" },
   { path: "/services", key: "content.hero.buttonLabel", before: "" },
   { path: "/services", key: "content.hero.buttonLink", before: "" },
   { path: "/resources", key: "content.hero.buttonLabel", before: "" },
@@ -10,8 +9,6 @@ export const RETIRED_STARTER_COPY = [
   { path: "/insurance", key: "content.hero.buttonLink", before: "" },
   { path: "/contact", key: "content.hero.buttonLabel", before: "" },
   { path: "/contact", key: "content.hero.buttonLink", before: "" },
-  { path: "/about", key: "content.sections.2.buttonLabel", before: "" },
-  { path: "/about", key: "content.sections.2.buttonLink", before: "" },
   { path: "/contact", key: "copy.formHeading", before: "Send an enquiry" },
   { path: "/", key: "hero.photoLabel", before: "Stock consultation imagery; not Emcrown staff or patients" },
   {
