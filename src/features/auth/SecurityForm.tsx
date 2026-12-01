@@ -3,7 +3,7 @@
 import { useActionState, useId, useState, useSyncExternalStore } from "react";
 import { inviteAction, codesAction, transferAction } from "@/features/auth/security-actions";
 import { HANDOVER_COPY as copy } from "@/config/handover";
-import Toast from "@/features/auth/Toast";
+import { useAuthFeedback } from "@/features/auth/useAuthFeedback";
 import type { SecurityState } from "@/types/auth";
 const actions = { invite: inviteAction, codes: codesAction, transfer: transferAction };
 const labels = { invite: copy.invite, codes: copy.generate, transfer: copy.transfer };
@@ -15,6 +15,7 @@ export default function SecurityForm({ mode, candidates = [] }: {
   const codeHintId = useId();
   const [saved, setSaved] = useState(false);
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  useAuthFeedback(state, pending);
   return <form action={action} className="admin-form" onSubmit={() => setSaved(false)}>
     <fieldset className="admin-fields" disabled={!ready || pending}>
       {mode === "invite" && <label>{copy.email}<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>}
@@ -25,7 +26,6 @@ export default function SecurityForm({ mode, candidates = [] }: {
       <button data-intent={mode === "transfer" ? "danger" : mode === "codes" ? "caution" : "primary"} type="submit" className={`admin-button ${mode === "transfer" ? "admin-danger" : ""}`} disabled={mode === "transfer" && !candidates.length}>
         {pending ? copy.pending : labels[mode]}</button>
     </fieldset>
-    <Toast key={state.message + String(pending)} message={state.message} success={state.success} />
     {state.codes && !saved && <section className="admin-recovery-codes" aria-label={copy.recoveryTitle}>
       <p>{copy.generated}</p><ul>{state.codes.map(code => <li key={code}><code>{code}</code></li>)}</ul>
       <button data-intent="success" type="button" className="admin-button" onClick={() => setSaved(true)}>{copy.acknowledge}</button>

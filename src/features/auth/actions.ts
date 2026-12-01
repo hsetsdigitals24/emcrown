@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { AUTH_COPY } from "@/config/auth";
 import { loginSchema, forgotSchema, resetSchema, passwordSchema, mfaSchema } from "@/features/auth/validation";
-import { validateRequest } from "@/features/auth/request";
+import { authRequestStatus, validateRequest } from "@/features/auth/request";
 import { login } from "@/features/auth/login";
 import { requestReset, resetPassword } from "@/features/auth/passwords";
 import { changeTemporaryPassword, verifyMfa } from "@/features/auth/challenges";
@@ -61,25 +61,38 @@ export async function passwordAction(_: AuthState, form: FormData): Promise<Auth
 }
 export async function mfaAction(_: AuthState, form: FormData): Promise<AuthState> {
   const input = mfaSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) { await rejected("auth.mfa_verified"); return invalid; }
+  if (!input.success) { await rejected("auth.mfa_verified"); return { message: AUTH_COPY.mfaCodeHint }; }
+  let destination: string;
   try {
     const session = await readSession();
-    if (!session || !await validateRequest("mfa", session.userId, 5)) return invalid;
-    const result = await verifyMfa(input.data.code);
-    if (!result) return invalid;
-    await setSessionCookie(result);
-  } catch { return failed; }
-  redirect("/emcrown-admin");
+    if (!session) return { message: AUTH_COPY.mfaExpired };
+    const request = await authRequestStatus("mfa", session.userId, 5);
+    if (request === "invalid-origin") return failed;
+    if (request === "rate-limited") return { message: AUTH_COPY.mfaRateLimited };
+    destination = sessionDestination(session.stage);
+    if (session.stage !== "full") {
+      const result = await verifyMfa(input.data.code);
+      if (!result) return { message: AUTH_COPY.mfaCodeInvalid };
+      await setSessionCookie(result);
+      destination = sessionDestination(result.stage);
+    }
+  } catch {
+    console.error("Staff MFA verification could not be completed.");
+    return failed;
+  }
+  redirect(destination);
 }
 export async function logoutAction() {
   try {
     const session = await readSession();
-    if (!session || !await validateRequest("logout", session.userId, 30)) return;
-    await db().transaction(async tx => {
-      await tx.delete(sessions).where(eq(sessions.tokenHash, session.tokenHash));
-      await audit(tx, "auth.logout", "success", session);
-    });
-    await clearSessionCookie();
+    if (session) {
+      if (!await validateRequest("logout", session.userId, 30)) return;
+      await db().transaction(async tx => {
+        await tx.delete(sessions).where(eq(sessions.tokenHash, session.tokenHash));
+        await audit(tx, "auth.logout", "success", session);
+      });
+      await clearSessionCookie();
+    }
   } catch { return; }
   redirect("/emcrown-admin/login");
 }

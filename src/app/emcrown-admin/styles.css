@@ -51,7 +51,7 @@
 .toast-symbol { color: var(--color-error); font-weight: 800; }
 .is-success .toast-symbol { color: var(--color-success); }
 .admin-toast button { min-width: 44px; min-height: 44px; margin-left: auto; cursor: pointer; font-size: 1.5rem; }
-@keyframes admin-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes admin-enter { from { opacity: 0; transform: translateX(1rem); } to { opacity: 1; transform: translateX(0); } }
 
 /* Security controls keep confirmation readable and sensitive codes inside the private view. */
 .admin-fields select { min-width: 0; width: 100%; min-height: var(--spacing-target); padding: .65rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-background); }
@@ -67,13 +67,22 @@
 .admin-recovery-codes ul { list-style: none; padding: 0; margin-block: 1rem; display: grid; gap: .5rem; }
 .admin-recovery-codes code { font-size: .75rem; overflow-wrap: anywhere; user-select: all; }
 
-/* Floating notifications keep editing controls available at narrow widths. */
-.toast-stack { position: fixed; inset: 1rem 1rem auto auto; z-index: 1000; width: min(24rem, calc(100vw - 2rem)); pointer-events: none; }
+/* Keep notices in the same viewport corner across the staff workspace. */
+.toast-stack {
+  --toast-left: max(1rem, env(safe-area-inset-left));
+  --toast-right: max(1rem, env(safe-area-inset-right));
+  position: fixed;
+  z-index: 1000;
+  top: max(1rem, env(safe-area-inset-top));
+  right: var(--toast-right);
+  width: min(24rem, calc(100% - var(--toast-left) - var(--toast-right)));
+  pointer-events: none;
+}
 .toast-stack .admin-toast { pointer-events: auto; margin-block: 0 .75rem; }
 
 /* Keep the notice mounted for its fade/slide exit, then remove it from the stack. */
 .admin-toast.is-exiting { animation: toast-exit 220ms ease-in both; pointer-events: none; }
-@keyframes toast-exit { to { opacity: 0; transform: translateY(-.5rem) translateX(1rem); } }
+@keyframes toast-exit { to { opacity: 0; transform: translateX(1rem); } }
 @media (prefers-reduced-motion: reduce) { .admin-toast.is-exiting { animation: none !important; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) { .admin-toast { animation: none; } }
