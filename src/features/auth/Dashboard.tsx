@@ -19,10 +19,14 @@ export default async function Dashboard({ activity = false, security = false, ac
   const result = await authorisedRead(activity ? "audit:read" : "portal:read", activity ? await activityQuery ?? {} : {});
   if (!result.actor) return <section className="admin-card"><h1>{AUTH_COPY.denied}</h1><Link href="/emcrown-admin">{AUTH_COPY.home}</Link></section>;
   const { actor } = result;
-  const notices = !activity && !security && hasPermission(actor.role, "appointments:read") ? await listNotificationFeed({ page: 0 }) : null;
-  return <WorkspacePage title={activity ? AUTH_COPY.audit : security ? ADMIN_COPY.security : ADMIN_COPY.overview}>
-    {security ? <WorkspaceSecurity canManage={hasPermission(actor.role, "members:manage")} /> : !activity && <WorkspaceOverview role={actor.role} canAudit={hasPermission(actor.role, "audit:read")} />}
-    {!activity && !security && hasPermission(actor.role, "appointments:read") && <NotificationCenter initial={notices?.ok ? notices.data : null} compact />}
-    {activity && result.activity && <ActivityLog data={result.activity} />}
+  if (activity) return <WorkspacePage title={AUTH_COPY.audit}>{result.activity && <ActivityLog data={result.activity} />}</WorkspacePage>;
+  if (security) return <WorkspacePage title={ADMIN_COPY.security}>
+    <WorkspaceSecurity canManage={hasPermission(actor.role, "members:manage")} />
   </WorkspacePage>;
+
+  const canReadAppointments = hasPermission(actor.role, "appointments:read");
+  const notices = canReadAppointments ? await listNotificationFeed({ page: 0 }) : null;
+  return <WorkspaceOverview role={actor.role}>
+    {canReadAppointments && <NotificationCenter initial={notices?.ok ? notices.data : null} compact />}
+  </WorkspaceOverview>;
 }

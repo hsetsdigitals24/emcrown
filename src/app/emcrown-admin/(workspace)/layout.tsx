@@ -5,6 +5,9 @@ import { authConfigured } from "@/lib/auth-env";
 import { readSession, sessionDestination } from "@/features/auth/session";
 import WorkspaceShell from "@/features/auth/WorkspaceShell";
 import { AUTH_COPY } from "@/config/auth";
+import "@/app/emcrown-admin/workspace.css";
+import "@/app/emcrown-admin/workspace-nav.css";
+
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
   if (!authConfigured()) return <section className="admin-card"><h1>{AUTH_COPY.title}</h1><p>{AUTH_COPY.unavailable}</p></section>;
   const session = await readSession();

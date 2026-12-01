@@ -14,7 +14,9 @@
 .editorial-site .navigation-link { font-weight: 600; }
 .editorial-site .navigation-link:hover { background: transparent; }
 .editorial-site .navigation-link::after { background: var(--color-accentOrange); }
+.editorial-site .navigation-link[aria-current]::after { transform: scaleX(1); opacity: 1; }
 .editorial-site .navigation-mobile-panel { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.editorial-site .navigation-pill .booking-action { padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3.5); }
 .editorial-site .navigation-pill > .xl\:block .booking-action { border-radius: var(--radius-control); white-space: nowrap; font-size: 1.25rem; font-weight: 700; }
 
 @media (min-width: 80rem) {

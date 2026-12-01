@@ -1,4 +1,4 @@
-// Client control: collapse sidebar content and replace its logo with a restore icon.
+// Client control: switch the desktop sidebar between labels and an icon rail.
 "use client";
 import { useContext } from "react";
 import { WorkspaceContext } from "@/features/auth/workspace-context";

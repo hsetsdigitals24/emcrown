@@ -8,7 +8,7 @@ import SecurityRefresh from "@/features/auth/SecurityRefresh";
 import SecurityForm from "@/features/auth/SecurityForm";
 export default async function WorkspaceSecurity({ canManage }: { canManage: boolean }) {
   const details = await securityDetails();
-  return <><section className="workspace-section-heading"><p className="workspace-eyebrow">{copy.security}</p><h2>{copy.securityTitle}</h2></section>
+  return <>
     <div className="workspace-status-grid">
       <section className="workspace-panel"><h2>{copy.password}</h2><p>{copy.passwordBody}</p><Link className="workspace-text-link" href="/emcrown-admin/forgot-password">{copy.reset} ↗</Link></section>
       <section className="workspace-panel"><h2>{security.recoveryTitle}</h2><p>{security.recoveryIntro}</p><SecurityForm mode="codes" /></section>

@@ -66,7 +66,8 @@ export default function Preview({ schedule, physicianRecords }: { schedule: Mock
   const site = applyContent(SITE_SEED, state?.siteValues ?? {});
   const homeValues = state?.path === "/" ? state.values : state?.context["/"];
   const { closing } = applyContent({ closing: CLOSING }, homeValues ?? {});
-  return <div ref={root} className="cms-preview-root" data-cms-mode={state?.browse ? "browse" : "edit"}>{state ? <SiteLayout navigation={site.navigation} footer={practiceFooter(site.footer, site.practice)} closing={closing} embedded>
+  return <div ref={root} className="cms-preview-root" data-cms-mode={state?.browse ? "browse" : "edit"}>{state ? <SiteLayout navigation={site.navigation} footer={practiceFooter(site.footer, site.practice)}
+    closing={closing} currentPath={state.path === "/_site" ? "/" : state.path} embedded>
     <PageContent path={state.path} values={state.values} siteValues={state.siteValues} context={state.context} schedule={schedule} physicianRecords={physicianRecords} preview />
   </SiteLayout> : <p role="status">{CMS_COPY.loading}</p>}</div>;
 }

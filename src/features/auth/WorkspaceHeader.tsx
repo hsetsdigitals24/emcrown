@@ -1,10 +1,28 @@
-// Server header: retain account actions while a small client island follows the current route.
+// Server header: organisation context, responsive navigation and the sign-out action.
 import { AUTH_COPY } from "@/config/auth";
 import { logoutAction } from "@/features/auth/actions";
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
+import WorkspaceMobileMenu from "@/features/auth/WorkspaceMobileMenu";
 import WorkspaceRouteContext from "@/features/auth/WorkspaceRouteContext";
-export default function WorkspaceHeader({ organisationName, role }: { organisationName: string; role: string }) {
-  return <WorkspaceRouteContext organisationName={organisationName}>
-    <span className="workspace-session"><span className="workspace-role-dot" aria-hidden="true" />{role.replaceAll("_", " ")}</span>
-    <form action={logoutAction}><button data-intent="secondary" className="admin-button admin-signout" type="submit">{AUTH_COPY.logout}</button></form>
-  </WorkspaceRouteContext>;
+import WorkspaceSidebarToggle from "@/features/auth/WorkspaceSidebarToggle";
+import type { AdminRole } from "@/types/auth";
+
+export default function WorkspaceHeader({ organisationName, role }: { organisationName: string; role: AdminRole }) {
+  return (
+    <header className="workspace-header">
+      <div className="workspace-header-leading">
+        <WorkspaceSidebarToggle />
+        <WorkspaceMobileMenu role={role} />
+        <WorkspaceRouteContext organisationName={organisationName} />
+      </div>
+      <div className="workspace-header-actions">
+        <span className="workspace-session"><WorkspaceIcon name="shield" size={16} />{role.replaceAll("_", " ")}</span>
+        <form action={logoutAction}>
+          <button data-intent="secondary" className="admin-button admin-signout" type="submit">
+            <WorkspaceIcon name="signOut" size={17} />{AUTH_COPY.logout}
+          </button>
+        </form>
+      </div>
+    </header>
+  );
 }

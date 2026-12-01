@@ -1,5 +1,6 @@
 /* Homepage sections and the shared appointment banner. */
 .reference-home :is(h1, h2, h3), .editorial-site .closing-section h2 { font-family: var(--font-heading); font-weight: 700; }
+.reference-home .page-hero { --page-hero-copy-width: 57rem; }
 .reference-home .home-section { padding-block: var(--spacing-section-mobile); }
 :is(.reference-home, .closing-section) .block-heading { max-width: 54rem; gap: 1rem; margin-bottom: 2.5rem; }
 :is(.reference-home, .closing-section) .block-heading h2 { color: var(--color-text); font-size: clamp(1.75rem, 3.2vw, 2.5rem); letter-spacing: -.035em; line-height: 1.3; }

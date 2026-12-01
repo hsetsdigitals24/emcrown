@@ -30,11 +30,11 @@ export default async function AuthScreen({ mode }: { mode: AuthMode }) {
   const enrollment = mode === "mfa" && session?.stage === "enroll" && session.enrollmentSecret;
   const setupKey = enrollment ? decrypt(enrollment) : undefined;
   const qrDataUrl = setupKey && session ? await enrollmentQr(setupKey, session.email) : undefined;
+  const intro = mode === "forgot" ? AUTH_COPY.forgotIntro : mode === "login" ? AUTH_COPY.intro : undefined;
   return <AuthFrame>
     <AuthBackNav mode={mode} stage={session?.stage} />
-    <p className="text-sm font-semibold uppercase tracking-widest text-primary">{AUTH_COPY.eyebrow}</p>
     <h1>{enrollment ? AUTH_COPY.enrollTitle : titles[mode]}</h1>
-    <p className="text-textSecondary">{mode === "forgot" ? AUTH_COPY.forgotIntro : mode === "login" ? AUTH_COPY.intro : ""}</p>
+    {intro && <p className="admin-auth-intro">{intro}</p>}
     {setupKey && <MfaEnrollment setupKey={setupKey} qrDataUrl={qrDataUrl} />}
     {mode === "accept" && <p>{HANDOVER_COPY.acceptIntro}</p>}
     {mode === "recovery" && <p>{HANDOVER_COPY.recoveryHelp}</p>}

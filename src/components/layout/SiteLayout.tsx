@@ -8,12 +8,12 @@ import "@/app/editorial.css";
 import "@/app/homepage.css";
 import type { FooterContent, NavigationContent } from "@/types/content";
 import type { HomeBlock } from "@/types/home";
-export default function SiteLayout({ children, navigation, footer, closing = CLOSING, embedded = false }: {
-  children: ReactNode; navigation: NavigationContent; footer: FooterContent; closing?: HomeBlock; embedded?: boolean;
+export default function SiteLayout({ children, navigation, footer, closing = CLOSING, currentPath, embedded = false }: {
+  children: ReactNode; navigation: NavigationContent; footer: FooterContent; closing?: HomeBlock; currentPath?: string; embedded?: boolean;
 }) {
   const Main = embedded ? "div" : "main";
   return <div data-site-layout className="editorial-site flex min-h-screen min-w-0 flex-col">
-    <Navigation content={navigation} contact={footer} />
+    <Navigation content={navigation} contact={footer} currentPath={currentPath} />
     <Main id="main-content" data-site-main tabIndex={-1} className="min-w-0 flex-1 pt-32">
       {children}
       <Closing content={closing} />

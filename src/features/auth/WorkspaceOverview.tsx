@@ -1,24 +1,42 @@
-// Server component: permission-aware workspace highlights and direct task navigation.
+// Server overview: the public site and permission-aware tools alongside recent notifications.
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ADMIN_COPY, OVERVIEW_COPY as copy, OVERVIEW_TOOLS } from "@/config/admin";
-import { hasPermission } from "@/config/auth";
+import { ADMIN_COPY, OVERVIEW_COPY as copy, workspaceDestinations } from "@/config/admin";
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
 import type { AdminRole } from "@/types/auth";
-export default function WorkspaceOverview({ role, canAudit }: { role: AdminRole; canAudit: boolean }) {
-  const tools = OVERVIEW_TOOLS.filter(tool => hasPermission(role, tool.permission) && (tool.permission !== "audit:read" || canAudit));
-  return <div className="overview">
-    <section className="overview-intro" aria-labelledby="overview-title">
-      <div><p className="workspace-eyebrow">{copy.eyebrow}</p><h2 id="overview-title">{copy.title}</h2><p className="overview-description">{copy.intro}</p></div>
-      <div className="overview-session"><span className="workspace-badge">{ADMIN_COPY.signedIn}</span><strong>{role.replaceAll("_", " ")}</strong><p>{copy.accountBody}</p></div>
-    </section>
-    <section aria-labelledby="overview-quick-title">
-      <div className="overview-section-heading"><div><h2 id="overview-quick-title">{copy.quick}</h2><p>{copy.quickBody}</p></div></div>
-      <div className="overview-tools">{tools.map(tool => <Link key={tool.href} href={tool.href} prefetch={false} className="overview-tool">
-        <div className="overview-tool-top"><span className="workspace-panel-icon" aria-hidden="true">{tool.icon}</span><span className="overview-tool-arrow" aria-hidden="true">↗</span></div>
-        <p className="workspace-eyebrow">{tool.eyebrow}</p><h3>{tool.label}</h3><p className="overview-tool-description">{tool.description}</p>
-        <ul>{tool.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>
-        <span className="overview-tool-action">{tool.action}<span aria-hidden="true">→</span></span>
-      </Link>)}</div>
-    </section>
-    <section className="overview-public"><div><h2>{ADMIN_COPY.publicSite}</h2><p>{copy.websiteBody}</p></div><Link className="workspace-text-link" href="/" prefetch={false}>{ADMIN_COPY.publicSite}<span aria-hidden="true">↗</span></Link></section>
-  </div>;
+import "@/app/emcrown-admin/overview.css";
+
+export default function WorkspaceOverview({ role, children }: { role: AdminRole; children?: ReactNode }) {
+  const tools = workspaceDestinations(role).filter(item => item.summary);
+
+  return (
+    <div className="workspace-overview">
+      <div className="overview-hero">
+        <div className="overview-hero-copy">
+          <h1>{ADMIN_COPY.overview}</h1>
+          <p>{copy.intro}</p>
+        </div>
+        <Link href="/" className="overview-website" prefetch={false}>
+          {ADMIN_COPY.publicSite}<WorkspaceIcon name="external" size={17} />
+        </Link>
+      </div>
+      <div className="overview-layout">
+        <section className="overview-quick" aria-labelledby="overview-quick-title">
+          <h2 id="overview-quick-title">{copy.quick}</h2>
+          <ul className="overview-tools">
+            {tools.map(tool => (
+              <li key={tool.href}>
+                <Link href={tool.href} prefetch={false} className="overview-tool">
+                  <span className="overview-tool-icon"><WorkspaceIcon name={tool.icon} size={23} /></span>
+                  <span className="overview-tool-arrow"><WorkspaceIcon name="arrow" size={19} /></span>
+                  <div className="overview-tool-copy"><h3>{tool.label}</h3><p>{tool.summary}</p></div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {children}
+      </div>
+    </div>
+  );
 }

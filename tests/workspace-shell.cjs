@@ -65,6 +65,12 @@ async function main() {
     }
     console.log('Single-shell rendering verified: ' + path);
   }
+  pathname = '/emcrown-admin';
+  actor.role = 'staff';
+  const staffHtml = renderToStaticMarkup(await WorkspaceLayout({ children: await Dashboard({}) }));
+  assert.doesNotMatch(staffHtml, /href="\/emcrown-admin\/activity"/, 'Activity stays out of staff navigation and quick access');
+  assert.match(staffHtml, /href="\/emcrown-admin\/appointments"/, 'Staff still have their appointment tools');
+  assert.match(staffHtml, /<details class="workspace-mobile-fallback">/, 'Plain mobile navigation is server rendered');
   signedIn = false;
   await assert.rejects(WorkspaceLayout({ children: null }), /redirect:\/emcrown-admin\/login/);
   console.log('Shared-layout sign-in guard remains enforced.');

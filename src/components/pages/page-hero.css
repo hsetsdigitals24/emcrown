@@ -24,7 +24,7 @@
 .page-hero-copy {
   display: grid;
   gap: 1rem;
-  max-width: 39rem;
+  max-width: var(--page-hero-copy-width, 39rem);
   padding-inline-start: clamp(1rem, 3vw, 1.75rem);
   border-inline-start: .175rem solid var(--color-accentOrange);
   overflow-wrap: anywhere;
@@ -41,7 +41,7 @@
 .page-hero h1 .text-highlight { color: inherit; }
 .editorial-site .page-hero-copy > p { color: inherit; }
 .page-hero-copy > p:not(.text-eyebrow, .preview-notice) {
-  max-width: 35rem;
+  max-width: var(--page-hero-body-width, 35rem);
   font-size: clamp(1rem, 1.5vw, 1.2rem);
   line-height: 1.7;
 }
