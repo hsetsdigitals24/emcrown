@@ -8,7 +8,7 @@ Module._load = function(name, ...args) {
   if (name.endsWith(".css")) return {};
   if (name === "@/features/physicians/repository") return { publicPhysicians: async () => [] };
   if (name === 'server-only') return {};
-  if (name === '@/features/cms/public') return { publishedContent: async (_path, seed) => seed, publicValues: async () => undefined };
+  if (name === '@/features/cms/public') return { publishedContent: async (_path, seed) => seed, publicValues: async () => undefined, publicCollection: async () => ({}) };
   return originalLoad.call(this, name, ...args);
 };
 const PublishedPage = require('../src/features/cms/PublishedPage.tsx').default;
@@ -19,6 +19,7 @@ const { findPublicEntry } = require('../src/lib/public-entry.ts');
 const { searchPublicPages } = require('../src/lib/page-search.ts');
 const { PUBLIC_PAGES } = require('../src/config/pages/recovery.ts');
 const { SERVICE_ENTRIES, PHYSICIAN_ENTRIES, ARTICLE_ENTRIES } = require('../src/config/pages/catalogs.ts');
+const { PRACTICE_SERVICES, SERVICES_SEED } = require('../src/config/pages/services.ts');
 const { PRACTICE } = require('../src/config/practice.ts');
 const { SITE_NAVIGATION, SITE_FOOTER } = require('../src/config/site-shell.ts');
 const SiteLayout = require('../src/components/layout/SiteLayout.tsx').default;
@@ -31,6 +32,7 @@ assert.equal(JSON.parse(serialized).text, '</script><img src=x onerror=alert(1)>
 const { proxy } = require('../src/proxy.ts');
 const { NextRequest } = require('next/server');
 assert.equal(proxy(new NextRequest('https://example.test/services/service-1')).headers.get('x-middleware-next'), '1');
+assert.equal(proxy(new NextRequest('https://example.test/services/telehealth')).headers.get('x-middleware-request-x-emcrown-content-path'), '/services/telehealth');
 const missingResponse = proxy(new NextRequest('https://example.test/services/missing?private=value'));
 assert.equal(missingResponse.status, 404);
 assert.equal(missingResponse.headers.get('x-middleware-rewrite'), 'https://example.test/404');
@@ -88,9 +90,11 @@ async function checkRoutes() {
   const cmsHome = CMS_DEFINITIONS.find(entry => entry.path === '/');
   for (const prefix of ['principles.', 'insurance.items.']) assert.ok(!cmsHome.fields.some(field => field.key.startsWith(prefix)), `Retired homepage CMS fields remain: ${prefix}`);
   for (const key of ['insurance.subheading', 'location.badges']) assert.ok(!cmsHome.fields.some(field => field.key === key), `Retired homepage CMS field remains: ${key}`);
-  const cmsHomeValues = { ...cmsHome.initial, 'about.buttonLabel': 'CMS about action', 'insurance.buttonLabel': 'CMS insurance action', 'physicians.labels.profile': 'CMS profile action' };
-  const cmsHomeHtml = renderToStaticMarkup(React.createElement(HomeContent, { content: applyContent(HOME_SEED, cmsHomeValues), records: [record] }));
-  for (const label of ['CMS about action', 'CMS insurance action', 'CMS profile action']) assert.ok(cmsHomeHtml.includes(label));
+  const cmsHomeValues = { ...cmsHome.initial, 'about.buttonLabel': 'CMS about action', 'insurance.buttonLabel': 'CMS insurance action', 'physicians.labels.profile': 'CMS profile action', 'closing.buttonLabel': 'CMS shared booking action' };
+  const editedHome = applyContent(HOME_SEED, cmsHomeValues);
+  const cmsHomeHtml = renderToStaticMarkup(React.createElement(SiteLayout, { navigation: SITE_NAVIGATION, footer: SITE_FOOTER, closing: editedHome.closing },
+    React.createElement(HomeContent, { content: editedHome, records: [record] })));
+  for (const label of ['CMS about action', 'CMS insurance action', 'CMS profile action', 'CMS shared booking action']) assert.ok(cmsHomeHtml.includes(label));
   assert.doesNotMatch(cmsHomeHtml, /stock imagery|not emcrown staff|demonstration|website demo/i);
   assert.doesNotMatch(cmsHomeHtml, /Our approach|Please bring to each appointment|Free parking|ADA accessible/);
   const { Window } = await import('happy-dom');
@@ -103,6 +107,7 @@ async function checkRoutes() {
     ['.reference-service:nth-child(3) a span', 'services.items.2.link.label'],
     ['#about .reference-values li:first-child span[data-cms-field]', 'about.items.0.title'],
     ['.editorial-physician-actions a span', 'physicians.labels.profile'],
+    ['#next-step a span', 'closing.buttonLabel'],
   ]) assert.equal(fieldAtElement(cmsWindow.document.querySelector(selector), cmsHome, cmsHomeValues), key);
   await cmsWindow.happyDOM.close();
   const stale = { ...HOME_SEED, physicians: { ...HOME_SEED.physicians, physicians: [{ id: 'stale', name: 'STALE IDENTITY' }] } };
@@ -133,17 +138,28 @@ async function checkRoutes() {
 
   const paths = ['about','services','physicians','resources','insurance','contact','faq','legal','privacy','terms','accessibility','notice-of-privacy-practices'];
   for (const path of paths) {
-    const group = path === 'about' ? 'about' : 'public';
+    const group = ['about', 'services'].includes(path) ? path : 'public';
     const route = require(`../src/app/(${group})/${path}/page.tsx`);
     const html = renderToStaticMarkup(React.createElement(SiteLayout, {navigation:SITE_NAVIGATION,footer:SITE_FOOTER}, await PublishedPage((await route.default()).props)));
     assert.equal((html.match(/<h1 /g)||[]).length,1,path);
+    assert.equal((html.match(/<header[^>]+ data-page-hero=/g) ?? []).length, 1, path);
     assert.equal((html.match(/<main /g)||[]).length,1,path);
+    assert.equal((html.match(/id="next-step"/g) ?? []).length, 1, path);
+    assert.match(html, /Need to see <span[^>]*>a doctor\?<\/span>/);
+    assert.match(html, /<\/section><\/main><footer id="legal-notice"/);
     assert.doesNotMatch(html, /pb-24/);
     assert.doesNotMatch(html,/\[(?:SERVICE NAME|ARTICLE TITLE|APPROVED PRIVACY|PRACTICE INTRODUCTION)/);
     const metadata = await route.generateMetadata();
     assert.equal(metadata.robots.index,false,path);
     assert.match(metadata.alternates.canonical, new RegExp(`/${path}$`));
     assert.doesNotMatch(html,/dangerouslySetInnerHTML/);
+    if (path === 'services') {
+      assert.ok(html.includes(SERVICES_SEED.hero.headline));
+      assert.match(html, /class="page-hero-photo" data-cms-field="hero.image.src"/);
+      assert.doesNotMatch(html, /Explore visit guides|Your first appointment/);
+      assert.equal((html.match(/class="practice-service-card"/g) ?? []).length, 13);
+      for (const entry of PRACTICE_SERVICES) assert.ok(html.includes(`href="${entry.path}"`), entry.path);
+    }
     if (path === 'about') {
       for (const value of ['About Us', '24/7 doctor support', 'Respect for every patient', 'Margaret Mgbemena, MPH, MD', 'Susan Thyme', 'Verify your insurance', 'A valid photo ID for each appointment']) assert.ok(html.includes(value), value);
       for (const id of ['our-values', 'our-team', 'insurance']) {
@@ -160,14 +176,21 @@ async function checkRoutes() {
     if (path==='contact') { assert.doesNotMatch(html,/<form/); assert.match(html,/href="tel:/); assert.doesNotMatch(html,/href="mailto:/); }
     if (path==='contact') assert.doesNotMatch(html, /Free parking|ADA accessible/);
   }
-  for (const [family, entries] of [['services',SERVICE_ENTRIES],['physicians',PHYSICIAN_ENTRIES],['resources',ARTICLE_ENTRIES]]) {
-    const route = require(`../src/app/(public)/${family}/[slug]/page.tsx`);
+  for (const [family, entries] of [['services',[...PRACTICE_SERVICES, ...SERVICE_ENTRIES]],['physicians',PHYSICIAN_ENTRIES],['resources',ARTICLE_ENTRIES]]) {
+    const group = family === 'services' ? 'services' : 'public';
+    const route = require(`../src/app/(${group})/${family}/[slug]/page.tsx`);
     assert.equal(route.generateStaticParams().length, entries.length);
     for (const entry of entries) {
       const page = await route.default({params:Promise.resolve({slug:entry.slug})});
       const html = renderToStaticMarkup(await PublishedPage(page.props));
       assert.equal((html.match(/<h1 /g)||[]).length,1);
+      assert.equal((html.match(/<header[^>]+ data-page-hero=/g) ?? []).length, 1, entry.path);
       assert.doesNotMatch(html,/\[(?:SERVICE NAME|ARTICLE TITLE|ARTICLE BODY|MEDICAL REVIEW DATE)/);
+      if (entry.slug === 'telehealth') {
+        assert.match(html, /Video visits for follow-ups and non-emergency concerns/);
+        assert.match(html, /href="\/contact"/);
+        assert.doesNotMatch(html, /href="\/book"/);
+      }
       if (family==='physicians') { assert.match(html,/APPROVED CREDENTIALS/); assert.doesNotMatch(html,/licence|license/i); }
       if (family==='resources') { assert.doesNotMatch(html,/Medically reviewed<\/dt>/); assert.match(html,/Further reading/); }
       const metadata = await route.generateMetadata({params:Promise.resolve({slug:entry.slug})});

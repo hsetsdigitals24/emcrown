@@ -6,7 +6,7 @@ import type { PageContent, PublicEntry } from "@/types/public";
 export default function CatalogIndex({ content, entries, actionLabel, images, portraits, serviceMotion = false }: {
   content: PageContent; entries: PublicEntry[]; actionLabel: string; images?: boolean; portraits?: boolean; serviceMotion?: boolean;
 }) {
-  return <PageFrame content={content} enhancedMotion={serviceMotion}><div className="home-section"><Container>
+  return <PageFrame content={content}><div className="home-section"><Container>
     <CatalogGrid entries={entries} actionLabel={actionLabel} images={images} portraits={portraits} serviceMotion={serviceMotion} />
   </Container></div></PageFrame>;
 }

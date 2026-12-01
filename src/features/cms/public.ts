@@ -1,6 +1,6 @@
 // Server-only public reads: drafts never reach public routes or shared caches.
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -18,6 +18,22 @@ const cachedPublication = unstable_cache(async (path: string) => {
     .where(and(eq(organisations.key, "emcrown"), eq(cmsDocuments.path, path))).limit(1));
   return row ?? null;
 }, ["cms-public-v6"], { tags: ["cms:public"], revalidate: 3600 });
+// Catalog cards use one read for all published snapshots, including withdrawals.
+const cachedCollection = unstable_cache(async (paths: string[]) => {
+  return retryPublicRead(async () => db().select({ path: cmsDocuments.path, published: cmsDocuments.published, withdrawn: cmsDocuments.withdrawn }).from(cmsDocuments)
+    .innerJoin(organisations, eq(organisations.id, cmsDocuments.organisationId))
+    .where(and(eq(organisations.key, "emcrown"), inArray(cmsDocuments.path, paths))));
+}, ["cms-public-collection-v1"], { tags: ["cms:public"], revalidate: 3600 });
+
+export async function publicCollection(paths: string[]) {
+  if (!paths.length || !authConfigured()) return {};
+  const rows = await cachedCollection(paths);
+  return Object.fromEntries(rows.flatMap(row => {
+    if (row.withdrawn) return [[row.path, null] as const];
+    return row.published ? [[row.path, storedValues(row.path, row.published)] as const] : [];
+  }));
+}
+
 export const publicValues = cache(async (path: string) => {
   if (!authConfigured()) return undefined;
   const row = await cachedPublication(path);

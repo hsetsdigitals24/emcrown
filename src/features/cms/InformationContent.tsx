@@ -20,21 +20,21 @@ export function InformationContent({ path, values, site, context }: { path: stri
     ?? [...SERVICE_ENTRIES, ...PHYSICIAN_ENTRIES, ...ARTICLE_ENTRIES, ...LEGAL_ENTRIES].find(entry => entry.path === path);
   if (!fixture) return null;
   const service = SERVICE_ENTRIES.find(entry => entry.path === path);
-  if (service) return <ServiceGuide entry={applyContent({ content: service }, values).content} closing={site.closing} />;
+  if (service) return <ServiceGuide entry={applyContent({ content: service }, values).content} />;
   const content = applyContent<{ content: PageContent }>({ content: fixture }, values).content;
   const legal = applyContent(PAGE_SEEDS["/legal"], values).copy;
-  const entries = path === "/services" ? SERVICE_ENTRIES : path === "/physicians" ? PHYSICIAN_ENTRIES : path === "/resources" ? ARTICLE_ENTRIES : path === "/legal" ? LEGAL_ENTRIES.map(entry => ({ ...entry, category: legal.category })) : [];
+  const entries = path === "/physicians" ? PHYSICIAN_ENTRIES : path === "/resources" ? ARTICLE_ENTRIES : path === "/legal" ? LEGAL_ENTRIES.map(entry => ({ ...entry, category: legal.category })) : [];
   const catalog = entries.filter(entry => context[entry.path] !== null).map(entry => applyContent({ content: entry }, context[entry.path] ?? {}).content);
   const actionLabel = path === "/physicians" ? site.catalog.physicianLink : path === "/resources" ? site.catalog.articleLink : path === "/legal" ? legal.read : site.catalog.serviceLink;
   const physician = PHYSICIAN_ENTRIES.find(entry => entry.path === path);
   const article = ARTICLE_ENTRIES.find(entry => entry.path === path);
   const contact = applyContent(PAGE_SEEDS["/contact"], values);
   const faq = applyContent(PAGE_SEEDS["/faq"], values);
-  return <PageFrame content={content} closing={site.closing} enhancedMotion={path === "/services"}>
+  return <PageFrame content={content}>
     {catalog.length > 0 && <div id="page-catalog" className="home-section"><Container>
       {path === "/resources" && <nav aria-label={site.catalog.categories} className="resource-categories">{catalog.map(entry => <a key={entry.slug} className="recovery-link" href={`#${entry.slug}`}>{entry.category}</a>)}</nav>}
       <CatalogGrid entries={catalog} actionLabel={actionLabel}
-      images={path === "/physicians" || path === "/resources"} portraits={path === "/physicians"} serviceMotion={path === "/services"} /></Container></div>}
+      images={path === "/physicians" || path === "/resources"} portraits={path === "/physicians"} /></Container></div>}
     {physician && <PhysicianDetails entry={applyContent({ content: physician }, values).content} copy={site.catalog} />}
     {article && <ArticleDetails entry={applyContent({ content: article }, values).content} />}
     {path === "/insurance" && <InsurancePlans settings={applyContent(PAGE_SEEDS["/insurance"], values).insurance} />}

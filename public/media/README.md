@@ -17,3 +17,24 @@ follow-up, appointment management and travel. They do not depict Emcrown staff,
 patients or premises. Generated as a coordinated contact sheet and cropped into
 six local compressed WebP assets (approximately 184 KB combined). Replace with
 approved practice photography before launch. Attribution is not required.
+
+## Services stock photographs
+
+Illustrative photos licensed through [Pexels](https://www.pexels.com/license/) and
+served locally as compressed WebP files.
+
+| Card | Pexels source |
+| --- | --- |
+| Primary Care & Family Medicine | [7579831](https://www.pexels.com/photo/7579831/) |
+| Preventive Care | [7659564](https://www.pexels.com/photo/7659564/) |
+| Women's Health | [7089401](https://www.pexels.com/photo/7089401/) |
+| Men's Health | [5452293](https://www.pexels.com/photo/5452293/) |
+| Chronic Disease Management | [6941883](https://www.pexels.com/photo/6941883/) |
+| Suboxone | [5327585](https://www.pexels.com/photo/5327585/) |
+| Medical Marijuana | [3957984](https://www.pexels.com/photo/3957984/) |
+| Weight Management | [4386466](https://www.pexels.com/photo/4386466/) |
+| Hormone Therapy | [4226924](https://www.pexels.com/photo/4226924/) |
+| Flu/Pneumonia Immunization | [6823562](https://www.pexels.com/photo/6823562/) |
+| Drug Screening | [6627690](https://www.pexels.com/photo/6627690/) |
+| VA Screening | [4021775](https://www.pexels.com/photo/4021775/) |
+| Telehealth | [7195310](https://www.pexels.com/photo/7195310/) |

@@ -4,6 +4,7 @@ import type { PublicPhysician } from "@/types/clinical";
 import Container from "@/components/layout/Container";
 import FeatureIcon from "@/components/home/FeatureIcon";
 import Reveal from "@/components/motion/Reveal";
+import PageHero from "@/components/pages/PageHero";
 import AboutPhoto from "@/components/pages/about/AboutPhoto";
 import AboutTeam from "@/components/pages/about/AboutTeam";
 import AboutInsurance from "@/components/pages/about/AboutInsurance";
@@ -20,15 +21,10 @@ export default function AboutContent({ content, preview = false, records }: Prop
   const { hero, highlights, values, team, insurance } = content;
 
   return <div className="about-page" data-about-page data-preview={preview ? "" : undefined}>
-    <header className="about-hero">
-      <AboutPhoto image={hero.image} field="hero.image.src" className="about-hero-photo" sizes="(min-width: 768px) 70vw, 100vw" eager />
-      <Container>
-        <div className="about-hero-copy" data-cms-group="hero">
-          <h1 data-cms-field="hero.headline">{hero.headline}</h1>
-          <p data-cms-field="hero.body">{hero.body}</p>
-        </div>
-      </Container>
-    </header>
+    <PageHero image={hero.image} imageField="hero.image.src" group="hero">
+      <h1 data-cms-field="hero.headline">{hero.headline}</h1>
+      <p data-cms-field="hero.body">{hero.body}</p>
+    </PageHero>
     <section id={values.id} className="about-section" aria-labelledby="about-values-title" tabIndex={-1}>
       <Container>
         <Reveal className="about-highlights-reveal" selector=".about-highlight" duration={640} interval={95} distance={18}>

@@ -28,7 +28,8 @@ export async function loadCms(path: string): Promise<CmsResult> {
     const values = row ? storedValues(path, row.draft) : definition.initial;
     if (!values) return { ok: false, code: "invalid" };
     const snapshot: CmsSnapshot = { path, values, version: row?.version ?? 0, published: Boolean(row?.published) };
-    const paths = ["/_site", ...(path === "/_site" ? ["/"] : CMS_DEFINITIONS.filter(entry => entry.path.startsWith(`${path}/`)).map(entry => entry.path))];
+    // Preview every page with the same home-owned appointment banner.
+    const paths = ["/_site", ...(path === "/" ? [] : ["/"]), ...CMS_DEFINITIONS.filter(entry => entry.path.startsWith(`${path}/`)).map(entry => entry.path)];
     const related = await tx.select({ path: cmsDocuments.path, draft: cmsDocuments.draft }).from(cmsDocuments)
       .where(and(eq(cmsDocuments.organisationId, actor.organisationId), inArray(cmsDocuments.path, paths)));
     const context = Object.fromEntries(related.flatMap(row => {

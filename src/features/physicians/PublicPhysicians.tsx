@@ -10,7 +10,7 @@ import Container from "@/components/layout/Container";
 import type { PublicPhysician } from "@/types/clinical";
 import { CLINICAL_COPY as c } from "@/config/clinical";
 export function PublicPhysicianList({ records, content, site }: { records: PublicPhysician[]; content: PageContent; site: typeof SITE_SEED }) {
-  return <PageFrame content={content} closing={site.closing}>
+  return <PageFrame content={content}>
     <section className="physician-directory"><Container>
       <div className="physician-directory-grid">{records.map(record => {
         const name = physicianName(record);

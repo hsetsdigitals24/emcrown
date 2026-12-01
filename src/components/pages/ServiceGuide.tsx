@@ -1,33 +1,29 @@
 // Server component: image-led, editable guide with small interactive and scroll-reveal islands.
-import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/layout/Container";
 import Reveal from "@/components/motion/Reveal";
 import GuideNavigation from "@/components/pages/GuideNavigation";
 import GuideAnswer from "@/components/pages/GuideAnswer";
 import GuideChecklist from "@/components/pages/GuideChecklist";
-import Closing from "@/components/home/Closing";
+import PageHero from "@/components/pages/PageHero";
 import { Heading, Eyebrow, BodyText } from "@/components/ui/Typography";
 import { GUIDE_EXPERIENCE_COPY as copy } from "@/config/pages/guide-experience";
-import { BOOKING_CTA } from "@/config/pages/helpers";
 import type { ServiceEntry } from "@/types/public";
-export default function ServiceGuide({ entry, closing = BOOKING_CTA }: { entry: ServiceEntry; closing?: typeof BOOKING_CTA }) {
+export default function ServiceGuide({ entry }: { entry: ServiceEntry }) {
   return <>
-    <header className="guide-hero informational-hero"><Container>
-      <Link href="/services" className="guide-back-link">← {copy.back}</Link>
-      <div className="guide-hero-grid"><Reveal><div className="guide-hero-copy">
-        <Eyebrow>{entry.category}</Eyebrow>
-        <Heading as="h1" display highlightedPhrase={entry.hero.highlightedPhrase}>{entry.hero.headline}</Heading>
-        <BodyText>{entry.hero.body}</BodyText>
-        <a className="guide-anchor" href="#guide-checklist">{copy.checklist} <span aria-hidden="true">↓</span></a>
-      </div></Reveal><figure className="guide-hero-photo"><Image unoptimized loading="eager" src={entry.image} alt="" fill sizes="(min-width: 1024px) 560px, 100vw" /></figure></div>
-    </Container></header>
+    <PageHero image={{ src: entry.image, alt: "" }} imageField="content.image" group="content.hero">
+      <Eyebrow cmsField="content.category">{entry.category}</Eyebrow>
+      <Heading as="h1" highlightedPhrase={entry.hero.highlightedPhrase} cmsFields={{ headline: "content.hero.headline", highlightedPhrase: "content.hero.highlightedPhrase" }}>{entry.hero.headline}</Heading>
+      <BodyText cmsField="content.hero.body">{entry.hero.body}</BodyText>
+      <a className="guide-anchor" href="#guide-checklist">{copy.checklist} <span aria-hidden="true">↓</span></a>
+    </PageHero>
     <Container><div className="guide-body-layout">
       <aside className="guide-sidebar"><GuideNavigation label={copy.onPage} links={[
         ...entry.sections.map((section, index) => ({ id: `guide-step-${index + 1}`, label: section.headline, number: `0${index + 1}` })),
         { id: "guide-checklist", label: copy.checklist }, { id: "guide-answers", label: copy.faq },
       ]} /></aside>
       <div className="guide-main">
+        <Link href="/services" className="guide-back-link"><span aria-hidden="true">← </span>{copy.back}</Link>
         <Reveal><section className="guide-intro"><Eyebrow>{copy.overview}</Eyebrow><p>{entry.guide.intro}</p></section></Reveal>
         <div className="guide-steps">{entry.sections.map((section, index) => <Reveal key={section.id} distance={24} duration={650}>
           <section id={`guide-step-${index + 1}`} className="guide-step"><span className="guide-step-number" aria-hidden="true">0{index + 1}</span><div><Eyebrow>{copy.step} {index + 1}</Eyebrow><h2 className="font-heading">{section.headline}</h2><BodyText>{section.body}</BodyText><blockquote>{entry.guide.prompts[index]}</blockquote></div></section>
@@ -37,6 +33,5 @@ export default function ServiceGuide({ entry, closing = BOOKING_CTA }: { entry: 
         <nav className="guide-footer-nav" aria-label={copy.next}><Link href="/services">← {copy.back}</Link></nav>
       </div>
     </div></Container>
-    <Closing content={{ ...closing, items: [] }} />
   </>;
 }

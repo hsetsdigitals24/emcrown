@@ -1,17 +1,23 @@
-// Server component: reusable vertical shell; compose later with approved page sections.
+// Shared presentation: public navigation, page content, appointment banner and footer.
 import type { ReactNode } from "react";
 import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
+import Closing from "@/components/home/Closing";
+import { CLOSING } from "@/config/home-content";
 import "@/app/editorial.css";
 import "@/app/homepage.css";
 import type { FooterContent, NavigationContent } from "@/types/content";
-export default function SiteLayout({ children, navigation, footer, embedded = false }: {
-  children: ReactNode; navigation: NavigationContent; footer: FooterContent; embedded?: boolean;
+import type { HomeBlock } from "@/types/home";
+export default function SiteLayout({ children, navigation, footer, closing = CLOSING, embedded = false }: {
+  children: ReactNode; navigation: NavigationContent; footer: FooterContent; closing?: HomeBlock; embedded?: boolean;
 }) {
   const Main = embedded ? "div" : "main";
   return <div data-site-layout className="editorial-site flex min-h-screen min-w-0 flex-col">
     <Navigation content={navigation} contact={footer} />
-    <Main id="main-content" data-site-main tabIndex={-1} className="min-w-0 flex-1 pt-32">{children}</Main>
+    <Main id="main-content" data-site-main tabIndex={-1} className="min-w-0 flex-1 pt-32">
+      {children}
+      <Closing content={closing} />
+    </Main>
     <Footer content={footer} />
   </div>;
 }

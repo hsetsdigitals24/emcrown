@@ -11,7 +11,8 @@ export async function cmsMetadata(path: string): Promise<Metadata> {
   const values = await publishedContent(path, definition.initial);
   const pageTitle = values["metadata.title"] ?? values[path === "/book" ? "copy.title" : "content.title"];
   const title = path === "/" ? pageTitle ?? HOME_METADATA.title : `${pageTitle} | Emcrown Physician Services`;
-  const description = values["metadata.description"] ?? (path === "/" ? HOME_METADATA.description : values[path === "/book" ? "copy.introduction" : "content.description"]);
+  const body = values["metadata.description"] ?? (path === "/" ? HOME_METADATA.description : values[path === "/book" ? "copy.introduction" : "content.description"]);
+  const description = path.startsWith("/services/") ? body || pageTitle : body;
   const url = `${SITE_SETTINGS.url}${path}`;
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" }, robots: { index: false, follow: false } };
 }

@@ -4,7 +4,7 @@
 .navigation-physician-photo { flex-shrink: 0; width: 64px; height: 72px; object-fit: cover; border-radius: var(--radius-control); }
 .mobile-submenu-links .navigation-link:has(.navigation-physician-photo) { justify-content: flex-start; gap: .75rem; }
 .mobile-submenu-links .navigation-physician-photo { width: 48px; height: 56px; }
-.physician-directory { padding-block: 0 5rem; }
+.physician-directory { padding-block: var(--spacing-section-mobile) var(--spacing-section); }
 .physician-directory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 2rem; }
 .physician-directory-card { min-width: 0; padding: .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); box-shadow: var(--shadow-raised); }
 .physician-directory-frame { display: block; overflow: hidden; border-radius: var(--radius-card); padding: .5rem; background: var(--color-surfaceTint); }
@@ -24,9 +24,7 @@
 .profile-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; border-radius: var(--radius-control); }
 .profile-practice-name { margin: 1rem auto 0; max-width: 15rem; text-align: center; color: var(--color-textSecondary); font-size: .875rem; }
 .profile-content { min-width: 0; padding: clamp(1.5rem, 3vw, 3rem); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
-.profile-introduction { display: grid; gap: 1rem; }
-.profile-introduction h1 { font-family: var(--font-heading); font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 400; line-height: 1.12; letter-spacing: -.05em; text-wrap: balance; }
-.profile-specialty { color: var(--color-textSecondary); white-space: pre-line; font-size: 1.125rem; }
+.profile-specialty { white-space: pre-line; }
 .profile-primary-action { padding-top: .5rem; }
 .profile-primary-action a { gap: 1.5rem; }
 .profile-booking-status { border-left: 2px solid var(--color-primary); padding: .75rem 1rem; background: var(--color-surfaceTint); color: var(--color-textSecondary); }

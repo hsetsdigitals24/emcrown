@@ -1,8 +1,6 @@
 // Shared compatibility: match retired starter strings before applying current CMS defaults.
 export const RETIRED_STARTER_COPY = [
   { path: "/about", key: "team.people.0.photo", before: "" },
-  { path: "/services", key: "content.hero.buttonLabel", before: "" },
-  { path: "/services", key: "content.hero.buttonLink", before: "" },
   { path: "/resources", key: "content.hero.buttonLabel", before: "" },
   { path: "/resources", key: "content.hero.buttonLink", before: "" },
   { path: "/insurance", key: "content.hero.buttonLabel", before: "" },

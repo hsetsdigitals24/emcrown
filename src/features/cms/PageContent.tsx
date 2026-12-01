@@ -9,12 +9,25 @@ import { applyContent } from "@/features/cms/fields";
 import HomeContent from "@/features/cms/HomeContent";
 import AboutContent from "@/features/cms/AboutContent";
 import { ABOUT_SEED } from "@/config/pages/about";
+import { PRACTICE_SERVICES, SERVICES_SEED } from "@/config/pages/services";
+import { ServiceContent, ServicesContent } from "@/features/cms/ServicesContent";
 import { InformationContent, type CmsContext } from "@/features/cms/InformationContent";
 import type { CmsValues } from "@/types/cms";
 export default function PageContent({ path, values, siteValues, context = {}, preview = false, schedule, physicianRecords }: {
   path: string; values: CmsValues; siteValues: CmsValues; context?: CmsContext; preview?: boolean; schedule?: MockSchedule; physicianRecords?: PublicPhysician[] | null;
 }) {
   if (path === "/about") return <AboutContent content={applyContent(ABOUT_SEED, values)} preview={preview} records={physicianRecords} />;
+  if (path === SERVICES_SEED.path) {
+    const services = PRACTICE_SERVICES.filter(service => context[service.path] !== null)
+      .map(service => applyContent({ content: service }, context[service.path] ?? {}).content);
+    return <ServicesContent content={applyContent(SERVICES_SEED, values)} services={services} />;
+  }
+  const service = PRACTICE_SERVICES.find(entry => entry.path === path);
+  if (service) {
+    const navigation = applyContent(SITE_SEED, siteValues).navigation;
+    const backLabel = navigation.items.find(item => item.href === SERVICES_SEED.path)?.label ?? SERVICES_SEED.metadata.title;
+    return <ServiceContent service={applyContent({ content: service }, values).content} backLabel={backLabel} />;
+  }
   if (path === "/physicians" && physicianRecords?.length) return <PublicPhysicianList records={physicianRecords} content={applyContent(PAGE_SEEDS["/physicians"], values).content} site={applyContent(SITE_SEED, siteValues)} />;
   if (path === "/book" && schedule) return <BookingContent content={applyContent(BOOKING_SEED, values)} site={applyContent(SITE_SEED, siteValues)} schedule={schedule} />;
   if (path === "/" || path === "/_site") {

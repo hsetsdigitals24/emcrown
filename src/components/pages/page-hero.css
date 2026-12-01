@@ -1,0 +1,74 @@
+/* Public page heroes share the About Us layout, photo treatment and typography. */
+.page-hero {
+  --page-hero-ink: color-mix(in srgb, var(--color-footer) 32%, var(--color-navy));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 30rem;
+  padding-block: 8rem 3.5rem;
+  background: var(--page-hero-ink);
+  color: var(--color-background);
+}
+.page-hero-photo { position: absolute; inset: 0; z-index: -2; }
+.page-hero-photo img { object-fit: cover; object-position: 61% 46%; }
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, var(--page-hero-ink) 7%,
+    color-mix(in srgb, var(--page-hero-ink) 92%, transparent) 50%,
+    color-mix(in srgb, var(--color-footer) 64%, transparent));
+}
+.page-hero-copy {
+  display: grid;
+  gap: 1rem;
+  max-width: 39rem;
+  padding-inline-start: clamp(1rem, 3vw, 1.75rem);
+  border-inline-start: .175rem solid var(--color-accentOrange);
+  overflow-wrap: anywhere;
+}
+.editorial-site .page-hero h1 {
+  color: inherit;
+  font-family: var(--font-heading);
+  font-size: var(--page-hero-heading-size, clamp(2.125rem, max(6.3vw, min(10vw, 2.75rem)), 5.25rem));
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.page-hero h1 .text-highlight { color: inherit; }
+.editorial-site .page-hero-copy > p { color: inherit; }
+.page-hero-copy > p:not(.text-eyebrow, .preview-notice) {
+  max-width: 35rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.7;
+}
+.page-hero-copy > a { justify-self: start; color: inherit; }
+.page-hero-copy :focus-visible { outline-color: var(--color-background); }
+
+@media (min-width: 48rem) {
+  .page-hero { min-height: 34rem; padding-block: 8.5rem 4rem; }
+  .page-hero-photo { inset-inline-start: 30%; }
+  .page-hero::before {
+    background:
+      linear-gradient(color-mix(in srgb, var(--color-footer) 50%, transparent) 0 8.5rem, transparent 45%),
+      linear-gradient(90deg, var(--page-hero-ink) 28%,
+        color-mix(in srgb, var(--page-hero-ink) 90%, transparent) 50%,
+        color-mix(in srgb, var(--color-footer) 53%, transparent) 76%,
+        color-mix(in srgb, var(--color-footer) 43%, transparent));
+  }
+}
+@media (min-width: 80rem) {
+  .page-hero { min-height: 37rem; padding-block: 12rem 5.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-hero-copy:not(:where([data-preview] *, .cms-preview-root *)) {
+    animation: page-hero-in 650ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+}
+@keyframes page-hero-in {
+  from { opacity: .8; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/layout/Container";
 import Reveal from "@/components/motion/Reveal";
+import PageHero from "@/components/pages/PageHero";
 import Button from "@/components/ui/Button";
+import { Eyebrow } from "@/components/ui/Typography";
 import PhysicianVisit from "@/features/physicians/PhysicianVisit";
 import { CLINICAL_COPY as copy } from "@/config/clinical";
 import { SITE_SEED } from "@/config/cms/content";
@@ -16,7 +18,13 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
     { id: "specialties", label: copy.specialties, value: record.specialties },
     { id: "languages", label: copy.languages, value: record.languages },
   ].filter(fact => fact.value.trim());
-  return <article className="profile-page"><Container>
+  return <article aria-labelledby="physician-heading">
+    <PageHero>
+      <Eyebrow>{copy.profileHeading}</Eyebrow>
+      <h1 id="physician-heading">{name}</h1>
+      {record.specialties && <p className="profile-specialty">{record.specialties}</p>}
+    </PageHero>
+    <div className="profile-page"><Container>
     <Link href="/physicians" className="profile-back"><span aria-hidden="true">←</span>{copy.allPhysicians}</Link>
     <div className={`profile-layout ${record.photo ? "" : "profile-layout-text"}`}>
       {record.photo && <aside className="profile-portrait-column">
@@ -26,15 +34,10 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
         <p className="profile-practice-name">{site.footer.practiceName}</p>
       </aside>}
       <div className="profile-content">
-        <header className="profile-introduction">
-          <p className="text-eyebrow uppercase tracking-eyebrow">{copy.profileHeading}</p>
-          <h1>{name}</h1>
-          {record.specialties && <p className="profile-specialty">{record.specialties}</p>}
-          <div className="profile-primary-action">{record.bookingAvailable ?
-            <Button href={`/book?physician=${encodeURIComponent(record.slug)}`} purpose="primary">{copy.book}<span aria-hidden="true">↗</span></Button> :
-            <p className="profile-booking-status" role="status">{copy.bookingPaused}</p>}
-          </div>
-        </header>
+        <div className="profile-primary-action">{record.bookingAvailable ?
+          <Button href={`/book?physician=${encodeURIComponent(record.slug)}`} purpose="primary">{copy.book}<span aria-hidden="true">↗</span></Button> :
+          <p className="profile-booking-status" role="status">{copy.bookingPaused}</p>}
+        </div>
         <nav className="profile-navigation" aria-label={copy.profileExplore}>
           {record.bio.trim() && <a href="#physician-about">{copy.profileAbout}</a>}
           {facts.map(fact => <a key={fact.id} href={`#physician-${fact.id}`}>{fact.label}</a>)}
@@ -50,5 +53,6 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
         <PhysicianVisit site={site} />
       </div>
     </div>
-  </Container></article>;
+    </Container></div>
+  </article>;
 }
