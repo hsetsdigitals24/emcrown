@@ -5,7 +5,7 @@ import { z } from "zod";
 import Image from "next/image";
 import Link from "next/link";
 import LiveDateTimePicker from "@/features/appointments/LiveDateTimePicker";
-import { slotKey } from "@/features/appointments/time-search";
+import { slotKey } from "@/features/appointments/time-options";
 import { MANAGE_COPY as copy } from "@/config/manage-booking";
 import { CLINICAL_COPY as c } from "@/config/clinical";
 import { LIVE_BOOKING_COPY } from "@/config/live-booking";

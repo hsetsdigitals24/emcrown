@@ -34,4 +34,8 @@ assert.match(preview.headers.get("Content-Security-Policy"), /frame-ancestors 's
 assert.match(cms.headers.get("Content-Security-Policy"), /style-src-attr 'unsafe-inline'/);
 assert.doesNotMatch(cms.headers.get("Content-Security-Policy").split(";").find(part => part.trim().startsWith("script-src")), /unsafe-inline|unsafe-eval/);
 assert.match(preview.headers.get("Cache-Control"), /no-store/);
+process.env.CLINICAL_INTEGRATIONS_APPROVED = "true";
+const bookingPolicy = adminResponse(new NextRequest("https://example.test/book")).headers.get("Content-Security-Policy");
+assert.equal(bookingPolicy.split("; ").find(directive => directive.startsWith("frame-src")), "frame-src https://challenges.cloudflare.com");
+assert.doesNotMatch(policy, /challenges\.cloudflare\.com/);
 console.log("Passed: compatible rendering configuration, production HTTPS auth, unique nonces, strict production CSP and private response headers.");

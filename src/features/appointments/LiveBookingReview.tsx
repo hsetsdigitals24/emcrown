@@ -2,15 +2,17 @@
 import BookingChallenge from "@/features/appointments/BookingChallenge";
 import { BOOKING_SETTINGS } from "@/config/booking";
 import { CLINICAL_COPY as c } from "@/config/clinical";
+import type { BookingCopy } from "@/config/booking-copy";
 import { formatDay, formatTime, practiceDate } from "@/features/booking/time";
 import { physicianName } from "@/lib/physician-name";
 import type { BookingDetails } from "@/types/booking";
 import type { AvailabilitySlot, PublicPhysician } from "@/types/clinical";
 import type { PracticeLocation } from "@/types/public";
 
-export default function LiveBookingReview({ selected, providers, location, typeId, details, challenge, siteKey, nonce, onToken, blocked }: {
+export default function LiveBookingReview({ selected, providers, location, typeId, details, challenge, siteKey, nonce, onToken, blocked, copy }: {
   selected?: AvailabilitySlot; providers: PublicPhysician[]; location: PracticeLocation; typeId: string;
   details: BookingDetails; challenge: number; siteKey: string; nonce?: string; onToken: (token: string) => void; blocked: boolean;
+  copy: BookingCopy;
 }) {
   const physician = providers.find(provider => provider.id === selected?.physicianId);
   const { timeZone, locale } = BOOKING_SETTINGS;
@@ -23,6 +25,6 @@ export default function LiveBookingReview({ selected, providers, location, typeI
   ];
   return <div className="space-y-6">
     <dl className="booking-summary">{lines.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    {!blocked && <BookingChallenge key={challenge} siteKey={siteKey} nonce={nonce} onToken={onToken} />}
+    {!blocked && <BookingChallenge key={challenge} siteKey={siteKey} nonce={nonce} onToken={onToken} copy={copy.securityCheck} />}
   </div>;
 }

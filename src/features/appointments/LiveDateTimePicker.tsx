@@ -2,12 +2,12 @@
 "use client";
 import { useMemo } from "react";
 import BookingCalendar from "@/features/booking/BookingCalendar";
-import AvailableTimeInput, { type TimeOption } from "@/features/appointments/AvailableTimeInput";
+import AvailableTimePicker, { type TimeOption } from "@/features/appointments/AvailableTimePicker";
 import { BUSINESS_HOURS } from "@/config/business-hours";
 import { BOOKING_SETTINGS } from "@/config/booking";
 import type { BookingCopy } from "@/config/booking-copy";
 import { formatTime, practiceDate } from "@/features/booking/time";
-import { clockMinutes, slotKey } from "@/features/appointments/time-search";
+import { clockMinutes, slotKey } from "@/features/appointments/time-options";
 import type { AvailabilitySlot } from "@/types/clinical";
 
 export default function LiveDateTimePicker({ slots, providerNames, value, onChange, date, onDate, today, copy }: {
@@ -45,7 +45,7 @@ export default function LiveDateTimePicker({ slots, providerNames, value, onChan
       <BookingCalendar dates={dates} value={byDate.has(activeDate) ? activeDate : ""} onChange={onDate}
         referenceDate={activeDate || today} timeZone={timeZone} locale={locale} label={copy.dates} />
       <div className="booking-time-panel">
-        {options.length ? <AvailableTimeInput key={activeDate} options={options} value={value} copy={copy} onChange={next => {
+        {options.length ? <AvailableTimePicker key={activeDate} options={options} value={value} copy={copy} onChange={next => {
           onDate(activeDate);
           onChange(next);
         }} /> : <p className="live-time-selection" role="status">{copy.unavailable}</p>}

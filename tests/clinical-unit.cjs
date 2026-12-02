@@ -8,7 +8,7 @@ Object.assign(process.env, { CLINICAL_ACTIVE_KEY: "v1", CLINICAL_ENCRYPTION_KEYS
 const { seal, unseal, privateHash } = require("../src/features/clinical/encryption.ts");
 const { createManageToken, verifyManageToken } = require("../src/features/appointments/tokens.ts");
 const { buildSlots, wallToUtc } = require("../src/features/appointments/slots.ts");
-const { clockMinutes, searchTimeOptions } = require("../src/features/appointments/time-search.ts");
+const { clockMinutes, groupTimeOptions } = require("../src/features/appointments/time-options.ts");
 const { physicianSchema, scheduleSchema, patientSchema } = require("../src/features/clinical/validation.ts");
 const { physicianState } = require("../src/features/physicians/lifecycle.ts");
 const { cvType } = require("../src/features/physicians/cv-validation.ts");
@@ -44,13 +44,12 @@ const { cvSuggestions } = require("../src/features/physicians/cv-suggestions.ts"
   assert.equal(wallToUtc("2026-11-02", "09:00").toISOString(), "2026-11-02T14:00:00.000Z");
   assert.equal(clockMinutes("2026-10-26T13:30:00Z", "America/New_York"), 570);
   assert.equal(clockMinutes("2026-11-02T14:30:00Z", "America/New_York"), 570);
-  const timeOptions = [540, 570, 660, 840, 870].map(minutes => ({ minutes }));
-  for (const query of ["9:30 AM", "930", "09:30"]) assert.deepEqual(searchTimeOptions(timeOptions, query).options, [{ minutes: 570 }]);
-  for (const query of ["2:30 pm", "14:30"]) assert.deepEqual(searchTimeOptions(timeOptions, query).options, [{ minutes: 870 }]);
-  assert.deepEqual(searchTimeOptions(timeOptions, "9").options, [{ minutes: 540 }, { minutes: 570 }]);
-  assert.equal(searchTimeOptions(timeOptions, "9:45 am").kind, "unavailable");
-  assert.equal(searchTimeOptions(timeOptions, "9:45 am").options[0].minutes, 570);
-  for (const query of ["25:12", "14:99", "0 pm", "invalid"]) assert.equal(searchTimeOptions(timeOptions, query).kind, "invalid");
+  const timeOptions = [540, 570, 660, 870].map(minutes => ({ minutes }));
+  const hours = groupTimeOptions(timeOptions);
+  assert.deepEqual([...hours.keys()], [9, 11, 14]);
+  assert.deepEqual(hours.get(9), [{ minutes: 540 }, { minutes: 570 }]);
+  assert.deepEqual(hours.get(14), [{ minutes: 870 }]);
+  assert.equal(hours.has(10), false);
   const schedule = { physicianId: id, locationId: "stuart", typeId: "new-patient", weekday:1, opens:"09:00",closes:"11:00",intervalMinutes:15,durationMinutes:30,bufferMinutes:10,leadHours:0,blockedDates:[],enabled:true };
   assert.ok(scheduleSchema.safeParse(schedule).success);
   const now = new Date("2026-10-20T00:00:00Z");

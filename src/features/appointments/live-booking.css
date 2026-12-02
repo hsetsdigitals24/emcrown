@@ -2,65 +2,24 @@
 .live-booking-form { padding-inline: clamp(.875rem, 4vw, 2.5rem); }
 .live-date-time-picker .booking-date-time { grid-template-columns: minmax(0, 1fr); }
 .live-time-picker { min-width: 0; }
-.live-time-picker > label { display: block; margin-bottom: .75rem; color: var(--color-textSecondary); font-size: .875rem; }
-.live-time-control {
-  display: flex;
-  align-items: center;
+.live-time-picker > legend { margin-bottom: .75rem; color: var(--color-textSecondary); font-size: .875rem; }
+.live-time-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.live-time-controls label { display: grid; gap: .25rem; color: var(--color-textSecondary); font-size: .8125rem; font-weight: 600; }
+.live-time-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .5rem;
   border: 1px solid var(--color-textSecondary);
   border-radius: var(--radius-control);
+  appearance: auto;
   background: var(--color-background);
-}
-.live-time-control:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.live-time-control input {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--spacing-target);
-  padding: .625rem .75rem;
-  color: var(--color-text);
+  color: var(--color-primary);
   font-size: 1rem;
-  outline: none;
 }
-.live-time-control input:focus-visible { outline: none; }
-.live-time-control:has([aria-invalid=true]) { border-color: var(--color-error); }
-.live-time-control button {
-  flex: 0 0 var(--spacing-target);
-  min-height: var(--spacing-target);
-  border-radius: var(--radius-control);
-  color: var(--color-primary);
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-.live-time-control button:hover { background: var(--color-surfaceTint); }
-.live-time-control [aria-expanded=true] > span { display: inline-block; transform: rotate(180deg); }
-.live-time-message, .live-time-suggestions { color: var(--color-textSecondary); font-size: .875rem; }
-.live-time-message:not(:empty), .live-time-suggestions { margin-block: .5rem; }
-.live-time-control:has([aria-invalid=true]) + .live-time-message { color: var(--color-error); }
-.live-time-picker [role=listbox] {
-  max-height: min(15rem, 38dvh);
-  margin-top: .5rem;
-  padding: .25rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-background);
-  box-shadow: var(--shadow-soft);
-}
-.live-time-picker [role=option] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .125rem .75rem;
-  min-height: var(--spacing-target);
-  padding: .5rem .65rem;
-  border-radius: var(--radius-control);
-  color: var(--color-primary);
-  font-weight: 600;
-  cursor: pointer;
-}
-.live-time-picker [role=option] small { color: var(--color-textSecondary); font-size: .75rem; font-weight: 400; }
-.live-time-picker [role=option]:hover, .live-time-picker [aria-selected=true] { background: var(--color-surfaceTint); }
+.live-time-controls select:disabled { background: var(--color-sectionAlt); color: var(--color-textSecondary); }
+.live-time-message { color: var(--color-textSecondary); font-size: .875rem; }
+.live-time-message:not(:empty) { margin-block: .5rem; }
 .live-time-selection {
   margin-top: .75rem;
   padding: .75rem 1rem;
@@ -70,14 +29,15 @@
   font-size: .875rem;
 }
 .live-time-selection strong { color: var(--color-primary); }
-.live-time-selection p + p { margin-top: .375rem; }
+.live-time-selection p { margin-top: .375rem; }
 .live-availability-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.booking-challenge > p:not(:empty) { display: flex; gap: .5rem; align-items: center; color: var(--color-textSecondary); margin-block: .75rem; }
 
 @media (min-width: 48rem) {
   .live-date-time-picker .booking-date-time { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .live-time-picker [role=listbox]:not([hidden]), .live-time-selection { animation: live-times-in 180ms ease-out; }
+  .live-time-selection { animation: live-times-in 180ms ease-out; }
 }
 @keyframes live-times-in {
   from { opacity: 0; transform: translateY(-.25rem); }

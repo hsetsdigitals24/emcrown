@@ -11,6 +11,11 @@ Object.assign(process.env,{DATABASE_URL:"postgresql://test@localhost/test",AUTH_
  const {liveBookingConfigured}=require("../src/features/clinical/env.ts");assert.equal(liveBookingConfigured(),true);
  process.env.CLINICAL_INTEGRATIONS_APPROVED="false";assert.equal(liveBookingConfigured(),false);process.env.CLINICAL_INTEGRATIONS_APPROVED="true";
  const {verifyBookingCaptcha}=require("../src/features/appointments/captcha.ts");
+ const {classifyChallengeError}=require("../src/config/turnstile.ts");
+ assert.equal(classifyChallengeError("300030"), "challenge-rejected");
+ assert.equal(classifyChallengeError("110200"), "hostname");
+ assert.equal(classifyChallengeError("110100"), "site-key");
+ assert.equal(classifyChallengeError("200500"), "frame-load");
  let challengeBody;
  global.fetch=async(url,options)=>{assert.equal(url,"https://challenges.cloudflare.com/turnstile/v0/siteverify");challengeBody=options.body;return Response.json({success:true,hostname:"example.test",action:"booking"});};
  assert.equal(await verifyBookingCaptcha("opaque-test-token"),true);assert.deepEqual([...challengeBody.keys()].sort(),["response","secret"]);

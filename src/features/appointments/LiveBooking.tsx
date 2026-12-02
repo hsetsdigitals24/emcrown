@@ -9,7 +9,7 @@ import BookingHeading from "@/features/booking/BookingHeading";
 import ChoiceGroup from "@/features/booking/ChoiceGroup";
 import LiveDateTimePicker from "@/features/appointments/LiveDateTimePicker";
 import LiveBookingReview from "@/features/appointments/LiveBookingReview";
-import { slotKey } from "@/features/appointments/time-search";
+import { slotKey } from "@/features/appointments/time-options";
 import { useLiveAvailability } from "@/features/appointments/useLiveAvailability";
 import { physicianName } from "@/lib/physician-name";
 import type { AvailabilitySlot, PublicPhysician } from "@/types/clinical";
@@ -140,7 +140,7 @@ export default function LiveBooking({ providers, initialSlots, location, siteKey
             </div>
           </div>}
           {step === 3 && (review ? <LiveBookingReview selected={selected} providers={providers} location={location} typeId={typeId}
-            details={details} challenge={challenge} siteKey={siteKey} nonce={nonce} onToken={setToken} blocked={lost} />
+            details={details} challenge={challenge} siteKey={siteKey} nonce={nonce} onToken={setToken} blocked={lost} copy={copy} />
             : <div className="space-y-6">
               <ContactFields details={details} errors={errors} settings={BOOKING_SETTINGS} copy={copy} today={today} smsEnabled={smsEnabled} onChange={setDetails} />
               <label className="booking-consent"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} /><span>{c.privacyConsent} <a className="underline" href="/privacy">{c.privacyLink}</a></span></label>

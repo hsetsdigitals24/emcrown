@@ -1,5 +1,6 @@
 // Server request policy: unique script nonces, no shared caching and no referrer leakage.
 import { NextResponse, type NextRequest } from "next/server";
+import { TURNSTILE } from "@/config/turnstile";
 export function adminResponse(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const development = process.env.NODE_ENV === "development";
@@ -13,7 +14,7 @@ export function adminResponse(request: NextRequest) {
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
     `style-src 'self'${development ? " 'unsafe-inline'" : ` 'nonce-${nonce}'`}`,
     `img-src 'self' data:${physicians ? " https:" : ""}`, "font-src 'self'", "object-src 'none'", "base-uri 'none'",
-    ...(preview || practice ? ["frame-src 'self' https://www.google.com"] : challenge ? ["frame-src https://challenges.cloudflare.com"] : []),
+    ...(preview || practice ? ["frame-src 'self' https://www.google.com"] : challenge ? ["frame-src " + TURNSTILE.origin] : []),
     "form-action 'self'", preview ? "frame-ancestors 'self'" : "frame-ancestors 'none'", `connect-src 'self'${development ? " ws: wss:" : ""}`,
     ...(physicians ? ["worker-src 'self'"] : []),
     ...(cms ? ["style-src-attr 'unsafe-inline'"] : []),
