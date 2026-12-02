@@ -9,10 +9,12 @@ export default function PageSearch({ pages, copy }: { pages: ContentLink[]; copy
   const [query, setQuery] = useState("");
   const matches = searchPublicPages(pages, query);
   return <section aria-labelledby="page-search-heading" className="page-search">
-    <h2 id="page-search-heading" className="font-heading text-2xl text-primary">{copy.searchHeading}</h2>
+    <h2 id="page-search-heading">{copy.searchHeading}</h2>
     <label htmlFor="page-search-input">{copy.searchLabel}</label>
     <input id="page-search-input" type="search" value={query} placeholder={copy.searchPlaceholder} onChange={(event) => setQuery(event.target.value)} />
     <div aria-live="polite">{matches.length === 0 && <p>{copy.searchEmpty}</p>}</div>
-    <ul>{matches.map((page) => <li key={page.href}><Link className="inline-flex min-h-target items-center text-primary" href={page.href}>{page.label}</Link></li>)}</ul>
+    {matches.length > 0 && <ul>{matches.map((page) => <li key={page.href}>
+      <Link href={page.href} prefetch={false}>{page.label}<span aria-hidden="true">→</span></Link>
+    </li>)}</ul>}
   </section>;
 }

@@ -34,6 +34,8 @@ export const ABOUT_SEED = {
     id: "our-team",
     headline: "Our Team",
     body: "The EmCrown Physician Services is led by Board certified medical personnel with extensive clinical practice experience and provide you with high quality, cost-efficient comprehensive medical and acute care services.",
+    buttonLabel: "View all physicians",
+    buttonLink: "/physicians",
     people: [
       {
         id: "lead-physician",

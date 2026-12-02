@@ -61,7 +61,7 @@
   position: fixed;
   inset: 0;
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   width: 100%;
   max-width: none;
   height: 100dvh;
@@ -79,7 +79,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
-  border-radius: var(--radius-card) 0 0 var(--radius-card);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
   background: var(--color-background);
   box-shadow: var(--shadow-raised);
 }
@@ -126,5 +126,5 @@ body:has(.workspace-mobile-drawer[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .workspace-mobile-drawer[open] .workspace-drawer-panel { animation: workspace-drawer-in 220ms ease-out; }
-  @keyframes workspace-drawer-in { from { opacity: .6; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes workspace-drawer-in { from { opacity: .6; transform: translateX(-100%); } to { opacity: 1; transform: translateX(0); } }
 }

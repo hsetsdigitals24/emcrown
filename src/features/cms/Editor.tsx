@@ -6,9 +6,10 @@ import { fieldGroups, makePuckConfig, toPuckData } from "@/features/cms/puck-ada
 import EditorPanels from "@/features/cms/EditorPanels";
 import type { CmsDefinition, CmsRevision, CmsSnapshot, CmsValues } from "@/types/cms";
 import "@puckeditor/core/no-external.css";
+export type CmsView = "edit" | "preview" | "history";
 export type EditorProps = { definition: CmsDefinition; snapshot: CmsSnapshot; revisions: CmsRevision[]; siteValues: CmsValues;
   canPublish: boolean; context: Record<string, CmsValues>; onNavigate: (path: string) => Promise<void>;
-  browse: boolean; onBrowseChange: (value: boolean) => void; tab: string; onTabChange: (value: string) => void;
+  browse: boolean; onBrowseChange: (value: boolean) => void; tab: CmsView; onTabChange: (value: CmsView) => void;
   previewWidth: number | null; onWidthChange: (width: number | null) => void;
   onSaved: (snapshot: CmsSnapshot) => void; onRestore: (snapshot: CmsSnapshot, revisions: CmsRevision[]) => void };
 export default function Editor(props: EditorProps) {

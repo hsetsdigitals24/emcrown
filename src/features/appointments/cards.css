@@ -1,0 +1,104 @@
+/* Appointment and schedule cards share the physician workspace's quiet borders and rounded surfaces. */
+.appointment-list, .schedule-list { display: grid; gap: .875rem; list-style: none; padding: 0; }
+.appointment-card, .schedule-list > li {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  box-shadow: var(--shadow-soft);
+}
+.appointment-card {
+  --appointment-card-gutter: clamp(1rem, 3vw, 1.5rem);
+  overflow: hidden;
+}
+.appointment-card-overview { display: grid; grid-template-columns: minmax(10rem, 22%) minmax(0, 1fr); }
+.appointment-card-date {
+  display: grid;
+  align-content: center;
+  gap: .1rem;
+  padding: var(--appointment-card-gutter);
+  background: var(--color-surfaceTint);
+  color: var(--color-primary);
+}
+.appointment-card-date strong { font-family: var(--font-heading); font-size: 1.125rem; }
+.appointment-card-date span { color: var(--color-textSecondary); font-size: .875rem; }
+.appointment-card-info { display: grid; gap: .625rem; padding: var(--appointment-card-gutter); }
+.appointment-card-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.appointment-card-heading h3, .schedule-list h3 { color: var(--color-primary); font-weight: 700; font-size: 1.125rem; }
+.appointment-card-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--color-textSecondary); font-size: .875rem; }
+.appointment-card-meta svg { color: var(--color-primary); }
+
+.schedule-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  align-self: flex-start;
+  padding: .2rem .65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sectionAlt);
+  color: var(--color-textSecondary);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+.schedule-state:is(.is-enabled, [data-status=requested]) { background: var(--color-surfaceTint); color: var(--color-primary); }
+.schedule-state:is([data-status=confirmed], [data-status=completed]) {
+  background: color-mix(in srgb, var(--color-success) 8%, var(--color-background));
+  color: var(--color-success);
+}
+.schedule-state[data-status=cancelled] {
+  background: color-mix(in srgb, var(--color-error) 7%, var(--color-background));
+  color: var(--color-error);
+}
+
+.appointment-card-details, .appointment-card-actions { padding-inline: var(--appointment-card-gutter); border-top: 1px solid var(--color-border); }
+.appointment-chevron { flex-shrink: 0; }
+.appointment-card-details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  min-height: var(--spacing-target);
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+.appointment-card-details[open] .appointment-chevron { transform: rotate(180deg); }
+.appointment-card-details summary:focus-visible { outline-offset: -2px; border-radius: var(--radius-control); }
+.appointment-card-details .clinical-details { margin-block: .625rem 1rem; }
+.appointment-card-details h4 { font-size: .9375rem; font-weight: 600; color: var(--color-navy); }
+.appointment-card-details > p { margin-block: .25rem .875rem; color: var(--color-textSecondary); font-size: .875rem; }
+.appointment-card-actions .clinical-actions { margin-block: .75rem; }
+.appointment-card-actions button { font-size: .875rem; }
+.admin-shell .admin-workspace .appointment-cancel[data-intent] {
+  --action-background: var(--color-background);
+  --action-foreground: var(--color-error);
+  --action-border: var(--color-error);
+  --action-hover: color-mix(in srgb, var(--color-error) 7%, var(--color-background));
+}
+.appointment-reschedule {
+  margin-bottom: var(--appointment-card-gutter);
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-sectionAlt);
+}
+.appointment-reschedule h4 { color: var(--color-navy); font-weight: 700; }
+.appointment-reschedule .clinical-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+
+.schedule-list > li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1rem; }
+.schedule-row-info { display: flex; gap: .75rem; min-width: 0; }
+.schedule-list p { margin-block: .2rem; font-size: .9rem; }
+.schedule-list .schedule-hours { font-size: 1rem; font-weight: 600; color: var(--color-text); }
+.schedule-list small { color: var(--color-textSecondary); }
+.schedule-row-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.schedule-row-actions .schedule-state { align-self: center; }
+.schedule-actions { justify-content: flex-end; }
+
+@container (max-width: 38rem) {
+  .appointment-card-overview { grid-template-columns: minmax(0, 1fr); }
+  .appointment-card-date { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .625rem; padding-block: .625rem; }
+  .appointment-card-date strong { font-size: 1rem; }
+  .appointment-card-actions .clinical-actions { gap: .5rem; }
+  .appointment-reschedule .clinical-fields { grid-template-columns: minmax(0, 1fr); }
+}

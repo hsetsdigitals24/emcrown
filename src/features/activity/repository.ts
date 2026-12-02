@@ -38,3 +38,12 @@ export async function readActivity(tx: AuthTransaction, organisationId: string, 
   return { filters: { ...filters, snapshot: snapshot.toISOString(), page }, events, actors, ...counts, pageCount, invalid: false };
 }
 export type ActivityData = Awaited<ReturnType<typeof readActivity>>;
+
+export function readRecentActivity(tx: AuthTransaction, organisationId: string) {
+  return tx.select({ id: auditEvents.id, action: auditEvents.action, outcome: auditEvents.outcome, createdAt: auditEvents.createdAt })
+    .from(auditEvents)
+    .where(and(eq(auditEvents.organisationId, organisationId), notInArray(auditEvents.action, [...ACTIVITY_POLICY.routineActions])))
+    .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id)).limit(ACTIVITY_POLICY.previewSize);
+}
+
+export type RecentActivity = Awaited<ReturnType<typeof readRecentActivity>>;

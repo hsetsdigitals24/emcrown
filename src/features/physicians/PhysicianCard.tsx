@@ -1,0 +1,57 @@
+// Client card: adapt the homepage portrait layout to private physician records and actions.
+"use client";
+import Image from "next/image";
+import { useState } from "react";
+import FeatureIcon from "@/components/home/FeatureIcon";
+import { CLINICAL_COPY as c } from "@/config/clinical";
+import { PHYSICIAN_FORM as copy } from "@/config/clinical-form";
+import PhysicianSettings from "@/features/physicians/PhysicianSettings";
+import { physicianName } from "@/lib/physician-name";
+import type { Physician } from "@/types/clinical";
+
+export default function PhysicianCard({ physician, onEdit, onChanged }: {
+  physician: Physician;
+  onEdit?: () => void;
+  onChanged: () => Promise<void>;
+}) {
+  const { photo, specialties, email, phone, published, active } = physician;
+  const [unavailablePhoto, setUnavailablePhoto] = useState("");
+
+  return (
+    <article className="physician-record">
+      <div className="physician-record-portrait">
+        {photo && photo !== unavailablePhoto ? (
+          <Image src={photo} alt="" width={360} height={360} unoptimized referrerPolicy="no-referrer"
+            onError={() => setUnavailablePhoto(photo)} />
+        ) : (
+          <div className="physician-record-placeholder">
+            <FeatureIcon kind="person" />
+            <span>{photo ? copy.photoUnavailable : copy.photoEmpty}</span>
+          </div>
+        )}
+      </div>
+      <div className="physician-record-content">
+        <div>
+          <h2 className="physician-record-name">{physicianName(physician)}</h2>
+          {specialties && <p className="physician-record-specialties">{specialties}</p>}
+        </div>
+        {(email || phone) && (
+          <p className="physician-record-contact">
+            {email && <span>{email}</span>}
+            {phone && <span>{phone}</span>}
+          </p>
+        )}
+        <div className="physician-record-statuses">
+          <span data-enabled={published}>{published ? copy.visible : copy.hidden}</span>
+          <span data-enabled={active}>{active ? copy.accepting : copy.paused}</span>
+        </div>
+        {onEdit && (
+          <div className="physician-record-actions">
+            <button type="button" data-intent="primary" onClick={onEdit}>{c.edit}</button>
+            <PhysicianSettings physician={physician} onChanged={onChanged} />
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

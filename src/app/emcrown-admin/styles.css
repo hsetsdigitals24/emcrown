@@ -58,14 +58,7 @@
 .admin-fields .admin-checkbox { display: flex; align-items: flex-start; font-size: .85rem; line-height: 1.6; font-weight: 400; }
 .admin-fields .admin-checkbox input { flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; min-height: 1.25rem; margin-top: .2rem; accent-color: var(--color-primary); }
 .admin-checkbox { padding-block: .5rem; min-height: 44px; }
-.admin-danger { background: var(--color-error); }
-.admin-danger:hover { background: var(--color-error); opacity: .85; }
 .admin-button:disabled { opacity: .5; cursor: not-allowed; }
-.admin-handover { border-top: 3px solid var(--color-accentOrange); }
-.admin-handover .admin-form { max-width: 36rem; }
-.admin-recovery-codes { margin-top: 1rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-sectionAlt); }
-.admin-recovery-codes ul { list-style: none; padding: 0; margin-block: 1rem; display: grid; gap: .5rem; }
-.admin-recovery-codes code { font-size: .75rem; overflow-wrap: anywhere; user-select: all; }
 
 /* Keep notices in the same viewport corner across the staff workspace. */
 .toast-stack {

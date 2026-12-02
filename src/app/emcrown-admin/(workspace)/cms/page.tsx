@@ -7,12 +7,13 @@ import { loadCms } from "@/features/cms/repository";
 import { hasPermission, AUTH_COPY } from "@/config/auth";
 import { CMS_COPY } from "@/config/cms/copy";
 import "@/features/cms/styles.css";
+import "@/features/cms/preview-controls.css";
 export const metadata: Metadata = { title: "Website CMS | Emcrown", description: "Private website content editor.", robots: { index: false, follow: false } };
 export default async function CmsPage() {
   const result = await authorisedRead("content:edit");
   if (!result.actor) return <p>{AUTH_COPY.denied}</p>;
   const [page, site] = await Promise.all([loadCms("/"), loadCms("/_site")]);
-  return <WorkspacePage title={CMS_COPY.title}><p className="cms-intro">{CMS_COPY.intro}</p>
+  return <WorkspacePage title={CMS_COPY.title}>
     {page.ok && site.ok ? <CmsWorkspace initial={page.snapshot} initialRevisions={page.revisions} initialContext={page.context} siteValues={site.snapshot.values}
       canPublish={hasPermission(result.actor.role, "content:publish")} /> : <p role="alert">{CMS_COPY.error}</p>}
   </WorkspacePage>;

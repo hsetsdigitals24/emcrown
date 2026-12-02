@@ -4,11 +4,14 @@ require('./design-system.cjs');
 // Keep template checks independent of deployment credentials and real database contents.
 const Module = require('node:module');
 const originalLoad = Module._load;
+let bookingPageData;
 Module._load = function(name, ...args) {
   if (name.endsWith(".css")) return {};
   if (name === "@/features/physicians/repository") return { publicPhysicians: async () => [] };
   if (name === 'server-only') return {};
+  if (name === 'next/headers') return { headers: async () => new Headers() };
   if (name === '@/features/cms/public') return { publishedContent: async (_path, seed) => seed, publicValues: async () => undefined, publicCollection: async () => ({}) };
+  if (name === '@/features/appointments/public-page') return { loadBookingPage: async () => bookingPageData };
   return originalLoad.call(this, name, ...args);
 };
 const PublishedPage = require('../src/features/cms/PublishedPage.tsx').default;
@@ -33,6 +36,8 @@ const { proxy } = require('../src/proxy.ts');
 const { NextRequest } = require('next/server');
 assert.equal(proxy(new NextRequest('https://example.test/services/service-1')).headers.get('x-middleware-next'), '1');
 assert.equal(proxy(new NextRequest('https://example.test/services/telehealth')).headers.get('x-middleware-request-x-emcrown-content-path'), '/services/telehealth');
+const bookedPath = proxy(new NextRequest('https://example.test/book', { headers: { 'x-emcrown-content-path': '/' } }));
+assert.equal(bookedPath.headers.get('x-middleware-request-x-emcrown-content-path'), '/book');
 const missingResponse = proxy(new NextRequest('https://example.test/services/missing?private=value'));
 assert.equal(missingResponse.status, 404);
 assert.equal(missingResponse.headers.get('x-middleware-rewrite'), 'https://example.test/404');
@@ -77,13 +82,25 @@ async function checkRoutes() {
     previous[change.key] = editedValue;
     assert.equal(storedValues(change.path, previous)[change.key], editedValue);
   }
-  const { BOOKING_SEED, HOME_SEED } = require('../src/config/cms/content.ts');
+  const { BOOKING_SEED, HOME_SEED, SITE_SEED } = require('../src/config/cms/content.ts');
   const BookingUnavailable = require('../src/features/booking/BookingUnavailable.tsx').default;
-  const unavailable = renderToStaticMarkup(React.createElement(BookingUnavailable, { content: BOOKING_SEED, site: require('../src/config/cms/content.ts').SITE_SEED }));
+  const unavailable = renderToStaticMarkup(React.createElement(BookingUnavailable, { content: BOOKING_SEED, site: SITE_SEED }));
   assert.doesNotMatch(unavailable, /<form|demo|sample times/i);
   assert.match(unavailable, /href="tel:/);
   const HomeContent = require('../src/features/cms/HomeContent.tsx').default;
   const record = { id: 'fixture', fullName: 'Published fixture', title: '', credentials: '', specialties: 'Published specialty', slug: 'published-fixture', photo: '', bookingAvailable: false };
+  const BookPage = require('../src/app/(public)/book/page.tsx').default;
+  const request = { searchParams: Promise.resolve({ physician: record.slug }) };
+  bookingPageData = { content: BOOKING_SEED, site: SITE_SEED };
+  assert.match(renderToStaticMarkup(await BookPage(request)), /booking-unavailable/);
+  const provider = { ...record, bookingAvailable: true };
+  const location = SITE_SEED.practice.locations[0];
+  bookingPageData.availability = { providers: [provider], location, siteKey: 'fixture', smsEnabled: false, slots: [{
+    physicianId: provider.id, locationId: location.id, typeId: 'new-patient', startUtc: '2030-01-07T15:00:00Z',
+  }] };
+  const booking = await BookPage(request);
+  assert.equal(booking.props.children.props.initialPhysicianId, provider.id);
+  assert.match(renderToStaticMarkup(booking), /name="appointmentType"/, 'Eligible slots open the booking form');
   const rendered = renderToStaticMarkup(React.createElement(HomeContent, { content: HOME_SEED, records: [record] }));
   assert.match(rendered, /Published fixture/);
   assert.match(rendered, /href="\/physicians\/published-fixture"/);
@@ -123,9 +140,12 @@ async function checkRoutes() {
   assert.equal(legacyAbout['hero.headline'], 'About Us');
   assert.equal(legacyAbout['hero.image.src'], ABOUT_SEED.hero.image.src);
   assert.equal(legacyAbout['hero.body'], ABOUT_SEED.hero.body);
+  assert.equal(legacyAbout['team.buttonLabel'], 'View all physicians');
+  assert.equal(legacyAbout['team.buttonLink'], '/physicians');
   assert.equal(legacyAbout['content.sections.0.body'], undefined);
   assert.ok(!about.fields.some(field => field.key.endsWith('.icon')));
-  const edited = { ...about.initial, 'hero.body': 'Staff-edited introduction', 'team.people.0.bio': 'Staff-edited biography', 'team.people.0.photo': '/media/cms/headshot.webp' };
+  const edited = { ...about.initial, 'hero.body': 'Staff-edited introduction', 'team.people.0.bio': 'Staff-edited biography', 'team.people.0.photo': '/media/cms/headshot.webp',
+    'team.buttonLabel': 'Browse clinicians', 'team.buttonLink': '/physicians?from=about' };
   assert.ok(validateValues('/about', edited));
   assert.equal(validateValues('/about', { ...edited, 'team.people.1.photo': 'https://example.test/portrait.jpg' }), null);
   const updated = applyContent(ABOUT_SEED, edited);
@@ -135,6 +155,10 @@ async function checkRoutes() {
   const approved = { ...record, fullName: 'Susan Thyme', photo: '/media/cms/approved.webp' };
   const aboutHtml = renderToStaticMarkup(React.createElement(AboutContent, { content: updated, records: [approved] }));
   for (const value of ['Staff-edited introduction', 'Staff-edited biography', 'Susan Thyme', '/media/cms/headshot.webp', '/media/cms/approved.webp']) assert.ok(aboutHtml.includes(value));
+  cmsWindow.document.body.innerHTML = aboutHtml;
+  const action = cmsWindow.document.querySelector('#our-team a[data-cms-field="team.buttonLabel"]');
+  assert.equal(action?.getAttribute('href'), '/physicians?from=about');
+  assert.match(action?.textContent ?? '', /Browse clinicians/);
 
   const paths = ['about','services','physicians','resources','insurance','contact','faq','legal','privacy','terms','accessibility','notice-of-privacy-practices'];
   for (const path of paths) {
@@ -202,13 +226,16 @@ async function checkRoutes() {
   const ErrorFallback = require('../src/components/recovery/ErrorFallback.tsx').default;
   let retries=0;
   const fallback = ErrorFallback({retry:()=>retries++});
-  const retryButton = React.Children.toArray(fallback.props.children).find(child => React.isValidElement(child) && child.type === "button");
+  const retryButton = fallback.props.action;
   retryButton.props.onClick();
   assert.equal(retries,1);
   const errorHtml=renderToStaticMarkup(fallback);
   assert.match(errorHtml,/Try again/);
   assert.match(errorHtml,/page-search-input/);
   assert.doesNotMatch(errorHtml,/stack|digest/i);
+  const bookingError = renderToStaticMarkup(React.createElement(ErrorFallback, { booking: true }));
+  assert.match(bookingError, /couldn’t load appointment times/);
+  assert.match(bookingError, /href="tel:/);
   console.log('Passed: public editorial pages, metadata, invalid slugs, insurance states, location configuration, private local search and retry callback.');
 }
 checkRoutes().catch(error=>{console.error(error);process.exitCode=1;});

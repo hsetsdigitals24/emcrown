@@ -37,7 +37,7 @@ export default function PhysicianSettings({ physician, onChanged }: { physician:
       await onChanged();
     } finally { setBusy(false); }
   }
-  return <details className="physician-disclosure physician-list-settings"><summary>{copy.settings}</summary>
+  return <details className="physician-disclosure"><summary>{copy.settings}</summary>
     <p>{copy.visibility}: {physician.published ? copy.visible : copy.hidden}</p>
     <div className="clinical-actions"><button data-intent={physician.published ? "danger" : "success"} type="button" className={physician.published ? "physician-withdraw" : ""} onClick={() => confirm(physician.published ? "unpublish" : "publish")}>{physician.published ? c.unpublish : copy.show}</button></div>
     <p>{copy.booking}: {physician.active ? copy.accepting : copy.paused}</p>

@@ -8,10 +8,12 @@ import { clinicalConfigured } from "@/features/clinical/encryption";
 import { listPhysicians } from "@/features/physicians/repository";
 import PhysicianWorkspace from "@/features/physicians/PhysicianWorkspace";
 import "@/features/clinical/styles.css";
+import "@/features/physicians/workspace.css";
+import "@/features/physicians/editor.css";
 export const metadata: Metadata = { title: "Physicians | Emcrown workspace", description: "Private physician records.", robots: { index: false, follow: false } };
 export default async function Page() {
   const result = await authorisedRead("physicians:read"); if (!result.actor) return <p>{AUTH_COPY.denied}</p>;
   const records = clinicalConfigured() ? await listPhysicians() : null;
-  return <WorkspacePage title={c.physicians}>{records?.ok
-    ? <PhysicianWorkspace initial={records.data} canManage={hasPermission(result.actor.role, "physicians:manage")} /> : <p role="status">{c.setup}</p>}</WorkspacePage>;
+  if (!records?.ok) return <WorkspacePage title={c.physicians}><p role="status">{c.setup}</p></WorkspacePage>;
+  return <PhysicianWorkspace initial={records.data} canManage={hasPermission(result.actor.role, "physicians:manage")} />;
 }

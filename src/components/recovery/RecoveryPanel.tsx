@@ -1,14 +1,37 @@
 // Universal presentation: recovery copy arrives through props; no errors are exposed.
 import Link from "next/link";
 import Container from "@/components/layout/Container";
-import { Heading, Eyebrow, BodyText } from "@/components/ui/Typography";
-import type { RECOVERY_COPY } from "@/config/pages/recovery";
+import { RECOVERY_COPY } from "@/config/pages/recovery";
+import type { ContentLink } from "@/types/content";
 import type { ReactNode } from "react";
-type Props = { content: typeof RECOVERY_COPY.notFound; homeLabel: string; bookingLabel: string; children?: ReactNode };
-export default function RecoveryPanel({ content, homeLabel, bookingLabel, children }: Props) {
-  return <div className="home-section"><Container><div className="public-heading">
-    <Eyebrow>{content.eyebrow}</Eyebrow><Heading as="h1" display highlightedPhrase={content.highlightedPhrase}>{content.headline}</Heading><BodyText>{content.body}</BodyText>
-    <div className="flex flex-wrap gap-4"><Link href="/" className="recovery-link">{homeLabel}</Link><Link href="/book" className="recovery-link">{bookingLabel}</Link></div>
-    {children}
-  </div></Container></div>;
+import "@/components/recovery/styles.css";
+
+type Props = {
+  content: typeof RECOVERY_COPY.error;
+  action?: ReactNode;
+  destination?: ContentLink;
+  children?: ReactNode;
+};
+
+export default function RecoveryPanel({ content, action, destination, children }: Props) {
+  return (
+    <section className="recovery-page" aria-labelledby="recovery-heading">
+      <Container>
+        <div className="recovery-banner">
+          <div className="recovery-banner-copy">
+            <h1 id="recovery-heading">{content.headline}</h1>
+            <p>{content.body}</p>
+          </div>
+          <div className="recovery-actions">
+            {action}
+            <Link href="/" prefetch={false} className="recovery-action">{RECOVERY_COPY.home}</Link>
+            <Link href={destination?.href ?? "/book"} prefetch={false} className="recovery-action">
+              {destination?.label ?? RECOVERY_COPY.booking}
+            </Link>
+          </div>
+        </div>
+        {children}
+      </Container>
+    </section>
+  );
 }

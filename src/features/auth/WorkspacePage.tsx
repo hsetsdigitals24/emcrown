@@ -1,6 +1,10 @@
-// Server page wrapper: route-specific heading and content inside persistent workspace chrome.
+// Shared page heading and content inside persistent workspace chrome.
 import type { ReactNode } from "react";
 
-export default function WorkspacePage({ title, children }: { title: string; children: ReactNode }) {
-  return <><div className="workspace-page-heading"><h1>{title}</h1></div>{children}</>;
+export default function WorkspacePage({ title, action, children }: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return <><div className="workspace-page-heading"><h1>{title}</h1>{action}</div>{children}</>;
 }

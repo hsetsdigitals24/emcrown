@@ -1,13 +1,12 @@
 // Shared admin copy: guide staff through patient visits and separate availability setup.
 export const APPOINTMENT_WORKSPACE = {
   reschedule: "Change time", closeReschedule: "Keep current appointment", complete: "Mark completed", missed: "Mark as not attended", noMessages: "No notification activity recorded.",
-  navigation: "Choose an appointment task", inbox: "Manage appointments", inboxHelp: "Review requests and update patient visits.",
-  availability: "Physician availability", availabilityHelp: "Set weekly hours and time off for each physician.",
-  paused: "Online booking is paused", pausedHelp: "Visitors cannot submit appointments yet. Your team can prepare physician availability here. Contact your administrator when you are ready to enable online booking.",
-  live: "Online booking is enabled", zone: "Dates and times use the practice time zone:",
+  navigation: "Choose an appointment task", availability: "Physician availability", delivery: "Message delivery",
+  paused: "Online booking is paused", pausedHelp: "Patients can’t request visits online.",
+  live: "Online booking is enabled", zone: "Practice time zone",
   inboxTitle: "Appointment inbox", inboxIntro: "Filter the list, then open a visit to review details or take action. New requests need confirmation.",
   from: "Appointments from", fromHelp: "Includes this date and all later appointments.", allPhysicians: "All physicians", allStatuses: "All statuses", reset: "Clear filters", refresh: "Refresh list",
-  results: "Appointments on this page", page: "Page", emptyTitle: "No appointments to show", emptyHelp: "New requests will appear here. If you applied filters, try clearing them to see more visits.",
+  results: "on this page", page: "Page", emptyTitle: "No appointments to show", emptyHelp: "New requests will appear here. If you applied filters, try clearing them to see more visits.",
   filtered: "Showing filtered results", unfiltered: "Showing all appointments", unsavedFilters: "Filters changed. Apply them to update the list.",
   availabilityTitle: "Weekly availability", availabilityIntro: "Create one schedule for each physician, weekday and visit type. Select Edit to change hours or add time off.",
   add: "Add weekly hours", edit: "Edit schedule", createTitle: "Add weekly hours", editTitle: "Edit weekly hours", close: "Back to schedules",
@@ -21,7 +20,7 @@ export const APPOINTMENT_WORKSPACE = {
   invalidPeriod: "Choose a valid date and an end time later than the start time.", invalidDay: "Choose a valid date that is not already listed.", limit: "You can add up to 366 entries in each list.",
   active: "Use these hours for availability", activeHelp: "Switch this off to pause this schedule. Its time-off exclusions will also stop applying. Existing appointments are kept.",
   save: "Save weekly hours", discard: "Discard the changes to this schedule?", savedRefresh: "Hours were saved, but the list could not refresh. Refresh schedules before editing again.", refreshSchedules: "Refresh schedules",
-  pendingTimeOff: "Add the selected time off to its list, or clear those date/time fields before saving.", saveTimeOff: "Time off is saved when you select Save weekly hours below.",
+  pendingTimeOff: "Add the selected time off to its list, or clear those date/time fields before saving.", saveTimeOff: "Time off is saved with the weekly hours.",
   invalid: "Check the schedule fields. End time must follow start time; visit length and spacing must be 5–180 minutes, buffer 0–120 minutes and advance notice 0–720 hours.",
   enabled: "Hours enabled", disabled: "Hours paused", exclusions: "Time-off entries", nextStep: "Saved hours define availability; they do not enable online booking by themselves.",
   fieldHelp: {

@@ -32,6 +32,11 @@ Module._load = function(name, ...args) {
     } : undefined };
   } };
   if (name === '@/features/notifications/repository') return { listNotificationFeed: async () => ({ok:true,data:{events:[],attention:[],page:0,hasMore:false}}) };
+  if (name === '@/features/auth/overview-data') return { readWorkspaceHighlights: async () => ({
+    physicians: [{ label: 'Published profiles', value: 2 }],
+    appointments: [{ label: 'Pending requests', value: 4 }],
+    activity: [{ id: 'activity-fixture', action: 'auth.login', outcome: 'success', createdAt: new Date('2026-12-01T13:30:00Z') }],
+  }) };
   if (name === '@/features/auth/actions') return { logoutAction: async () => {} };
   // Security forms have their own integration suite; the regression here is their page wrapper.
   if (name === '@/features/auth/WorkspaceSecurity') return { __esModule: true, default: () => React.createElement('section', null, 'Fictional security content') };
@@ -56,6 +61,15 @@ async function main() {
     assert.ok(html.includes('<h1>' + title + '</h1>'), path + ': correct page title');
     assert.equal(permissions.at(-1), permission, path + ': page permission retained');
     assert.doesNotMatch(html, /MUST_NOT_RENDER/);
+    if (path === '/emcrown-admin') {
+      const sideNav = html.split('id="workspace-navigation-sidebar"')[1].split('</nav>')[0];
+      const links = Array.from(sideNav.matchAll(/href="([^"]+)"/g), match => match[1]);
+      assert.equal(links[links.indexOf('/emcrown-admin/appointments') - 1], '/emcrown-admin/physicians');
+      assert.equal(links[links.indexOf('/emcrown-admin/activity') - 1], '/emcrown-admin/notifications');
+      assert.match(html, /<dt>Published profiles<\/dt><dd>2<\/dd>/);
+      assert.match(html, /<dt>Pending requests<\/dt><dd>4<\/dd>/);
+      assert.match(html, /Recent notifications.*Recent activity.*2026-12-01T13:30:00.000Z/);
+    }
     if (props.activity) {
       assert.match(html, /method="get"/);
       for (const field of ['period','category','action','outcome','role','actor','actorId','hideRoutine']) assert.ok(html.includes('name="'+field+'"'), 'Filter control: '+field);
@@ -69,10 +83,19 @@ async function main() {
   actor.role = 'staff';
   const staffHtml = renderToStaticMarkup(await WorkspaceLayout({ children: await Dashboard({}) }));
   assert.doesNotMatch(staffHtml, /href="\/emcrown-admin\/activity"/, 'Activity stays out of staff navigation and quick access');
+  assert.doesNotMatch(staffHtml, /Recent activity|2026-12-01T13:30:00.000Z/);
   assert.match(staffHtml, /href="\/emcrown-admin\/appointments"/, 'Staff still have their appointment tools');
   assert.match(staffHtml, /<details class="workspace-mobile-fallback">/, 'Plain mobile navigation is server rendered');
   signedIn = false;
   await assert.rejects(WorkspaceLayout({ children: null }), /redirect:\/emcrown-admin\/login/);
+
+  const FieldInput = require('../src/features/cms/FieldInput.tsx').default;
+  const image = renderToStaticMarkup(React.createElement(FieldInput, { field: { media: true, label: 'Photo', key: 'photo' }, value: '/media/hero-care.jpg', onChange() {} }));
+  assert.match(image, /<input[^>]*readOnly=""[^>]*value="\/media\/hero-care.jpg"/i);
+  assert.match(image, /<button type="button">Replace image<\/button>/);
+  assert.match(image, /<button type="button">Copy path<\/button>/);
+  const link = renderToStaticMarkup(React.createElement(FieldInput, { field: { link: true, label: 'Link', key: 'href' }, value: '/book', onChange() {} }));
+  assert.doesNotMatch(link, /readonly/i);
   console.log('Shared-layout sign-in guard remains enforced.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

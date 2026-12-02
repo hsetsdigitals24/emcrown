@@ -5,18 +5,24 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { useAutosave } from "@/features/cms/useAutosave";
 import { createUsePuck } from "@puckeditor/core";
 import { useCallback, useRef, useState } from "react";
-import { CMS_DEFINITIONS } from "@/config/cms/registry";
 import { CMS_COPY } from "@/config/cms/copy";
 import { cmsRequest } from "@/features/cms/client-api";
 import { fieldGroups, fromPuckData, type CmsConfig } from "@/features/cms/puck-adapter";
 import { useUnsavedChanges } from "@/features/cms/useUnsavedChanges";
-import EditorActions from "@/features/cms/EditorActions";
+import EditorToolbar from "@/features/cms/EditorToolbar";
 import EditorSettings from "@/features/cms/EditorSettings";
 import PreviewFrame from "@/features/cms/PreviewFrame";
 import RevisionHistory from "@/features/cms/RevisionHistory";
-import type { EditorProps } from "@/features/cms/Editor";
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
+import type { CmsView, EditorProps } from "@/features/cms/Editor";
 import type { CmsOperation } from "@/types/cms";
 const useCmsPuck = createUsePuck<CmsConfig>();
+const views = [
+  { id: "edit", label: CMS_COPY.editTab, icon: "edit" },
+  { id: "preview", label: CMS_COPY.preview, icon: "eye" },
+  { id: "history", label: CMS_COPY.historyTab, icon: "clock" },
+] as const;
+
 export default function EditorPanels(props: EditorProps) {
   const { definition, canPublish, onNavigate, onSaved, onRestore, browse, onBrowseChange, tab, onTabChange } = props;
   const notify = useToast();
@@ -31,10 +37,13 @@ export default function EditorPanels(props: EditorProps) {
   const [message, setMessage] = useState("");
   const [selected, setSelected] = useState("");
   const [selectionCount, setSelectionCount] = useState(0);
+  const panels = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
   // PostgreSQL JSONB may reorder keys, so compare field values rather than serialization.
   const dirty = definition.fields.some(field => values[field.key] !== snapshot.values[field.key]);
   const failed = [CMS_COPY.conflict, CMS_COPY.invalid, CMS_COPY.error, CMS_COPY.denied].some(value => value === message);
   const status = busy ? CMS_COPY.busy : failed ? message : dirty ? CMS_COPY.dirty : message || (snapshot.version ? CMS_COPY.saved : CMS_COPY.seed);
+  const tone = busy ? "busy" : failed ? "error" : dirty ? "dirty" : snapshot.version ? "saved" : "initial";
   useUnsavedChanges(dirty);
   useAutosave({ content: JSON.stringify(values), dirty, busy,
     blocked: message === CMS_COPY.conflict || message === CMS_COPY.invalid || message === CMS_COPY.denied,
@@ -50,6 +59,15 @@ export default function EditorPanels(props: EditorProps) {
     inFlight.current = true; setBusy(true);
     try { await onNavigate(path); } finally { inFlight.current = false; setBusy(false); }
   }, [dirty, onNavigate]);
+  function changeView(value: CmsView) {
+    if (value === tab) return;
+    onTabChange(value);
+    const panel = panels.current;
+    if (panel && tabs.current && panel.getBoundingClientRect().top < tabs.current.getBoundingClientRect().bottom) {
+      requestAnimationFrame(() => panel.scrollIntoView({ block: "start", behavior: "instant" }));
+    }
+  }
+
   async function mutate(operation: CmsOperation, revisionId?: string, automatic = false) {
     if (inFlight.current) return;
     inFlight.current = true; setBusy(true);
@@ -69,31 +87,33 @@ export default function EditorPanels(props: EditorProps) {
       if (operation === "restore") onRestore(result.snapshot, result.revisions);
     } finally { inFlight.current = false; setBusy(false); }
   }
-  return <>
-    {confirmation}
-    <div className="cms-toolbar"><label className="cms-control">{CMS_COPY.page}<select value={definition.path} disabled={busy} onChange={event => void navigate(event.target.value)}>
-      {CMS_DEFINITIONS.map(page => <option key={page.path} value={page.path}>{page.label}</option>)}</select></label>
-      <EditorActions busy={busy} canPublish={canPublish} published={snapshot.published} site={definition.path === "/_site"} onAction={operation => void mutate(operation)} />
-    </div>
-    <div className="cms-save-status" role="status" aria-live="polite">{status}
-      {message === CMS_COPY.conflict && <button type="button" onClick={() => void navigate(definition.path)}>{CMS_COPY.retry}</button>}</div>
-    <div className="cms-mobile-tabs" role="group" aria-label={CMS_COPY.title}>
-      {[['edit', CMS_COPY.settings], ['preview', CMS_COPY.preview]].map(([value, label]) => <button type="button" id={`cms-tab-${value}`} aria-controls={`cms-panel-${value}`}
-        aria-pressed={tab === value} key={value} onClick={() => onTabChange(value)}>{label}</button>)}
-    </div>
-    <div className="cms-panels" data-tab={tab}>
-      <section id="cms-panel-edit" className="cms-settings" aria-label={CMS_COPY.settings}>
-        <EditorSettings definition={definition} selected={selected} selectionCount={selectionCount} onSelect={select} busy={busy} />
-        <RevisionHistory revisions={revisions} busy={busy} onRestore={id => void mutate("restore", id)} />
-      </section>
-      <section id="cms-panel-preview" className="cms-preview" aria-label={CMS_COPY.preview}>
-        <div className="cms-preview-toolbar"><span>{definition.path === "/_site" ? "/" : definition.path}</span>
-          <button type="button" disabled={busy} aria-pressed={browse} onClick={() => onBrowseChange(!browse)}>{browse ? CMS_COPY.select : CMS_COPY.browse}</button></div>
-        <p className="cms-preview-help">{browse ? CMS_COPY.browseHelp : CMS_COPY.editHelp}</p>
-        <PreviewFrame path={definition.path} values={values} siteValues={definition.path === "/_site" ? values : props.siteValues} context={props.context}
-          width={props.previewWidth} onWidthChange={props.onWidthChange}
-          browse={browse} onSelect={select} onNavigate={path => void navigate(path)} />
-      </section>
-    </div>
-  </>;
+  return (
+    <>
+      {confirmation}
+      <EditorToolbar path={definition.path} busy={busy} canPublish={canPublish} published={snapshot.published}
+        status={status} tone={tone} reload={message === CMS_COPY.conflict} onNavigate={path => void navigate(path)}
+        onAction={operation => void mutate(operation)} />
+      <div className="cms-view-tabs" ref={tabs} role="group" aria-label={CMS_COPY.views}>
+        {views.map(view => (
+          <button type="button" id={`cms-tab-${view.id}`} aria-controls={`cms-panel-${view.id}`}
+            aria-pressed={tab === view.id} key={view.id} onClick={() => changeView(view.id)}>
+            <WorkspaceIcon name={view.icon} size={18} />{view.label}
+          </button>
+        ))}
+      </div>
+      <div ref={panels} className="cms-panels" data-tab={tab}>
+        <section id="cms-panel-edit" className="cms-settings" hidden={tab !== "edit"} aria-label={CMS_COPY.settings}>
+          <EditorSettings definition={definition} selected={selected} selectionCount={selectionCount} onSelect={select} busy={busy} />
+        </section>
+        <section id="cms-panel-history" className="cms-history" hidden={tab !== "history"} aria-label={CMS_COPY.history}>
+          <RevisionHistory revisions={revisions} busy={busy} onRestore={id => void mutate("restore", id)} />
+        </section>
+        <section id="cms-panel-preview" className="cms-preview" aria-label={CMS_COPY.previewTitle}>
+          <PreviewFrame path={definition.path} values={values} siteValues={definition.path === "/_site" ? values : props.siteValues} context={props.context}
+            width={props.previewWidth} onWidthChange={props.onWidthChange} busy={busy}
+            browse={browse} onBrowseChange={onBrowseChange} onSelect={select} onNavigate={path => void navigate(path)} />
+        </section>
+      </div>
+    </>
+  );
 }

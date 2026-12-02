@@ -16,8 +16,16 @@
 .editorial-site .navigation-link::after { background: var(--color-accentOrange); }
 .editorial-site .navigation-link[aria-current]::after { transform: scaleX(1); opacity: 1; }
 .editorial-site .navigation-mobile-panel { border-radius: 0 0 var(--radius-card) var(--radius-card); }
-.editorial-site .navigation-pill .booking-action { padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3.5); }
-.editorial-site .navigation-pill > .xl\:block .booking-action { border-radius: var(--radius-control); white-space: nowrap; font-size: 1.25rem; font-weight: 700; }
+.editorial-site .navigation-drawer-booking { display: flex; justify-content: center; }
+.editorial-site .navigation-drawer-booking .booking-action { width: fit-content; }
+.editorial-site .navigation-pill .booking-action {
+  max-width: 100%;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border-radius: var(--radius-control);
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+.editorial-site .navigation-pill > .xl\:block .booking-action { white-space: nowrap; }
 
 @media (min-width: 80rem) {
   .editorial-site .navigation-pill { gap: 1.25rem; }

@@ -2,10 +2,15 @@
 "use client";
 import PageSearch from "@/components/recovery/PageSearch";
 import RecoveryPanel from "@/components/recovery/RecoveryPanel";
+import { PRACTICE } from "@/config/practice";
 import { RECOVERY_COPY, PUBLIC_PAGES } from "@/config/pages/recovery";
-export default function ErrorFallback({ retry }: { retry: () => void }) {
-  return <RecoveryPanel content={RECOVERY_COPY.error} homeLabel={RECOVERY_COPY.home} bookingLabel={RECOVERY_COPY.booking}>
-    <button className="recovery-link" type="button" onClick={retry}>{RECOVERY_COPY.retry}</button>
+
+export default function ErrorFallback({ retry, booking = false }: { retry?: () => void; booking?: boolean }) {
+  const action = <button className="recovery-action recovery-retry" type="button"
+    onClick={retry ?? (() => window.location.reload())}>{RECOVERY_COPY.retry}</button>;
+  const destination = booking ? { label: RECOVERY_COPY.call, href: PRACTICE.phone.href } : undefined;
+
+  return <RecoveryPanel content={booking ? RECOVERY_COPY.bookingError : RECOVERY_COPY.error} action={action} destination={destination}>
     <PageSearch pages={PUBLIC_PAGES} copy={RECOVERY_COPY} />
   </RecoveryPanel>;
 }

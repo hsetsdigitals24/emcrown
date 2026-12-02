@@ -6,6 +6,7 @@ import { CMS_COPY } from "@/config/cms/copy";
 import { findDefinition } from "@/config/cms/registry";
 import { cmsRequest } from "@/features/cms/client-api";
 import type { CmsRevision, CmsSnapshot, CmsValues } from "@/types/cms";
+import type { CmsView } from "@/features/cms/Editor";
 import { useWorkspaceHeaderHeight } from "@/features/cms/useWorkspaceHeaderHeight";
 const Editor = dynamic(() => import("@/features/cms/Editor"), { ssr: false, loading: () => <p role="status">{CMS_COPY.loading}</p> });
 export default function CmsWorkspace({ initial, initialRevisions, initialContext = {}, siteValues, canPublish }: {
@@ -19,7 +20,7 @@ export default function CmsWorkspace({ initial, initialRevisions, initialContext
   const [generation, setGeneration] = useState(0);
   const [error, setError] = useState("");
   const [browse, setBrowse] = useState(false);
-  const [tab, setTab] = useState("edit");
+  const [tab, setTab] = useState<CmsView>("edit");
   const [previewWidth, setPreviewWidth] = useState<number | null>(null);
   async function navigate(path: string) {
     setError("");

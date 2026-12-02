@@ -9,14 +9,14 @@ import "@/app/homepage.css";
 import type { FooterContent, NavigationContent } from "@/types/content";
 import type { HomeBlock } from "@/types/home";
 export default function SiteLayout({ children, navigation, footer, closing = CLOSING, currentPath, embedded = false }: {
-  children: ReactNode; navigation: NavigationContent; footer: FooterContent; closing?: HomeBlock; currentPath?: string; embedded?: boolean;
+  children: ReactNode; navigation: NavigationContent; footer: FooterContent; closing?: HomeBlock | null; currentPath?: string; embedded?: boolean;
 }) {
   const Main = embedded ? "div" : "main";
   return <div data-site-layout className="editorial-site flex min-h-screen min-w-0 flex-col">
     <Navigation content={navigation} contact={footer} currentPath={currentPath} />
     <Main id="main-content" data-site-main tabIndex={-1} className="min-w-0 flex-1 pt-32">
       {children}
-      <Closing content={closing} />
+      {closing && <Closing content={closing} />}
     </Main>
     <Footer content={footer} />
   </div>;

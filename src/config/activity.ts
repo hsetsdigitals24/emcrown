@@ -1,5 +1,5 @@
 // Shared activity filter policy and editable monitoring labels.
-export const ACTIVITY_POLICY = { pageSize: 25, maxPage: 100000, routineActions: ["portal.viewed", "audit.viewed"] } as const;
+export const ACTIVITY_POLICY = { pageSize: 25, maxPage: 100000, previewSize: 3, routineActions: ["portal.viewed", "audit.viewed"] } as const;
 export const ACTIVITY_COPY = {
   title: "Filter activity", scope: "Account, security and workspace-access events. Filters search stored organisation history, not just this page. Dates and times use UTC.",
   period: "Time period", periods: { all: "All time", today: "Today (UTC)", day: "Last 24 hours", week: "Last 7 days", month: "Last 30 days", custom: "Custom dates" },

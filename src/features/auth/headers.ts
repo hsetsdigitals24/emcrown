@@ -20,6 +20,8 @@ export function adminResponse(request: NextRequest) {
     ...(!development ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
   const headers = new Headers(request.headers);
+  headers.delete("x-emcrown-content-path");
+  if (booking) headers.set("x-emcrown-content-path", request.nextUrl.pathname);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });

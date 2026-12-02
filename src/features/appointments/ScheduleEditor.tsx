@@ -14,6 +14,8 @@ import { useUnsavedChanges } from "@/features/cms/useUnsavedChanges";
 import { useToast } from "@/components/ui/ToastProvider";
 import ScheduleFields from "@/features/appointments/ScheduleFields";
 import ScheduleClosures from "@/features/appointments/ScheduleClosures";
+import AppointmentSectionHeading from "@/features/appointments/AppointmentSectionHeading";
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
 export type ScheduleRecord = { id: string; version: number; definition: ProviderSchedule };
 const responseSchema = z.array(z.object({ id: z.uuid(), version: z.number(), definition: scheduleSchema }));
 export default function ScheduleEditor({ providers, initial, locations = PRACTICE.locations }: { locations?: PracticeLocation[]; providers: Physician[]; initial: ScheduleRecord[] }) {
@@ -62,33 +64,86 @@ export default function ScheduleEditor({ providers, initial, locations = PRACTIC
       notify(await refresh() ? c.scheduleSaved : copy.savedRefresh, true);
     } finally { setBusy(false); }
   }
-  return <section className="clinical-panel schedule-workspace">
-    <div className="appointment-section-heading"><div><h2>{copy.availabilityTitle}</h2><p>{copy.availabilityIntro}</p></div>
-      {!editing && providers.length > 0 && <button type="button" className="clinical-button" disabled={busy} onClick={() => select()}>{copy.add}</button>}
-    </div>
-    {!providers.length && <div className="appointment-empty"><p>{copy.noProviders}</p></div>}
-    {!editing ? <>
-      {!rows.length && providers.length > 0 && <div className="appointment-empty"><h3>{copy.emptySchedule}</h3><p>{copy.emptyScheduleHelp}</p></div>}
-      <ul className="schedule-list">{rows.map(row => <li key={row.id}>
-        <div><h3>{providers.find(provider => provider.id === row.definition.physicianId)?.fullName}</h3>
-          <p className="schedule-hours">{c.weekDays[row.definition.weekday]} · {row.definition.opens}–{row.definition.closes}</p>
-          <p>{BOOKING_SETTINGS.types.find(type => type.id === row.definition.typeId)?.label ?? row.definition.typeId} · {locations.find(location => location.id === row.definition.locationId)?.label}</p>
-          <small>{copy.exclusions}: {row.definition.blockedDates.length + row.definition.blockedTimes.length}</small>
-        </div>
-        <div className="schedule-row-actions"><span className={`schedule-state ${row.definition.enabled ? "is-enabled" : ""}`}>{row.definition.enabled ? copy.enabled : copy.disabled}</span>
-          <button type="button" className="clinical-button" disabled={busy} onClick={() => select(row)}>{copy.edit}<span className="sr-only"> · {providers.find(provider => provider.id === row.definition.physicianId)?.fullName} · {c.weekDays[row.definition.weekday]} · {row.definition.opens}</span></button>
-        </div>
-      </li>)}</ul>
-      <div className="clinical-actions"><button data-intent="secondary" type="button" className="clinical-secondary" disabled={busy} onClick={async () => { setBusy(true); try { if (!await refresh()) notify(c.error); } finally { setBusy(false); } }}>{copy.refreshSchedules}</button></div>
+
+  async function reload() {
+    setBusy(true);
+    try { if (!await refresh()) notify(c.error); } finally { setBusy(false); }
+  }
+
+  if (editing) return (
+    <section className="clinical-panel appointment-panel schedule-workspace">
+      <form noValidate onSubmit={event => { event.preventDefault(); void submit(); }}>
+        <header className="schedule-editor-heading">
+          <div>
+            <button type="button" className="schedule-back" data-intent="secondary" aria-label={copy.close} title={copy.close} disabled={busy} onClick={close}>
+              <WorkspaceIcon name="arrowLeft" size={21} />
+            </button>
+            <h2 ref={heading} tabIndex={-1}>{selected ? copy.editTitle : copy.createTitle}</h2>
+          </div>
+          <button data-intent="primary" type="submit" className="appointment-with-icon" disabled={busy || !providers.length}>
+            <WorkspaceIcon name="check" size={17} />{busy ? c.working : copy.save}
+          </button>
+        </header>
+        <fieldset disabled={busy || !providers.length}>
+          {error && <p ref={errorMessage} tabIndex={-1} className="clinical-error" role="alert">{error}</p>}
+          <ScheduleFields locations={locations} value={definition} onChange={updateDefinition} providers={providers} editing={Boolean(selected)} />
+          <ScheduleClosures key={selected?.id ?? "new"} value={definition} onChange={updateDefinition} onPendingChange={setPending} />
+          <div className="clinical-setting">
+            <label className="clinical-check">
+              <input type="checkbox" checked={definition.enabled} onChange={event => updateDefinition({ ...definition, enabled: event.target.checked })} />
+              <strong>{copy.active}</strong>
+            </label>
+            <small>{copy.activeHelp}</small>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  );
+
+  return (
+    <section className="clinical-panel appointment-panel schedule-workspace">
+      <AppointmentSectionHeading title={copy.availabilityTitle} description={copy.availabilityIntro} icon="calendar">
+        {providers.length > 0 && <button type="button" data-intent="primary" className="appointment-with-icon" disabled={busy} onClick={() => select()}>
+          <WorkspaceIcon name="plus" size={19} />{copy.add}
+        </button>}
+      </AppointmentSectionHeading>
+      {(!providers.length || !rows.length) && <div className="appointment-empty">
+        <span className="appointment-icon-tile"><WorkspaceIcon name={providers.length ? "calendar" : "physicians"} /></span>
+        {providers.length > 0 && <h3>{copy.emptySchedule}</h3>}
+        <p>{providers.length ? copy.emptyScheduleHelp : copy.noProviders}</p>
+      </div>}
+      <ul className="schedule-list" role="list">{rows.map(row => {
+        const name = providers.find(provider => provider.id === row.definition.physicianId)?.fullName;
+        const day = c.weekDays[row.definition.weekday];
+        const visit = BOOKING_SETTINGS.types.find(type => type.id === row.definition.typeId)?.label ?? row.definition.typeId;
+        const location = locations.find(item => item.id === row.definition.locationId)?.label;
+        return (
+          <li key={row.id}>
+            <div className="schedule-row-info">
+              <span className="appointment-icon-tile"><WorkspaceIcon name="clock" /></span>
+              <div>
+                <h3>{name}</h3><p className="schedule-hours">{day} · {row.definition.opens}–{row.definition.closes}</p>
+                <p>{[visit, location].filter(Boolean).join(" · ")}</p>
+                <small>{copy.exclusions}: {row.definition.blockedDates.length + row.definition.blockedTimes.length}</small>
+              </div>
+            </div>
+            <div className="schedule-row-actions">
+              <span className={`schedule-state ${row.definition.enabled ? "is-enabled" : ""}`}>
+                <WorkspaceIcon name={row.definition.enabled ? "check" : "pause"} size={15} />{row.definition.enabled ? copy.enabled : copy.disabled}
+              </span>
+              <button type="button" data-intent="primary" className="appointment-with-icon" disabled={busy} onClick={() => select(row)}>
+                <WorkspaceIcon name="edit" size={17} />{copy.edit}<span className="sr-only"> · {name} · {day} · {row.definition.opens}</span>
+              </button>
+            </div>
+          </li>
+        );
+      })}</ul>
+      <div className="clinical-actions schedule-actions">
+        <button type="button" data-intent="secondary" className="appointment-with-icon" disabled={busy} onClick={() => void reload()}>
+          <WorkspaceIcon name="refresh" size={17} />{copy.refreshSchedules}
+        </button>
+      </div>
       <p className="clinical-save-help">{copy.nextStep}</p>
-    </> : <form noValidate onSubmit={event => { event.preventDefault(); void submit(); }}>
-      <fieldset disabled={busy || !providers.length}><div className="schedule-editor-heading"><h3 ref={heading} tabIndex={-1}>{selected ? copy.editTitle : copy.createTitle}</h3><button type="button" className="clinical-text-button" onClick={close}>{copy.close}</button></div>
-        {error && <p ref={errorMessage} tabIndex={-1} className="clinical-error" role="alert">{error}</p>}
-        <ScheduleFields locations={locations} value={definition} onChange={updateDefinition} providers={providers} editing={Boolean(selected)} />
-        <ScheduleClosures key={selected?.id ?? "new"} value={definition} onChange={updateDefinition} onPendingChange={setPending} />
-        <div className="clinical-setting"><label className="clinical-check"><input type="checkbox" checked={definition.enabled} onChange={event => updateDefinition({ ...definition, enabled: event.target.checked })} /><strong>{copy.active}</strong></label><small>{copy.activeHelp}</small></div>
-        <div className="clinical-actions clinical-form-actions"><button data-intent="primary" type="submit">{busy ? c.working : copy.save}</button><button data-intent="secondary" type="button" className="clinical-secondary" onClick={close}>{c.cancel}</button></div>
-      </fieldset>
-    </form>}
-  </section>;
+    </section>
+  );
 }

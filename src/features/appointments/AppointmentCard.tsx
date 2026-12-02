@@ -9,15 +9,16 @@ import { CLINICAL_COPY as c } from "@/config/clinical";
 import { BOOKING_SETTINGS } from "@/config/booking";
 import type { PracticeLocation } from "@/types/public";
 import { PRACTICE } from "@/config/practice";
-import { formatDay, formatTime, practiceDate } from "@/features/booking/time";
+import { practiceDate } from "@/features/booking/time";
 import { clinicalRequest } from "@/features/clinical/client";
 import { availabilitySchema } from "@/features/clinical/contracts";
 import MessageStatusList from "@/features/notifications/MessageStatusList";
 import type { NotificationMessage } from "@/features/notifications/contracts";
 import { useToast } from "@/components/ui/ToastProvider";
-export function slotLabel(slot: { startUtc: string; physicianId: string }, providers: Array<{ id: string; fullName: string }>) {
-  return `${formatDay(practiceDate(slot.startUtc, BOOKING_SETTINGS.timeZone), BOOKING_SETTINGS.timeZone, "en-US")} · ${formatTime(slot.startUtc, BOOKING_SETTINGS.timeZone, "en-US")} · ${providers.find(provider => provider.id === slot.physicianId)?.fullName ?? ""}`;
-}
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
+import AppointmentSummary from "@/features/appointments/AppointmentSummary";
+import { slotLabel } from "@/features/appointments/visit-time";
+
 export default function AppointmentCard({ appointment: a, providers, canManage, messages, onSaved, locations = PRACTICE.locations }: {
   locations?: PracticeLocation[]; appointment: Appointment; providers: Physician[]; canManage: boolean; messages: NotificationMessage[]; onSaved: () => Promise<void>;
 }) {
@@ -45,23 +46,80 @@ export default function AppointmentCard({ appointment: a, providers, canManage, 
     } finally { setBusy(false); }
   }
   const finished = ["completed", "no_show"].includes(a.status);
-  return <li className="appointment-card"><div className="appointment-card-heading"><h3>{a.patient.name}</h3><span className="schedule-state" data-status={a.status}>{c[a.status === "requested" ? "pending" : a.status]}</span></div><p className="appointment-card-time">{slotLabel(a, providers)}</p>
-    <p>{BOOKING_SETTINGS.types.find(type => type.id === a.typeId)?.label} · {locations.find(location => location.id === a.locationId)?.label}</p>
-    <details><summary>{c.review}</summary><dl className="clinical-details">
-      {[[c.type, BOOKING_SETTINGS.types.find(type => type.id === a.typeId)?.label], [c.location, locations.find(location => location.id === a.locationId)?.label],
-        [c.birth, a.patient.dateOfBirth], [c.contact, `${a.patient.email}\n${a.patient.phone}`], [c.reason, a.patient.reason],
-        [c.consent, `${c.email}: ${a.patient.emailConsent ? "✓" : "—"} · SMS: ${a.patient.smsConsent ? "✓" : "—"}`]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl><h4>{c.notifications}</h4><MessageStatusList messages={messages} /></details>
-    {canManage && !finished && <fieldset disabled={busy}><div className="clinical-actions">
-      {a.status === "requested" && <button data-intent="success" onClick={() => void mutate("confirm")}>{c.confirm}</button>}
-      <button data-intent="primary" className="clinical-secondary" onClick={() => void loadSlots()}>{copy.reschedule}</button>
-      {a.status !== "cancelled" && new Date(a.endUtc) <= new Date() && <><button data-intent="success" className="clinical-secondary" onClick={() => void mutate("complete")}>{copy.complete}</button><button data-intent="caution" className="clinical-secondary" onClick={() => void mutate("no_show")}>{copy.missed}</button></>}
-      {a.status !== "cancelled" && <button data-intent="danger" className="appointment-cancel" onClick={() => void mutate("cancel")}>{c.cancelVisit}</button>}
-    </div>{rebooking && <div><label className="clinical-field">{c.date}<input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label>
-      <div className="clinical-actions"><button data-intent="secondary" onClick={() => void loadSlots()}>{c.refresh}</button></div><label className="clinical-field">{c.start}<select value={selected} onChange={event => setSelected(event.target.value)}><option value="">{c.select}</option>
-        {slots.map((slot, index) => <option key={index} value={index}>{slotLabel(slot, providers)} · {slot.typeId} · {slot.locationId}</option>)}</select></label>
-      {!slots.length && <p>{c.noResults}</p>}<div className="clinical-actions"><button data-intent="success" disabled={!selected} onClick={() => void mutate("rebook")}>{copy.reschedule}</button><button data-intent="secondary" className="clinical-secondary" onClick={() => setRebooking(false)}>{copy.closeReschedule}</button></div></div>}
-    </fieldset>}
-    {confirmation}
-  </li>;
+  const cancelled = a.status === "cancelled";
+  const provider = providers.find(item => item.id === a.physicianId)?.fullName;
+  const visitType = BOOKING_SETTINGS.types.find(type => type.id === a.typeId)?.label;
+  const location = locations.find(item => item.id === a.locationId)?.label;
+
+  return (
+    <li className="appointment-card">
+      <AppointmentSummary appointment={a} provider={provider} visitType={visitType} location={location} />
+      <details className="appointment-card-details">
+        <summary>
+          <span className="appointment-with-icon"><WorkspaceIcon name="fileText" size={18} />{c.review}</span>
+          <span className="appointment-chevron"><WorkspaceIcon name="chevronDown" size={18} /></span>
+        </summary>
+        <dl className="clinical-details">
+          {[[c.birth, a.patient.dateOfBirth], [c.contact, `${a.patient.email}\n${a.patient.phone}`], [c.reason, a.patient.reason],
+            [c.consent, `${c.email}: ${a.patient.emailConsent ? "✓" : "—"} · SMS: ${a.patient.smsConsent ? "✓" : "—"}`]].map(([label, value]) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+        <h4 className="appointment-with-icon"><WorkspaceIcon name="mail" size={17} />{c.notifications}</h4>
+        <MessageStatusList messages={messages} />
+      </details>
+      {canManage && !finished && (
+        <fieldset className="appointment-card-actions" disabled={busy}>
+          <div className="clinical-actions">
+            {a.status === "requested" && (
+              <button type="button" data-intent="success" className="appointment-with-icon" onClick={() => void mutate("confirm")}>
+                <WorkspaceIcon name="check" size={17} />{c.confirm}
+              </button>
+            )}
+            <button type="button" data-intent="primary" className="appointment-with-icon" onClick={() => void loadSlots()}>
+              <WorkspaceIcon name="clock" size={17} />{copy.reschedule}
+            </button>
+            {!cancelled && new Date(a.endUtc) <= new Date() && <>
+              <button type="button" data-intent="success" className="appointment-with-icon" onClick={() => void mutate("complete")}>
+                <WorkspaceIcon name="check" size={17} />{copy.complete}
+              </button>
+              <button type="button" data-intent="caution" className="appointment-with-icon" onClick={() => void mutate("no_show")}>
+                <WorkspaceIcon name="alert" size={17} />{copy.missed}
+              </button>
+            </>}
+            {!cancelled && (
+              <button type="button" data-intent="danger" className="appointment-with-icon appointment-cancel" onClick={() => void mutate("cancel")}>
+                <WorkspaceIcon name="close" size={16} />{c.cancelVisit}
+              </button>
+            )}
+          </div>
+          {rebooking && (
+            <div className="appointment-reschedule">
+              <h4 className="appointment-with-icon"><WorkspaceIcon name="calendar" size={18} />{copy.reschedule}</h4>
+              <div className="clinical-fields">
+                <label className="clinical-field">{c.date}<input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label>
+                <label className="clinical-field">{c.start}<select value={selected} onChange={event => setSelected(event.target.value)}>
+                  <option value="">{c.select}</option>
+                  {slots.map((slot, index) => (
+                    <option key={index} value={index}>{slotLabel(slot, providers)} · {slot.typeId} · {slot.locationId}</option>
+                  ))}
+                </select></label>
+              </div>
+              {!slots.length && <p>{c.noResults}</p>}
+              <div className="clinical-actions">
+                <button type="button" data-intent="secondary" className="appointment-with-icon" onClick={() => void loadSlots()}>
+                  <WorkspaceIcon name="refresh" size={17} />{c.refresh}
+                </button>
+                <button type="button" data-intent="secondary" onClick={() => setRebooking(false)}>{copy.closeReschedule}</button>
+                <button type="button" data-intent="success" className="appointment-with-icon" disabled={!selected} onClick={() => void mutate("rebook")}>
+                  <WorkspaceIcon name="check" size={17} />{copy.reschedule}
+                </button>
+              </div>
+            </div>
+          )}
+        </fieldset>
+      )}
+      {confirmation}
+    </li>
+  );
 }

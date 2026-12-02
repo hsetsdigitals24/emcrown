@@ -13,12 +13,14 @@ import { emailEventsConfigured } from "@/features/notifications/env";
 import { publishedPractice } from "@/features/clinical/practice";
 import AppointmentWorkspace from "@/features/appointments/AppointmentWorkspace";
 import "@/features/clinical/styles.css";
+import "@/features/appointments/workspace.css";
+import "@/features/appointments/cards.css";
 export const metadata: Metadata = { title: "Appointments | Emcrown workspace", description: "Private appointment management.", robots: { index: false, follow: false } };
 export default async function Page() {
   const result = await authorisedRead("appointments:read"); if (!result.actor) return <p>{AUTH_COPY.denied}</p>;
   const practice = await publishedPractice();
   const [inbox, providers, schedules] = clinicalConfigured() ? await Promise.all([listAppointments({}), listPhysicians(), listSchedules()]) : [];
-  return <WorkspacePage title={c.appointments}>{inbox?.ok && providers?.ok && schedules?.ok
+  return <div className="appointments-page"><WorkspacePage title={c.appointments}>{inbox?.ok && providers?.ok && schedules?.ok
     ? <AppointmentWorkspace tracking={emailEventsConfigured()} practice={practice} initial={inbox.data} providers={providers.data} schedules={schedules.data} canManage={hasPermission(result.actor.role, "appointments:manage")}
-      canSchedule={hasPermission(result.actor.role, "physicians:manage")} live={liveBookingConfigured()} /> : <p role="status">{c.setup}</p>}</WorkspacePage>;
+      canSchedule={hasPermission(result.actor.role, "physicians:manage")} live={liveBookingConfigured()} /> : <p className="clinical-panel" role="status">{c.setup}</p>}</WorkspacePage></div>;
 }

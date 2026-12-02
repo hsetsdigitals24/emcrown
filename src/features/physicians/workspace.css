@@ -1,0 +1,148 @@
+/* Admin physician cards echo the homepage split portrait and action divider. */
+.physicians-workspace {
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+.physicians-intro {
+  max-width: 68ch;
+  margin-bottom: 1.5rem;
+  color: var(--color-textSecondary);
+}
+
+.physicians-add {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.physicians-list {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.physician-record {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  box-shadow: var(--shadow-soft);
+}
+
+.physician-record-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 4 / 3;
+  background: var(--color-surfaceTint);
+}
+
+.physician-record-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.physician-record-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  padding: 1rem;
+  color: var(--color-textSecondary);
+  font-size: .875rem;
+  text-align: center;
+}
+
+.physician-record-placeholder svg {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--color-primary);
+}
+
+.physician-record-content {
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.physician-record-name {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.physician-record-specialties, .physician-record-contact {
+  color: var(--color-textSecondary);
+  font-size: .9375rem;
+}
+
+.physician-record-specialties { margin-top: .35rem; }
+.physician-record-contact { display: grid; gap: .25rem; }
+
+.physician-record-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.physician-record-statuses span {
+  padding: .2rem .7rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sectionAlt);
+  color: var(--color-textSecondary);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.physician-record-statuses [data-enabled="true"] {
+  background: var(--color-surfaceTint);
+  color: var(--color-primary);
+}
+
+.physician-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .5rem .75rem;
+  margin-top: auto;
+  padding-top: .75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.physician-record-actions > details { flex: 1 1 9rem; min-width: 0; }
+.physician-record-actions > details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding-inline: .625rem;
+  border-radius: var(--radius-control);
+  font-size: .9375rem;
+}
+
+.physician-record-actions > details > summary:hover { background: var(--color-surfaceTint); }
+.physician-record-actions > details > summary::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+
+.physician-record-actions > details[open] > summary::after { transform: translateY(.12rem) rotate(225deg); }
+
+@container (min-width: 33rem) {
+  .physician-record { grid-template-columns: min(41%, 18rem) minmax(0, 1fr); }
+  .physician-record-portrait { aspect-ratio: 1; }
+}

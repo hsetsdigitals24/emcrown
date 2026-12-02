@@ -1,9 +1,10 @@
 // Shared plain recovery copy for accessible fallback screens and local page search.
 export const RECOVERY_COPY = {
-  notFound: { eyebrow: "404", headline: "A little off", highlightedPhrase: "the path.", body: "We couldn’t find that page. Find a public page below, return home, or explore appointment options." },
-  error: { eyebrow: "Something went wrong", headline: "Let’s try", highlightedPhrase: "again.", body: "This page couldn’t be displayed. You can try again, return home, or explore appointment options." },
-  loading: "Loading this page…", retry: "Try again", home: "Return home", booking: "Book appointment",
-  searchLabel: "Find a page", searchPlaceholder: "Search public pages", searchButton: "Search", searchEmpty: "No public pages matched. Try another search.", searchHeading: "Public pages",
+  notFound: { headline: "We couldn’t find that page", body: "Check the address or search for a public page below." },
+  error: { headline: "This page couldn’t load", body: "Please try again in a moment." },
+  bookingError: { headline: "We couldn’t load appointment times", body: "You can call the practice to arrange a visit." },
+  loading: "Loading this page…", retry: "Try again", home: "Return home", booking: "Book appointment", call: "Call the practice",
+  searchLabel: "Search by page name", searchPlaceholder: "For example, insurance", searchEmpty: "No public pages matched. Try another search.", searchHeading: "Find a page",
 };
 export const PUBLIC_PAGES = [
   { label: "Book appointment", href: "/book" },

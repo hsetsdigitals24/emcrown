@@ -8,12 +8,15 @@ import { physicianSchema } from "@/features/clinical/validation";
 import { clinicalRequest } from "@/features/clinical/client";
 import { cvSuggestions } from "@/features/physicians/cv-suggestions";
 import { PHYSICIAN_FORM as copy } from "@/config/clinical-form";
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
+import EditorSection from "@/features/physicians/EditorSection";
 import ProfileFields from "@/features/physicians/ProfileFields";
 import CvImport from "@/features/physicians/CvImport";
 import { useUnsavedChanges } from "@/features/cms/useUnsavedChanges";
 import { useToast } from "@/components/ui/ToastProvider";
+import { physicianName } from "@/lib/physician-name";
 const EMPTY: PhysicianProfile = { fullName: "", title: "", email: "", phone: "", bio: "", credentials: "", specialties: "", languages: "", photo: "", slug: "", active: true, notifyAppointments: false };
-export default function PhysicianForm({ physician, onSaved, onBack }: { physician?: Physician; onSaved: (id: string) => Promise<void>; onBack: () => void }) {
+export default function PhysicianForm({ physician, onSaved, onBack }: { physician?: Physician; onSaved: (id: string) => Promise<void>; onBack: () => Promise<void> }) {
   const [profile, setProfile] = useState<PhysicianProfile>(physician ? physicianSchema.parse(physicianSchema.strip().parse(physician)) : EMPTY);
   const [pendingCv, setPendingCv] = useState<{ file: File; text: string }>(); const [busy, setBusy] = useState(false);
   const notify = useToast();
@@ -61,23 +64,62 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
       notify(c.saved, true); await onSaved(result.data.id);
     } finally { setBusy(false); }
   }
-  return <div className="clinical-layout"><form className="clinical-panel physician-editor" noValidate onSubmit={event => { event.preventDefault(); void save("save"); }}>
-    <header className="clinical-form-header"><h2>{physician ? c.edit : c.create}</h2><p>{copy.intro}</p></header>
-    <fieldset disabled={busy || photoBusy}>
-    <ProfileFields profile={profile} errors={errors} update={update} onPhotoBusy={setPhotoBusy} />
-    <p className="clinical-save-help">{copy.saveHelp}</p>
-    {physician && !dirty && <p role="status">{copy.unchanged}</p>}
-    <div className="clinical-actions clinical-form-actions">{(!physician || dirty) && <button data-intent="primary" type="submit">{busy ? c.working : c.save}</button>}
-      <button data-intent="secondary" className="clinical-secondary" type="button" onClick={() => { if (!dirty || window.confirm(c.leave)) onBack(); }}>{c.back}</button></div>
-    <details className="physician-disclosure"><summary>{copy.publication}</summary><p>{copy.saveHelp}</p>
-      <div className="clinical-actions"><button data-intent="success" className="clinical-secondary" type="button" onClick={() => void save("publish")}>{c.publish}</button></div>
-    </details>
-    {pendingCv && <p role="status">{c.cvPending}</p>}
-    {physician?.documentId && <a data-intent="secondary" className="clinical-button" href={`/emcrown-admin/physicians/documents/${physician.documentId}`}>{c.downloadCv}</a>}
-    </fieldset></form><details className="clinical-panel physician-disclosure"><summary>{c.cv}</summary><CvImport onReviewed={(file, text) => {
-      const suggestions = cvSuggestions(text);
-      setProfile(current => ({ ...current, fullName: current.fullName || suggestions.fullName, email: current.email || suggestions.email, phone: current.phone || suggestions.phone, title: current.title || suggestions.title,
-        bio: current.bio || suggestions.bio, credentials: current.credentials || suggestions.credentials, specialties: current.specialties || suggestions.specialties, languages: current.languages || suggestions.languages }));
-      setPendingCv({ file, text });
-    }} /></details></div>;
+
+  function applyCv(file: File, text: string) {
+    const suggestions = cvSuggestions(text);
+    setProfile(current => ({
+      ...current,
+      fullName: current.fullName || suggestions.fullName,
+      email: current.email || suggestions.email,
+      phone: current.phone || suggestions.phone,
+      title: current.title || suggestions.title,
+      bio: current.bio || suggestions.bio,
+      credentials: current.credentials || suggestions.credentials,
+      specialties: current.specialties || suggestions.specialties,
+      languages: current.languages || suggestions.languages,
+    }));
+    setPendingCv({ file, text });
+  }
+
+  async function backToList() {
+    if (dirty && !window.confirm(c.leave)) return;
+    setBusy(true);
+    try {
+      await onBack();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="physician-editor" noValidate onSubmit={event => { event.preventDefault(); void save("save"); }}>
+      <header className="physician-editor-toolbar">
+        <div className="physician-editor-heading">
+          <button type="button" className="physician-editor-back" data-intent="secondary" aria-label={c.back}
+            title={c.back} disabled={busy || photoBusy} onClick={() => void backToList()}>
+            <WorkspaceIcon name="arrowLeft" size={21} />
+          </button>
+          <h1>{physician ? physicianName(physician) : c.create}</h1>
+        </div>
+        {(!physician || dirty) ? (
+          <button data-intent="primary" disabled={busy || photoBusy} type="submit">{busy ? c.working : c.save}</button>
+        ) : <p className="physician-editor-state" role="status">{copy.unchanged}</p>}
+      </header>
+
+      <fieldset className="physician-editor-fields" disabled={busy || photoBusy}>
+        <ProfileFields profile={profile} errors={errors} update={update} onPhotoBusy={setPhotoBusy} />
+        <EditorSection title={c.cv}>
+          <CvImport onReviewed={applyCv} />
+          {pendingCv && <p role="status">{c.cvPending}</p>}
+          {physician?.documentId && (
+            <a data-intent="secondary" className="clinical-button" href={`/emcrown-admin/physicians/documents/${physician.documentId}`}>{c.downloadCv}</a>
+          )}
+        </EditorSection>
+        <EditorSection title={copy.publication}>
+          <p>{copy.saveHelp}</p>
+          <button data-intent="success" type="button" onClick={() => void save("publish")}>{c.publish}</button>
+        </EditorSection>
+      </fieldset>
+    </form>
+  );
 }

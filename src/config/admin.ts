@@ -28,21 +28,23 @@ type WorkspaceDestination = {
   icon: WorkspaceIconName;
   permission?: Permission;
   summary?: string;
+  highlight?: "appointments" | "physicians";
 };
+
+export const ADMIN_PHYSICIANS_PATH = "/emcrown-admin/physicians";
 
 export const ADMIN_NAV: readonly WorkspaceDestination[] = [
   { href: "/emcrown-admin", label: ADMIN_COPY.overview, icon: "overview" },
-  { href: "/emcrown-admin/appointments", label: "Appointments", icon: "calendar", permission: "appointments:read",
-    summary: "Review booking requests, confirm visits and manage appointment changes." },
-  { href: "/emcrown-admin/notifications", label: "Notifications", icon: "bell", permission: "appointments:read" },
-  { href: "/emcrown-admin/physicians", label: "Physicians", icon: "physicians", permission: "physicians:read",
+  { href: ADMIN_PHYSICIANS_PATH, label: "Physicians", icon: "physicians", permission: "physicians:read", highlight: "physicians",
     summary: "Review physician profiles, portraits and public biographies." },
+  { href: "/emcrown-admin/appointments", label: "Appointments", icon: "calendar", permission: "appointments:read", highlight: "appointments",
+    summary: "Review booking requests, confirm visits and manage appointment changes." },
   { href: "/emcrown-admin/cms", label: "Website CMS", icon: "website", permission: "content:edit",
     summary: "Edit website pages and images, then preview changes before publishing." },
   { href: "/emcrown-admin/practice", label: "Practice details", icon: "location", permission: "content:edit",
     summary: "Manage the practice address, opening hours and location map." },
-  { href: "/emcrown-admin/activity", label: ADMIN_COPY.activity, icon: "activity", permission: "audit:read",
-    summary: "Review recorded sign-ins, access and account changes." },
+  { href: "/emcrown-admin/notifications", label: "Notifications", icon: "bell", permission: "appointments:read" },
+  { href: "/emcrown-admin/activity", label: ADMIN_COPY.activity, icon: "activity", permission: "audit:read" },
   { href: "/emcrown-admin/security", label: ADMIN_COPY.security, icon: "shield", permission: "portal:read",
     summary: "Find password, authenticator and account access tools." },
 ];
@@ -57,4 +59,12 @@ export const TOAST_POLICY = { successMs: 5000, errorMs: 8000, exitMs: 220 };
 export const OVERVIEW_COPY = {
   intro: "Review appointments, find physician profiles and keep the practice website up to date.",
   quick: "Quick access",
+  pendingAppointments: "Pending requests",
+  upcomingAppointments: "Upcoming confirmed",
+  publishedPhysicians: "Published profiles",
+  bookablePhysicians: "Online booking enabled",
+  recentActivity: "Recent activity",
+  emptyActivity: "No recent account or security events.",
+  unavailableActivity: "Recent activity could not be loaded.",
+  activityLink: "View activity log",
 } as const;

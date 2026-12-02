@@ -1,0 +1,132 @@
+/* Security & access cards use the shared workspace typography and controls. */
+.security-page { max-inline-size: 69rem; margin-inline: auto; }
+.security-workspace { display: grid; gap: 1.5rem; }
+.security-mfa {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: var(--radius-card);
+  background: var(--color-navy);
+  color: var(--color-background);
+}
+.security-mfa h2 { font-family: var(--font-heading); font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 800; }
+.security-mfa p { margin-top: .2rem; color: var(--color-surfaceTint); font-size: .875rem; }
+.security-mfa-status {
+  display: inline-flex;
+  grid-column: 2;
+  justify-self: start;
+  align-items: center;
+  gap: .375rem;
+  padding: .3rem .625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surfaceTint);
+  color: var(--color-primary);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.security-mfa .security-card-icon {
+  background: color-mix(in srgb, var(--color-background) 14%, transparent);
+  color: var(--color-background);
+}
+.security-group-heading {
+  margin-bottom: .75rem;
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.security-card-grid { display: grid; gap: .875rem; align-items: start; }
+.security-card { min-inline-size: 0; }
+.security-card-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: .625rem; }
+.security-card-heading h3, .security-delivery h2 {
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.security-card-icon {
+  display: grid;
+  flex: 0 0 2.625rem;
+  place-items: center;
+  inline-size: 2.625rem;
+  block-size: 2.625rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surfaceTint);
+  color: var(--color-primary);
+}
+.security-delivery { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .5rem .75rem; }
+.security-delivery h2 { margin-bottom: .2rem; }
+.security-delivery .workspace-text-link { grid-column: 2; margin-top: 0; }
+
+.security-disclosure { margin-top: .75rem; }
+.security-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-height: var(--spacing-target);
+  padding: .55rem .8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-sectionAlt);
+  color: var(--color-primary);
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.security-disclosure > summary::-webkit-details-marker { display: none; }
+.security-disclosure > summary:hover, .security-disclosure[open] > summary { background: var(--color-surfaceTint); }
+.security-disclosure[open] > summary svg { transform: rotate(180deg); }
+.security-workspace :is(summary, input, select, a, button):focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 3px; }
+.security-workspace svg { flex-shrink: 0; }
+
+.security-card .security-form { margin-top: 1rem; }
+.security-form .admin-fields small { color: var(--color-textSecondary); font-size: .8125rem; font-weight: 400; }
+.security-form .admin-fields :is(input, select) { font-size: 1rem; font-weight: 500; }
+.security-form .admin-fields .admin-checkbox { gap: .625rem; padding: .625rem; border-radius: var(--radius-control); background: var(--color-sectionAlt); cursor: pointer; }
+.security-form .admin-fields .security-code-input { font-variant-numeric: tabular-nums; }
+.security-form .admin-fields .admin-button { justify-self: start; text-align: start; font-size: .875rem; }
+.security-card .security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding: .65rem .75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-sectionAlt);
+}
+.security-note svg { margin-top: .125rem; }
+.security-card .security-note[data-tone=warning] {
+  background: color-mix(in srgb, var(--color-error) 6%, var(--color-background));
+  color: var(--color-error);
+}
+.security-recovery-codes {
+  margin-top: 1rem;
+  padding: .875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-sectionAlt);
+}
+.security-recovery-codes h4 { color: var(--color-navy); font-size: .875rem; font-weight: 700; }
+.security-recovery-codes ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.75rem), 1fr));
+  gap: .375rem;
+  margin-block: .75rem;
+}
+.security-recovery-codes li { min-inline-size: 0; padding: .25rem .5rem; border-radius: var(--radius-control); background: var(--color-background); }
+.security-recovery-codes code { overflow-wrap: anywhere; font-size: .75rem; user-select: all; }
+.security-recovery-codes .admin-button { text-align: start; font-size: .875rem; }
+
+@media (min-width: 40rem) {
+  .security-mfa { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .security-mfa-status { grid-column: auto; }
+}
+@media (min-width: 64rem) {
+  .security-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .security-delivery { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .security-delivery .workspace-text-link { grid-column: auto; white-space: nowrap; }
+}

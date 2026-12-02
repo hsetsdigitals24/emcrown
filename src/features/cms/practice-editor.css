@@ -1,0 +1,91 @@
+/* Practice details uses the shared admin cards, fields and action colours. */
+.practice-page {
+  --practice-gap: clamp(.875rem, 2vw, 1.25rem);
+  max-inline-size: 69rem;
+  margin-inline: auto;
+}
+.practice-page .workspace-page-heading { margin-bottom: .5rem; }
+.practice-intro { max-inline-size: 65ch; margin-bottom: 1.5rem; color: var(--color-textSecondary); }
+
+.practice-editor, .practice-editor-layout, .practice-editor-fields {
+  display: grid;
+  gap: var(--practice-gap);
+  min-inline-size: 0;
+}
+.practice-editor-layout { align-items: start; }
+.practice-field-card { display: grid; gap: .875rem; min-inline-size: 0; }
+.practice-card-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: .125rem; }
+.practice-field-card .practice-card-heading h2 { margin: 0; }
+.practice-card-icon {
+  display: grid;
+  flex: 0 0 2.5rem;
+  block-size: 2.5rem;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-surfaceTint);
+  color: var(--color-primary);
+}
+.practice-field-card .practice-field { margin: 0; }
+.practice-field :is(input, textarea) { font-weight: 500; scroll-margin-block-end: 9rem; }
+.practice-field textarea { field-sizing: content; max-block-size: 10rem; }
+
+.practice-preview { min-inline-size: 0; overflow-wrap: anywhere; }
+.practice-preview-location {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-navy);
+  color: var(--color-background);
+}
+.practice-preview-location svg { flex-shrink: 0; color: var(--color-surfaceSoft); }
+.practice-preview-location h3 { margin-bottom: .25rem; font-weight: 700; }
+.practice-preview .practice-preview-location p { color: var(--color-surfaceTint); white-space: pre-line; }
+.practice-preview-details > div { display: grid; gap: .2rem; padding-block: .75rem; border-bottom: 1px solid var(--color-border); }
+.practice-preview-details > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.practice-preview-details dt { color: var(--color-textSecondary); font-size: .8125rem; font-weight: 600; }
+.practice-preview-details dd { font-size: .875rem; white-space: pre-line; }
+
+.practice-toolbar {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .625rem 1rem;
+  padding: .75rem clamp(.75rem, 2vw, 1.25rem) max(.75rem, env(safe-area-inset-bottom));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  box-shadow: var(--shadow-raised);
+}
+.practice-status { display: flex; align-items: center; gap: .45rem; color: var(--color-textSecondary); font-size: .875rem; font-weight: 650; }
+.practice-status svg, .practice-actions svg, .practice-save-error svg { flex-shrink: 0; }
+.practice-status[data-tone=dirty] { color: var(--color-primary); }
+.practice-status[data-tone=saved] { color: var(--color-success); }
+.practice-draft-help { margin-top: .2rem; color: var(--color-textSecondary); font-size: .8125rem; }
+.practice-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.admin-shell .admin-workspace .practice-actions button[data-intent] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding-inline: .65rem;
+  font-size: .875rem;
+}
+.practice-save-error { flex-basis: 100%; padding-bottom: .5rem; border-bottom: 1px solid var(--color-border); }
+.practice-save-error p { display: flex; align-items: flex-start; gap: .45rem; color: var(--color-error); font-size: .875rem; }
+.practice-save-error svg { margin-top: .15rem; }
+
+@media (min-width: 70rem) {
+  .practice-editor-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .practice-preview { position: sticky; top: calc(var(--workspace-header-height) + 1rem); }
+}
+@media (max-width: 35rem) {
+  .practice-toolbar-status, .practice-actions { flex: 1 1 100%; }
+  .practice-actions > button { flex: 1 1 auto; }
+}

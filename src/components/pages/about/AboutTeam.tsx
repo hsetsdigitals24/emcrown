@@ -4,6 +4,7 @@ import Container from "@/components/layout/Container";
 import FeatureIcon from "@/components/home/FeatureIcon";
 import Reveal from "@/components/motion/Reveal";
 import AboutBiography from "@/components/pages/about/AboutBiography";
+import Button from "@/components/ui/Button";
 import type { ABOUT_SEED } from "@/config/pages/about";
 import type { PublicPhysician } from "@/types/clinical";
 
@@ -43,6 +44,11 @@ export default function AboutTeam({ content, records }: { content: typeof ABOUT_
           </article>;
         })}
       </Reveal>
+      {content.buttonLabel && content.buttonLink && <div className="mt-8 flex justify-center text-center">
+        <Button purpose="primary" href={content.buttonLink} cmsField="team.buttonLabel" className="gap-2">
+          {content.buttonLabel}<span aria-hidden="true">›</span>
+        </Button>
+      </div>}
     </Container>
   </section>;
 }
