@@ -1,6 +1,7 @@
 // Server page: bearer management UI exposes no patient data in server HTML or metadata.
 import type { Metadata } from "next";
 import ManageBooking from "@/features/appointments/ManageBooking";
+import "@/features/appointments/live-booking.css";
 import "@/features/clinical/styles.css";
 import Container from "@/components/layout/Container";
 import PageHero from "@/components/pages/PageHero";

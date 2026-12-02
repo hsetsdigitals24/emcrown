@@ -1,0 +1,4 @@
+// Shared presentation: pending controls pair this indicator with a text label.
+export default function Spinner() {
+  return <span aria-hidden="true" className="inline-block size-4 shrink-0 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />;
+}

@@ -1,27 +1,55 @@
-// Client live calendar: render only real returned slots, never fabricated office-hour availability.
+// Client date and time selection: display only current slots with the practice time zone.
 "use client";
-import { useState } from "react";
+import { useMemo } from "react";
 import BookingCalendar from "@/features/booking/BookingCalendar";
-import BookingTimes from "@/features/booking/BookingTimes";
-import { BUSINESS_HOURS, CALENDAR_COPY } from "@/config/business-hours";
+import AvailableTimeInput, { type TimeOption } from "@/features/appointments/AvailableTimeInput";
+import { BUSINESS_HOURS } from "@/config/business-hours";
 import { BOOKING_SETTINGS } from "@/config/booking";
-import { CLINICAL_COPY } from "@/config/clinical";
+import type { BookingCopy } from "@/config/booking-copy";
 import { formatTime, practiceDate } from "@/features/booking/time";
-import { physicianName } from "@/lib/physician-name";
-import type { AvailabilitySlot, PublicPhysician } from "@/types/clinical";
-export function slotKey(slot: AvailabilitySlot) { return `${slot.physicianId}:${slot.locationId}:${slot.typeId}:${slot.startUtc}`; }
-export default function LiveDateTimePicker({ slots, providers, value, onChange, today }: {
-  slots: AvailabilitySlot[]; providers: PublicPhysician[]; value: string; onChange: (value: string) => void; today: string;
+import { clockMinutes, slotKey } from "@/features/appointments/time-search";
+import type { AvailabilitySlot } from "@/types/clinical";
+
+export default function LiveDateTimePicker({ slots, providerNames, value, onChange, date, onDate, today, copy }: {
+  slots: AvailabilitySlot[]; providerNames: ReadonlyMap<string, string>; value: string; onChange: (value: string) => void;
+  date: string; onDate: (date: string) => void; today: string; copy: BookingCopy;
 }) {
   const { timeZone, locale } = BOOKING_SETTINGS;
-  const dates = [...new Set(slots.map(slot => practiceDate(slot.startUtc, timeZone)))].sort();
-  const [date, setDate] = useState("");
-  const selected = slots.find(slot => slotKey(slot) === value);
-  const activeDate = selected ? practiceDate(selected.startUtc, timeZone) : dates.includes(date) ? date : dates[0] ?? "";
-  // First available presents each time once, keeping a deterministic physician assignment.
-  const daily = slots.filter(slot => practiceDate(slot.startUtc, timeZone) === activeDate).filter((slot, index, list) => list.findIndex(item => item.startUtc === slot.startUtc) === index);
-  return <div><p className="booking-hours">{BUSINESS_HOURS.label}<span>{timeZone}</span></p><div className="booking-date-time">
-    <BookingCalendar dates={dates} value={activeDate} onChange={next => { setDate(next); onChange(""); }} referenceDate={today} timeZone={timeZone} locale={locale} label={CALENDAR_COPY.date} />
-    <div className="booking-time-panel">{daily.length ? <BookingTimes label={CALENDAR_COPY.time} value={value} onChange={onChange} options={daily.map(slot => ({ id: slotKey(slot), label: formatTime(slot.startUtc, timeZone, locale), description: providers.find(provider => provider.id === slot.physicianId) ? physicianName(providers.find(provider => provider.id === slot.physicianId)!) : undefined }))} /> : <p role="status">{CLINICAL_COPY.noTimes}</p>}</div>
-  </div></div>;
+  const byDate = useMemo(() => {
+    const groups = new Map<string, AvailabilitySlot[]>();
+    for (const slot of slots) {
+      const key = practiceDate(slot.startUtc, timeZone);
+      const group = groups.get(key);
+      if (group) group.push(slot);
+      else groups.set(key, [slot]);
+    }
+    return groups;
+  }, [slots, timeZone]);
+  const dates = [...byDate.keys()].sort();
+  const activeDate = date || dates[0] || "";
+  const options = useMemo(() => {
+    const times = new Map<string, TimeOption>();
+    for (const slot of byDate.get(activeDate) ?? []) {
+      const id = slotKey(slot);
+      // Preserve an explicit selection if several physicians can take the same time.
+      const provider = providerNames.get(slot.physicianId) ?? "";
+      if (times.has(slot.startUtc) && id !== value) continue;
+      times.set(slot.startUtc, { id, provider, utc: slot.startUtc, label: formatTime(slot.startUtc, timeZone, locale), minutes: clockMinutes(slot.startUtc, timeZone) });
+    }
+    return [...times.values()].sort((a, b) => a.utc.localeCompare(b.utc));
+  }, [activeDate, byDate, providerNames, value, timeZone, locale]);
+
+  return <div className="live-date-time-picker">
+    <p className="booking-hours">{BUSINESS_HOURS.label}<span>{copy.timeZone} {timeZone}</span></p>
+    <div className="booking-date-time">
+      <BookingCalendar dates={dates} value={byDate.has(activeDate) ? activeDate : ""} onChange={onDate}
+        referenceDate={activeDate || today} timeZone={timeZone} locale={locale} label={copy.dates} />
+      <div className="booking-time-panel">
+        {options.length ? <AvailableTimeInput key={activeDate} options={options} value={value} copy={copy} onChange={next => {
+          onDate(activeDate);
+          onChange(next);
+        }} /> : <p className="live-time-selection" role="status">{copy.unavailable}</p>}
+      </div>
+    </div>
+  </div>;
 }

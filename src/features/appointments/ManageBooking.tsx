@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import Image from "next/image";
 import Link from "next/link";
-import LiveDateTimePicker, { slotKey } from "@/features/appointments/LiveDateTimePicker";
+import LiveDateTimePicker from "@/features/appointments/LiveDateTimePicker";
+import { slotKey } from "@/features/appointments/time-search";
 import { MANAGE_COPY as copy } from "@/config/manage-booking";
 import { CLINICAL_COPY as c } from "@/config/clinical";
+import { LIVE_BOOKING_COPY } from "@/config/live-booking";
 import { BOOKING_SETTINGS } from "@/config/booking";
 import { clinicalRequest } from "@/features/clinical/client";
 import { availabilitySchema } from "@/features/clinical/contracts";
@@ -15,9 +17,10 @@ const schema = z.object({ startUtc: z.iso.datetime(), endUtc: z.iso.datetime(), 
 export default function ManageBooking() {
   const token = useRef(""); const [data, setData] = useState<z.infer<typeof schema>>(); const [error, setError] = useState("");
   const [done, setDone] = useState(false); const [busy, setBusy] = useState(false); const [selected, setSelected] = useState("");
+  const [date, setDate] = useState("");
   const [loading, setLoading] = useState(true); const [retry, setRetry] = useState(false);
   const load = useCallback(async () => {
-    setLoading(true); setError(""); setRetry(false); setSelected("");
+    setLoading(true); setError(""); setRetry(false); setSelected(""); setDate("");
     if (!token.current) { setError(copy.missing); setLoading(false); return; }
     const result = await clinicalRequest("/api/booking/manage", schema, { token: token.current, operation: "view" });
     if (result.ok) setData(result.data);
@@ -52,7 +55,9 @@ export default function ManageBooking() {
       {physician && <div className="manage-physician">{physician.photo && <Image src={physician.photo} alt="" width={64} height={72} unoptimized referrerPolicy="no-referrer" />}<div><span>{c.provider}</span><p>{physician.name}</p></div></div>}
       <dl className="clinical-details"><div><dt>{c.location}</dt><dd>{data.display?.location}</dd></div><div><dt>{c.type}</dt><dd>{BOOKING_SETTINGS.types.find(type => type.id === data.typeId)?.label}</dd></div></dl><p className="manage-note">{copy.privacy}</p></div>
       <div className="clinical-panel"><h2>{copy.change}</h2><p>{copy.changeHelp}</p><fieldset disabled={busy}>
-        {slots.length ? <LiveDateTimePicker slots={slots} providers={[]} value={selected} onChange={setSelected} today={practiceDate(new Date().toISOString(), BOOKING_SETTINGS.timeZone)} /> : <p>{c.noTimes}</p>}
+        {slots.length ? <LiveDateTimePicker slots={slots} providerNames={new Map([[data.physicianId, physician?.name ?? ""]])}
+          value={selected} onChange={setSelected} date={date} onDate={next => { setDate(next); setSelected(""); }}
+          today={practiceDate(new Date().toISOString(), BOOKING_SETTINGS.timeZone)} copy={LIVE_BOOKING_COPY} /> : <p>{c.noTimes}</p>}
         <div className="clinical-actions"><button disabled={!selected || busy} onClick={() => void mutate("rebook")}>{busy ? c.working : copy.save}</button></div>
       </fieldset><div className="manage-cancel"><h3>{copy.cancelTitle}</h3><p>{copy.cancelHelp}</p><div className="clinical-actions"><button className="manage-danger" disabled={busy} onClick={() => void mutate("cancel")}>{c.cancelVisit}</button></div></div></div></>}
   </div>;

@@ -3,6 +3,8 @@ export const PHYSICIAN_FORM = {
   settings: "Profile settings", scheduling: "Scheduling", publication: "Website publication",
   unchanged: "No unsaved changes.",
   visible: "Visible on website", hidden: "Hidden from website", accepting: "Online booking enabled", paused: "Online booking paused",
+  bookingHidden: "Online booking unavailable while hidden",
+  bookingHiddenHelp: "The saved booking preference will apply when the profile is visible again.",
   visibility: "Website visibility", booking: "Online booking", show: "Show on website", resume: "Resume online booking",
   withdrawHelp: "Hide this physician from the public website and prevent new public bookings. Private details, CVs and existing appointments are kept. Use Show on website to undo this. The booking setting is preserved.",
   pauseHelp: "Prevent new online bookings for this physician. If the profile is visible on the website, it stays visible with an online booking unavailable message. Private details, CVs, schedules and existing appointments are unchanged. Use Resume online booking to undo this.",

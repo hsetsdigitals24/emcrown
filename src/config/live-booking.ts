@@ -1,6 +1,7 @@
 // Shared live-booking copy reuses form slots while keeping demonstration language out of real submissions.
 import { BOOKING_COPY } from "@/config/booking-copy";
 import { CLINICAL_COPY as c } from "@/config/clinical";
+export const LIVE_AVAILABILITY_POLICY = { refreshMs: 30_000, timeoutMs: 10_000, submitTimeoutMs: 20_000 } as const;
 export const BOOKING_REVIEW_COPY = {
   title: "Engineering review",
   notice: "Engineering review: this form saves real test appointments in the admin inbox and queues test emails. Use fictional patient details and a configured reviewer email address. Do not enter real patient information. SMS is disabled.",

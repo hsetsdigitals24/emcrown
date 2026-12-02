@@ -7,6 +7,7 @@ import { loadBookingPage } from "@/features/appointments/public-page";
 import LiveBookingLayout from "@/features/appointments/LiveBookingLayout";
 import LiveBooking from "@/features/appointments/LiveBooking";
 import "@/features/clinical/styles.css";
+import "@/features/appointments/live-booking.css";
 import { cmsMetadata } from "@/features/cms/metadata";
 
 export async function generateMetadata() { return cmsMetadata("/book"); }

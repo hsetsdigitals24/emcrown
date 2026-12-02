@@ -11,6 +11,7 @@ import { physicianSchema } from "@/features/clinical/validation";
 import { clinicalRequest } from "@/features/clinical/client";
 import PhysicianCard from "@/features/physicians/PhysicianCard";
 import PhysicianForm from "@/features/physicians/PhysicianForm";
+import { physicianState, type PhysicianOperation } from "@/features/physicians/lifecycle";
 
 const recordSchema = physicianSchema.extend({ id: z.uuid(), version: z.number().int().positive(), published: z.boolean(), documentId: z.uuid().optional() });
 
@@ -30,6 +31,13 @@ export default function PhysicianWorkspace({ initial, canManage }: { initial: Ph
   function openEditor(id: string) {
     setSelected(id);
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function updateLifecycle(saved: Physician, operation: PhysicianOperation) {
+    // A successful write has advanced this version and applied the shared lifecycle rules.
+    setRecords(current => current.map(record => record.id === saved.id && record.version === saved.version
+      ? { ...record, ...physicianState(operation, saved.active, saved.published), version: saved.version + 1 }
+      : record));
   }
 
   const physician = records.find(record => record.id === selected);
@@ -56,7 +64,7 @@ export default function PhysicianWorkspace({ initial, canManage }: { initial: Ph
           <ul className="physicians-list" role="list">
             {records.map(record => (
               <li key={record.id}>
-                <PhysicianCard physician={record} onEdit={canManage ? () => openEditor(record.id) : undefined} onChanged={refresh} />
+                <PhysicianCard physician={record} onEdit={canManage ? () => openEditor(record.id) : undefined} onChanged={updateLifecycle} />
               </li>
             ))}
           </ul>

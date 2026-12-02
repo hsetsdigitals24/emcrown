@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const ts = require("typescript");
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
+require.extensions[".css"] = () => {};
 require.extensions[".tsx"] = (module, filename) => {
   const { outputText } = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
@@ -14,6 +15,7 @@ require.extensions[".tsx"] = (module, filename) => {
 };
 const { PublicPhysicianDetail } = require("../src/features/physicians/PublicPhysicians.tsx");
 const Settings = require("../src/features/physicians/PhysicianSettings.tsx").default;
+const Card = require("../src/features/physicians/PhysicianCard.tsx").default;
 const Form = require("../src/features/physicians/PhysicianForm.tsx").default;
 const { PHYSICIAN_FORM: copy } = require("../src/config/clinical-form.ts");
 const fixture = { id:"00000000-0000-4000-8000-000000000001", version:1, published:true,
@@ -34,6 +36,11 @@ for (const active of [true, false]) {
   }
   for (const published of [true, false]) {
     const settings = renderToStaticMarkup(React.createElement(Settings, {physician:{...fixture, active, published}, onChanged:async()=>{}}));
+    const card = renderToStaticMarkup(React.createElement(Card, {physician:{...fixture, active, published}, onChanged:()=>{}}));
+    const bookingLabel = !active ? copy.paused : published ? copy.accepting : copy.bookingHidden;
+    assert.ok(settings.includes(bookingLabel));
+    assert.ok(card.includes('data-enabled="' + (active && published) + '">' + bookingLabel + '</span>'));
+    if (!published) assert.doesNotMatch(settings + card, /Online booking enabled/);
     assert.match(settings, new RegExp(published ? "Hide from website" : "Show on website"));
     assert.match(settings, new RegExp(active ? "Pause online booking" : "Resume online booking"));
     assert.doesNotMatch(settings, /Withdraw profile|Archive physician/);

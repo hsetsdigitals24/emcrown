@@ -6,15 +6,17 @@ import FeatureIcon from "@/components/home/FeatureIcon";
 import { CLINICAL_COPY as c } from "@/config/clinical";
 import { PHYSICIAN_FORM as copy } from "@/config/clinical-form";
 import PhysicianSettings from "@/features/physicians/PhysicianSettings";
+import { physicianBookingStatus, type PhysicianOperation } from "@/features/physicians/lifecycle";
 import { physicianName } from "@/lib/physician-name";
 import type { Physician } from "@/types/clinical";
 
 export default function PhysicianCard({ physician, onEdit, onChanged }: {
   physician: Physician;
   onEdit?: () => void;
-  onChanged: () => Promise<void>;
+  onChanged: (physician: Physician, operation: PhysicianOperation) => void;
 }) {
-  const { photo, specialties, email, phone, published, active } = physician;
+  const { photo, specialties, email, phone, published } = physician;
+  const booking = physicianBookingStatus(physician);
   const [unavailablePhoto, setUnavailablePhoto] = useState("");
 
   return (
@@ -43,7 +45,7 @@ export default function PhysicianCard({ physician, onEdit, onChanged }: {
         )}
         <div className="physician-record-statuses">
           <span data-enabled={published}>{published ? copy.visible : copy.hidden}</span>
-          <span data-enabled={active}>{active ? copy.accepting : copy.paused}</span>
+          <span data-enabled={booking.enabled}>{booking.label}</span>
         </div>
         {onEdit && (
           <div className="physician-record-actions">

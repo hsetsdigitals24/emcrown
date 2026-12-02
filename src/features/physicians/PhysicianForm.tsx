@@ -15,10 +15,13 @@ import CvImport from "@/features/physicians/CvImport";
 import { useUnsavedChanges } from "@/features/cms/useUnsavedChanges";
 import { useToast } from "@/components/ui/ToastProvider";
 import { physicianName } from "@/lib/physician-name";
+import Spinner from "@/components/ui/Spinner";
 const EMPTY: PhysicianProfile = { fullName: "", title: "", email: "", phone: "", bio: "", credentials: "", specialties: "", languages: "", photo: "", slug: "", active: true, notifyAppointments: false };
 export default function PhysicianForm({ physician, onSaved, onBack }: { physician?: Physician; onSaved: (id: string) => Promise<void>; onBack: () => Promise<void> }) {
   const [profile, setProfile] = useState<PhysicianProfile>(physician ? physicianSchema.parse(physicianSchema.strip().parse(physician)) : EMPTY);
-  const [pendingCv, setPendingCv] = useState<{ file: File; text: string }>(); const [busy, setBusy] = useState(false);
+  const [pendingCv, setPendingCv] = useState<{ file: File; text: string }>();
+  const [pending, setPending] = useState<"save" | "publish" | "back">();
+  const busy = Boolean(pending);
   const notify = useToast();
   const [photoBusy, setPhotoBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,7 +51,7 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
       }); return;
     }
     setErrors({});
-    setBusy(true);
+    setPending(operation);
     try {
       const result = await clinicalRequest("/emcrown-admin/physicians/api", z.object({ id: z.uuid() }), { id: identity.id, version: identity.version, profile, operation });
       if (!result.ok) { notify(result.code === "conflict" ? c.conflict : c.error); return; }
@@ -62,7 +65,7 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
         } catch { notify(c.cvStoreError); return; }
       }
       notify(c.saved, true); await onSaved(result.data.id);
-    } finally { setBusy(false); }
+    } finally { setPending(undefined); }
   }
 
   function applyCv(file: File, text: string) {
@@ -83,11 +86,11 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
 
   async function backToList() {
     if (dirty && !window.confirm(c.leave)) return;
-    setBusy(true);
+    setPending("back");
     try {
       await onBack();
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
@@ -97,12 +100,13 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
         <div className="physician-editor-heading">
           <button type="button" className="physician-editor-back" data-intent="secondary" aria-label={c.back}
             title={c.back} disabled={busy || photoBusy} onClick={() => void backToList()}>
-            <WorkspaceIcon name="arrowLeft" size={21} />
+            {pending === "back" ? <Spinner /> : <WorkspaceIcon name="arrowLeft" size={21} />}
           </button>
           <h1>{physician ? physicianName(physician) : c.create}</h1>
         </div>
         {(!physician || dirty) ? (
-          <button data-intent="primary" disabled={busy || photoBusy} type="submit">{busy ? c.working : c.save}</button>
+          <button data-intent="primary" disabled={busy || photoBusy} aria-busy={pending === "save" || undefined}
+            className="inline-flex items-center gap-2" type="submit">{pending === "save" && <Spinner />}{pending === "save" ? c.working : c.save}</button>
         ) : <p className="physician-editor-state" role="status">{copy.unchanged}</p>}
       </header>
 
@@ -117,9 +121,11 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
         </EditorSection>
         <EditorSection title={copy.publication}>
           <p>{copy.saveHelp}</p>
-          <button data-intent="success" type="button" onClick={() => void save("publish")}>{c.publish}</button>
+          <button data-intent="success" type="button" className="inline-flex items-center gap-2" aria-busy={pending === "publish" || undefined}
+            onClick={() => void save("publish")}>{pending === "publish" && <Spinner />}{pending === "publish" ? c.working : c.publish}</button>
         </EditorSection>
       </fieldset>
+      {busy && <span className="sr-only" role="status">{c.working}</span>}
     </form>
   );
 }
