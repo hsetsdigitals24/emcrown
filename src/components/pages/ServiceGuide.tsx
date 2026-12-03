@@ -1,5 +1,5 @@
 // Server component: image-led, editable guide with small interactive and scroll-reveal islands.
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import Container from "@/components/layout/Container";
 import Reveal from "@/components/motion/Reveal";
 import GuideNavigation from "@/components/pages/GuideNavigation";

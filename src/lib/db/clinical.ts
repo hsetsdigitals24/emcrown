@@ -6,6 +6,16 @@ import type { ProviderSchedule } from "@/types/clinical";
 import { DATABASE_SCHEMA } from "@/config/database";
 const clinical = pgSchema(DATABASE_SCHEMA);
 const time = (name: string) => timestamp(name, { withTimezone: true });
+export const contactMessages = clinical.table("contact_messages", {
+  id: uuid().notNull(),
+  organisationId: uuid("organisation_id").notNull().references(() => organisations.id),
+  payload: text().notNull(),
+  receivedAt: time("received_at").notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.organisationId, table.id] }),
+  index("contact_message_received").on(table.organisationId, table.receivedAt.desc(), table.id.desc()),
+]);
+
 export const physicians = clinical.table("physicians", {
   id: uuid().primaryKey().defaultRandom(), organisationId: uuid("organisation_id").notNull().references(() => organisations.id),
   profile: text().notNull(), publication: text(), slugHash: text("slug").notNull(), active: boolean().notNull().default(true),

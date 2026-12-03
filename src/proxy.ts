@@ -3,10 +3,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { adminResponse } from "@/features/auth/headers";
 import { findDefinition } from "@/config/cms/registry";
+import { CONTACT_API_PATH, CONTACT_PATH } from "@/config/contact";
 
 export function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === "/emcrown-admin" || request.nextUrl.pathname.startsWith("/emcrown-admin/")) return adminResponse(request);
   const path = request.nextUrl.pathname;
+  if (path === CONTACT_PATH || path === CONTACT_API_PATH) return adminResponse(request);
   if (path === "/book" || path.startsWith("/book/") || path.startsWith("/api/booking")) return adminResponse(request);
   const definition = findDefinition(path);
   const catalogDetail = /^\/(services|physicians|resources)\/[^/]+$/.test(path);

@@ -2,9 +2,11 @@
 export const TURNSTILE = {
   origin: "https://challenges.cloudflare.com",
   action: "booking",
+  contactAction: "contact",
   scriptTimeoutMs: 12_000,
   widgetTimeoutMs: 35_000,
 } as const;
+export type TurnstileAction = typeof TURNSTILE.action | typeof TURNSTILE.contactAction;
 
 export const CHALLENGE_FAILURES = ["script-load", "frame-load", "site-key", "hostname", "timeout",
   "unsupported-browser", "challenge-rejected", "widget-error"] as const;

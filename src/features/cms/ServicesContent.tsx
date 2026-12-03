@@ -32,20 +32,27 @@ export function ServicesContent({ content, services }: {
 }
 
 export function ServiceContent({ service, backLabel }: { service: PracticeService; backLabel: string }) {
+  const items = service.items
+    .map((text, index) => ({ text, field: `content.items.${index}` }))
+    .filter(({ text }) => text.trim());
+  const { label, href } = service.action;
+  const showAction = label && href && !/^(?:https:\/\/[^/]+)?\/book\/?(?:[?#]|$)/i.test(href);
+
   return <div className="practice-services practice-service-detail" data-practice-services>
     <PageHero image={service.hero.image} imageField="content.hero.image.src" group="content.hero">
       <h1 data-cms-field="content.title">{service.title}</h1>
       {service.description && <p data-cms-field="content.description">{service.description}</p>}
     </PageHero>
     <div className="practice-services-body"><Container>
-      <Link href="/services" className="practice-service-back"><span aria-hidden="true">←</span>{backLabel}</Link>
-      <Reveal className="practice-service-detail-copy" duration={650} distance={18}>
-        {service.items.length > 0 && <ul>
-          {service.items.map((item, index) => <li key={index} data-cms-field={`content.items.${index}`}>{item}</li>)}
-        </ul>}
-        {service.action.label && service.action.href && <Button href={service.action.href} purpose="primary"
-          bookingAction={service.action.href === "/book"} cmsField="content.action.label">{service.action.label}</Button>}
-      </Reveal>
+      <div className="practice-service-detail-copy">
+        <Link href="/services" className="practice-service-back"><span aria-hidden="true">←</span>{backLabel}</Link>
+        {items.length > 0 && <Reveal className="w-full" selector=".practice-service-detail-card" duration={520} interval={70}>
+          <ul id="service-options" className="practice-service-detail-grid" role="list" tabIndex={-1}>
+            {items.map(({ text, field }) => <li key={field} className="practice-service-detail-card" data-cms-field={field}>{text}</li>)}
+          </ul>
+        </Reveal>}
+        {showAction && <Button href={href} purpose="primary" cmsField="content.action.label">{label}</Button>}
+      </div>
     </Container></div>
   </div>;
 }

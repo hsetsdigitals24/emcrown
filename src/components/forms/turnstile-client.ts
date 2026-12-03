@@ -1,10 +1,13 @@
 // Browser-only script loader: share one successful load and allow a fresh attempt on failure.
-import { TURNSTILE } from "@/config/turnstile";
+import { TURNSTILE, type TurnstileAction } from "@/config/turnstile";
 
 type Turnstile = {
   render: (target: HTMLElement, options: {
     sitekey: string;
-    action: string;
+    action: TurnstileAction;
+    appearance?: "interaction-only";
+    size?: "compact";
+    "response-field"?: false;
     retry: "never";
     callback: (token: string) => void;
     "expired-callback": () => void;

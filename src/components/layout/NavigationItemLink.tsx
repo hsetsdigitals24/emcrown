@@ -1,6 +1,6 @@
 // Client component: mark the current page or section as navigation changes.
 "use client";
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 

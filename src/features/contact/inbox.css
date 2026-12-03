@@ -1,0 +1,44 @@
+/* Private inbox: compact message cards use the shared workspace surfaces. */
+.contact-inbox { max-width: 58rem; margin-inline: auto; }
+.contact-inbox-list { display: grid; gap: .75rem; }
+.workspace-panel.contact-message { padding: 0; }
+.contact-inbox-icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-surfaceTint);
+  color: var(--color-primary);
+}
+.contact-message summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem clamp(.875rem, 3vw, 1.5rem);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  list-style: none;
+}
+.contact-message summary::-webkit-details-marker { display: none; }
+.contact-message summary:hover { background: var(--color-sectionAlt); }
+.contact-message-meta { display: grid; gap: .125rem; overflow-wrap: anywhere; }
+.contact-message-name { color: var(--color-navy); font-weight: 700; }
+.contact-message time { color: var(--color-textSecondary); font-size: .875rem; }
+.contact-message-toggle { color: var(--color-primary); }
+.contact-message[open] .contact-message-toggle { transform: rotate(180deg); }
+.contact-message-content {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem clamp(.875rem, 3vw, 1.5rem);
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.contact-message-content dt { margin-bottom: .25rem; color: var(--color-textSecondary); font-size: .875rem; }
+.contact-message-text { white-space: pre-wrap; }
+.contact-inbox-empty { display: flex; gap: .875rem; align-items: flex-start; }
+.contact-inbox-empty h2 { margin-bottom: .25rem; }
+.contact-inbox-pagination { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.contact-inbox-action { display: inline-flex; align-items: center; gap: .5rem; }

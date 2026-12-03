@@ -5,6 +5,7 @@ require('./design-system.cjs');
 const Module = require('node:module');
 const originalLoad = Module._load;
 let bookingPageData;
+let contactConfiguration;
 Module._load = function(name, ...args) {
   if (name.endsWith(".css")) return {};
   if (name === "@/features/physicians/repository") return { publicPhysicians: async () => [] };
@@ -12,6 +13,7 @@ Module._load = function(name, ...args) {
   if (name === 'next/headers') return { headers: async () => new Headers() };
   if (name === '@/features/cms/public') return { publishedContent: async (_path, seed) => seed, publicValues: async () => undefined, publicCollection: async () => ({}) };
   if (name === '@/features/appointments/public-page') return { loadBookingPage: async () => bookingPageData };
+  if (name === '@/features/contact/env') return { contactEnv: () => contactConfiguration };
   return originalLoad.call(this, name, ...args);
 };
 const PublishedPage = require('../src/features/cms/PublishedPage.tsx').default;
@@ -38,6 +40,10 @@ assert.equal(proxy(new NextRequest('https://example.test/services/service-1')).h
 assert.equal(proxy(new NextRequest('https://example.test/services/telehealth')).headers.get('x-middleware-request-x-emcrown-content-path'), '/services/telehealth');
 const bookedPath = proxy(new NextRequest('https://example.test/book', { headers: { 'x-emcrown-content-path': '/' } }));
 assert.equal(bookedPath.headers.get('x-middleware-request-x-emcrown-content-path'), '/book');
+const contactPath = proxy(new NextRequest('https://example.test/contact'));
+assert.equal(contactPath.headers.get('x-middleware-request-x-emcrown-content-path'), '/contact');
+assert.match(contactPath.headers.get('Content-Security-Policy'), /frame-src https:\/\/www\.google\.com https:\/\/challenges\.cloudflare\.com/);
+assert.equal(contactPath.headers.get('X-Robots-Tag'), null);
 const missingResponse = proxy(new NextRequest('https://example.test/services/missing?private=value'));
 assert.equal(missingResponse.status, 404);
 assert.equal(missingResponse.headers.get('x-middleware-rewrite'), 'https://example.test/404');
@@ -197,7 +203,18 @@ async function checkRoutes() {
       assert.equal((html.match(/<iframe/g) ?? []).length, 1);
       assert.match(html, /src="https:\/\/www.google.com\/maps\?/);
     } else assert.doesNotMatch(html, /<iframe/);
-    if (path==='contact') { assert.doesNotMatch(html,/<form/); assert.match(html,/href="tel:/); assert.doesNotMatch(html,/href="mailto:/); }
+    if (path==='contact') {
+      assert.doesNotMatch(html, /<form/);
+      assert.match(html, /href="tel:/);
+      assert.doesNotMatch(html, /href="mailto:/);
+      contactConfiguration = { TURNSTILE_SITE_KEY: "public-fixture-key", TURNSTILE_SECRET_KEY: "private-fixture-key" };
+      const configured = renderToStaticMarkup(await PublishedPage({ path: "/contact" }));
+      contactConfiguration = undefined;
+      assert.match(configured, /<form [^>]*action="\/api\/contact"/);
+      for (const field of ["name", "email", "message"]) assert.match(configured, new RegExp(`name="${field}"`));
+      assert.match(configured, /href="#contact-message"/);
+      assert.doesNotMatch(configured, /private-fixture-key/);
+    }
     if (path==='contact') assert.doesNotMatch(html, /Free parking|ADA accessible/);
   }
   for (const [family, entries] of [['services',[...PRACTICE_SERVICES, ...SERVICE_ENTRIES]],['physicians',PHYSICIAN_ENTRIES],['resources',ARTICLE_ENTRIES]]) {
@@ -210,6 +227,13 @@ async function checkRoutes() {
       assert.equal((html.match(/<h1 /g)||[]).length,1);
       assert.equal((html.match(/<header[^>]+ data-page-hero=/g) ?? []).length, 1, entry.path);
       assert.doesNotMatch(html,/\[(?:SERVICE NAME|ARTICLE TITLE|ARTICLE BODY|MEDICAL REVIEW DATE)/);
+      if (PRACTICE_SERVICES.includes(entry)) {
+        assert.equal((html.match(/class="practice-service-detail-card"/g) ?? []).length, entry.items.length, entry.path);
+        for (const index of entry.items.keys()) assert.ok(html.includes(`data-cms-field="content.items.${index}"`), entry.path);
+        assert.doesNotMatch(html, /href="#service-options"|Explore care options/, entry.path);
+        assert.equal(html.includes('id="service-options"'), entry.items.length > 0, entry.path);
+        assert.doesNotMatch(html, /href="\/book"/, entry.path);
+      }
       if (entry.slug === 'telehealth') {
         assert.match(html, /Video visits for follow-ups and non-emergency concerns/);
         assert.match(html, /href="\/contact"/);
@@ -223,6 +247,15 @@ async function checkRoutes() {
     }
     await assert.rejects(route.default({params:Promise.resolve({slug:'missing'})}), error=>error.digest==='NEXT_HTTP_ERROR_FALLBACK;404');
   }
+  const PageContent = require('../src/features/cms/PageContent.tsx').default;
+  const customService = renderToStaticMarkup(React.createElement(PageContent, {
+    path: PRACTICE_SERVICES[0].path, siteValues: {}, values: {
+      'content.items.0': ' ', 'content.items.1': 'Edited service detail',
+      'content.action.href': '/book?service=primary-care',
+    },
+  }));
+  assert.doesNotMatch(customService, /content\.items\.0|href="\/book\?/);
+  assert.match(customService, /data-cms-field="content\.items\.1">Edited service detail<\/li>/);
   const ErrorFallback = require('../src/components/recovery/ErrorFallback.tsx').default;
   let retries=0;
   const fallback = ErrorFallback({retry:()=>retries++});

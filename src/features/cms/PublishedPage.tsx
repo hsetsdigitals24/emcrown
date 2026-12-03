@@ -8,6 +8,9 @@ import { PHYSICIAN_ENTRIES, ARTICLE_ENTRIES, LEGAL_ENTRIES } from "@/config/cms/
 import { PRACTICE_SERVICES } from "@/config/pages/services";
 import ErrorFallback from "@/components/recovery/ErrorFallback";
 import { recoverPublicRead } from "@/lib/db/public-read";
+import { headers } from "next/headers";
+import { CONTACT_PATH } from "@/config/contact";
+import { contactEnv } from "@/features/contact/env";
 
 export default async function PublishedPage({ path }: { path: string }) {
   const definition = findDefinition(path);
@@ -23,6 +26,8 @@ export default async function PublishedPage({ path }: { path: string }) {
   ]));
   if (!data) return <ErrorFallback />;
   const [values, siteValues, services, ...context] = data;
+  const contact = path === CONTACT_PATH ? contactEnv() : undefined;
   return <PageContent path={path} values={values} siteValues={siteValues} context={{ ...services, ...Object.fromEntries(context) }}
+    contactVerification={contact ? { siteKey: contact.TURNSTILE_SITE_KEY, nonce: (await headers()).get("x-nonce") ?? undefined } : undefined}
     physicianRecords={path === "/" || path === "/about" ? await publicPhysicianPreview() : undefined} />;
 }

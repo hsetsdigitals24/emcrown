@@ -14,8 +14,12 @@ import { PAGE_SEEDS, SITE_SEED, SERVICE_ENTRIES, PHYSICIAN_ENTRIES, ARTICLE_ENTR
 import { applyContent } from "@/features/cms/fields";
 import type { CmsValues } from "@/types/cms";
 import type { PageContent } from "@/types/public";
+import type { ContactVerification } from "@/types/contact";
+import { CONTACT_PATH } from "@/config/contact";
 export type CmsContext = Record<string, CmsValues | null>;
-export function InformationContent({ path, values, site, context }: { path: string; values: CmsValues; site: typeof SITE_SEED; context: CmsContext }) {
+export function InformationContent({ path, values, site, context, preview, contactVerification }: {
+  path: string; values: CmsValues; site: typeof SITE_SEED; context: CmsContext; preview?: boolean; contactVerification?: ContactVerification;
+}) {
   const fixture = Object.values(PAGE_SEEDS).find(seed => seed.content.path === path)?.content
     ?? [...SERVICE_ENTRIES, ...PHYSICIAN_ENTRIES, ...ARTICLE_ENTRIES, ...LEGAL_ENTRIES].find(entry => entry.path === path);
   if (!fixture) return null;
@@ -40,11 +44,17 @@ export function InformationContent({ path, values, site, context }: { path: stri
     {path === "/insurance" && <InsurancePlans settings={applyContent(PAGE_SEEDS["/insurance"], values).insurance} />}
     {path === "/faq" && <div className="home-section"><Container><StructuredData enabled={canIndexPublicContent(content)} data={{ "@context": "https://schema.org", "@type": "FAQPage",
       mainEntity: faq.groups.flatMap(group => group.items.map(item => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } }))) }} /><FaqGroups groups={faq.groups} /></Container></div>}
-    {path === "/contact" && <div id="contact-details" className="home-section"><Container><div className="contact-links">
+    {path === CONTACT_PATH && <div className="home-section"><Container><div className="contact-links">
       <div><h2>{contact.copy.phone}</h2><a href={site.practice.phone.href}>{site.practice.phone.label}</a></div>
-      <div><h2>{contact.copy.email}</h2>{site.practice.email ? <a href={`mailto:${site.practice.email}`}>{site.practice.email}</a> : <p>{contact.copy.emailPending}</p>}</div>
+      <div><h2>{site.practice.email || !(contactVerification || preview) ? contact.copy.email : contact.copy.messageHeading}</h2>
+        {site.practice.email ? <a href={`mailto:${site.practice.email}`}>{site.practice.email}</a>
+          : contactVerification || preview ? <a href="#contact-message">{contact.copy.messageLink}<span aria-hidden="true" className="ml-2">↓</span></a>
+            : <p>{contact.copy.emailPending}</p>}</div>
       <div><h2>{contact.copy.fax}</h2><p>{site.practice.fax}</p></div>
-    </div><PracticeLocations practice={site.practice} copy={contact.copy} /><ContactForm copy={contact.copy} phone={site.practice.phone} /></Container></div>}
+    </div>
+    <ContactForm copy={contact.copy} phone={site.practice.phone} verification={contactVerification} preview={preview} />
+    <div id="contact-details"><PracticeLocations practice={site.practice} copy={contact.copy} /></div>
+    </Container></div>}
     {LEGAL_ENTRIES.some(entry => entry.path === path) && <Container>{site.legal.updated && site.legal.updateValue && <p className="entry-details">{site.legal.updated}: {site.legal.updateValue}</p>}
       {path === "/privacy" && <a className="recovery-link" href="/notice-of-privacy-practices">{site.legal.notice}</a>}</Container>}
   </PageFrame>;

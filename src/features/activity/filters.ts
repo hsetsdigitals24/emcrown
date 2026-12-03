@@ -32,7 +32,7 @@ export function activityRange(filters: ActivityFilters, snapshot: Date) {
 }
 export function activityCategory(action: string) {
   const prefix = action.split(".")[0];
-  return prefix === "portal" || prefix === "audit" || prefix === "access" ? "access" : prefix;
+  return ["portal", "audit", "access", "contact"].includes(prefix) ? "access" : prefix;
 }
 export function activityHref(filters: ActivityFilters, changes: Partial<ActivityFilters> = {}) {
   const values = { ...filters, ...changes };

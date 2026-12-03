@@ -1,5 +1,5 @@
 // Shared presentation: server links and client buttons, with no state or data fetching.
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import "@/components/ui/booking-button.css";
 import type { MouseEventHandler, ReactNode } from "react";
 type Props = {

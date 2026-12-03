@@ -12,6 +12,7 @@
   --color-navy: #0A1F4D;
   --color-accentOrange: #EB6C1B;
   --color-accentOrangeHover: #EB6C1B;
+  --color-accentOrangeDark: #C2410C;
   --color-footer: #070B12;
   --color-text: #0F172A;
   --color-textSecondary: #475569;
@@ -110,7 +111,7 @@
   .principle-item { display: flex; gap: 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--color-background); }
   .principle-item p { margin-top: 0.75rem; color: var(--color-surfaceSoft); font-size: 1rem; }
   .principle-number { flex-shrink: 0; min-width: 1.75rem; font-family: var(--font-heading); color: var(--color-surfaceSoft); }
-  .services-grid, .physicians-grid, .testimonials-grid { display: grid; gap: 1.5rem; }
+  .services-grid, .testimonials-grid { display: grid; gap: 1.5rem; }
   .service-card { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-height: 19rem; }
   .service-card p { font-size: 1rem; color: var(--color-textSecondary); }
   .service-card a { margin-top: auto; }
@@ -172,7 +173,7 @@
     .booking-layout { grid-template-columns: 1fr 1fr; gap: 4rem; }
     .booking-intro { position: sticky; top: 8rem; align-self: start; }
     .booking-step { min-height: 15rem; }
-    .physicians-grid, .testimonials-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .testimonials-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .testimonials-grid { align-items: start; padding-block: 2rem 3rem; }
     .testimonial-card:nth-child(2) { margin-top: 3rem; }
     .testimonial-card:nth-child(3) { margin-top: 1rem; }
@@ -217,12 +218,7 @@
   .location-disclosure { border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.5rem; }
   .location-disclosure summary { padding-block: 0.5rem; color: var(--color-primary); cursor: pointer; }
   .public-location-layout { display: grid; gap: 2rem; margin-top: 1.5rem; }
-  .contact-form-panel { margin-top: 3rem; padding: 2rem; border-radius: var(--radius-card); background: var(--color-surfaceTint); }
-  .contact-fields { display: grid; gap: 1.5rem; margin-top: 2rem; min-width: 0; }
-  .contact-fields label { display: grid; gap: 0.5rem; color: var(--color-text); }
-  .contact-fields input, .contact-fields textarea, .page-search input { min-height: var(--spacing-target); width: 100%; border: 1px solid var(--color-textSecondary); border-radius: var(--radius-control); padding: 0.75rem 1rem; background: var(--color-background); color: var(--color-text); }
-  .contact-fields input:disabled, .contact-fields textarea:disabled { cursor: not-allowed; }
-  .contact-fields textarea { resize: vertical; }
+  .page-search input { min-height: var(--spacing-target); width: 100%; border: 1px solid var(--color-textSecondary); border-radius: var(--radius-control); padding: 0.75rem 1rem; background: var(--color-background); color: var(--color-text); }
   .faq-groups { display: grid; gap: 3rem; max-width: 52rem; }
   .recovery-link { display: inline-flex; min-height: var(--spacing-target); align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-pill); padding: 0.75rem 1.5rem; color: var(--color-primary); background: var(--color-background); }
   .recovery-link:hover { background: var(--color-surfaceTint); }

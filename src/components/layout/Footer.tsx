@@ -1,7 +1,7 @@
 // Server component: aligned practice, contact, navigation and visit columns with a separate legal bar.
 import BrandLogo from "@/components/ui/BrandLogo";
 import ContactIcon from "@/components/ui/ContactIcon";
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import Container from "@/components/layout/Container";
 import type { FooterContent } from "@/types/content";
 

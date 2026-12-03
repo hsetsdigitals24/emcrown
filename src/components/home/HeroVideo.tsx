@@ -1,28 +1,52 @@
-// Client island: defer decorative video, honour reduced motion and loop while visible.
+// Client island: play a silent, looping hero video when visible.
 "use client";
-import Image from "next/image";
-import { useEffect, useRef } from "react";
-import type { HeroContent } from "@/types/home";
-export default function HeroVideo({ media }: { media: HeroContent["media"] }) {
+import { useEffect, useRef, useState } from "react";
+
+function localVideoUrl(src: string) {
+  if (!src) return null;
+  try {
+    const url = new URL(src, location.origin);
+    return url.origin === location.origin ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function HeroVideo({ src }: { src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [hasFrame, setHasFrame] = useState(false);
+
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    const url = localVideoUrl(src);
+    if (!video || !url) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+
+    const syncPlayback = () => {
+      if (!inView || preference.matches || document.hidden || video.error) {
+        video.pause();
+        return;
+      }
+      // Defer the download until the hero is visible and motion is allowed.
+      if (!video.hasAttribute("src")) video.src = url;
+      if (video.paused) void video.play().catch(() => {});
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || preference.matches || document.hidden) { video.pause(); return; }
-      if (!video.src) video.src = media.video;
-      void video.play().catch(() => {});
+      inView = entry.isIntersecting;
+      syncPlayback();
     });
-    const stop = () => { if (preference.matches || document.hidden) video.pause(); };
     observer.observe(video);
-    preference.addEventListener("change", stop);
-    document.addEventListener("visibilitychange", stop);
-    return () => { observer.disconnect(); preference.removeEventListener("change", stop); document.removeEventListener("visibilitychange", stop); video.pause(); };
-  }, [media.video]);
-  return <>
-    {/* Private draft media needs the browser's session; the shared optimizer cannot forward it. */}
-    <Image src={media.poster} alt="" fill loading="eager" sizes="100vw" className="hero-poster" unoptimized={media.poster.startsWith("/media/cms/")} />
-    <video ref={ref} muted loop playsInline preload="none" poster={media.poster} aria-hidden="true" />
-  </>;
+    preference.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => {
+      observer.disconnect();
+      preference.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      video.pause();
+    };
+  }, [src]);
+
+  return <video ref={ref} className="home-hero-video" data-has-frame={hasFrame} muted playsInline loop preload="none" aria-hidden="true"
+    onPlaying={() => setHasFrame(true)} onError={() => setHasFrame(false)} />;
 }

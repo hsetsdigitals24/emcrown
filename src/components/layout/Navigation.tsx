@@ -2,7 +2,7 @@
 import "@/components/layout/navigation.css";
 import BrandLogo from "@/components/ui/BrandLogo";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import NavIcon from "@/components/layout/NavIcon";
 import ContactIcon from "@/components/ui/ContactIcon";
 import NavigationBookingLink from "@/components/layout/NavigationBookingLink";

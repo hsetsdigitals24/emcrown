@@ -31,3 +31,6 @@ REVOKE UPDATE, DELETE, TRUNCATE ON emcrown_admin.appointment_events FROM emcrown
 
 -- Optional migration 0009: provider delivery outcomes are independent from queue state.
 GRANT SELECT, INSERT, UPDATE ON emcrown_admin.notification_delivery TO emcrown_runtime;
+
+-- Contact inbox: immutable encrypted submissions, scoped in the application.
+GRANT SELECT, INSERT ON emcrown_admin.contact_messages TO emcrown_runtime;

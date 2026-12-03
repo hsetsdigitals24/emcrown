@@ -13,8 +13,10 @@ import { PRACTICE_SERVICES, SERVICES_SEED } from "@/config/pages/services";
 import { ServiceContent, ServicesContent } from "@/features/cms/ServicesContent";
 import { InformationContent, type CmsContext } from "@/features/cms/InformationContent";
 import type { CmsValues } from "@/types/cms";
-export default function PageContent({ path, values, siteValues, context = {}, preview = false, schedule, physicianRecords }: {
+import type { ContactVerification } from "@/types/contact";
+export default function PageContent({ path, values, siteValues, context = {}, preview = false, schedule, physicianRecords, contactVerification }: {
   path: string; values: CmsValues; siteValues: CmsValues; context?: CmsContext; preview?: boolean; schedule?: MockSchedule; physicianRecords?: PublicPhysician[] | null;
+  contactVerification?: ContactVerification;
 }) {
   if (path === "/about") return <AboutContent content={applyContent(ABOUT_SEED, values)} preview={preview} records={physicianRecords} />;
   if (path === SERVICES_SEED.path) {
@@ -37,5 +39,5 @@ export default function PageContent({ path, values, siteValues, context = {}, pr
     return <HomeContent content={{ ...content, location: { ...content.location, address: location.address, hours: location.hours,
       mapLabel: location.mapLabel, directions: location.directions, phone: practice.phone } }} preview={preview} records={physicianRecords} insuranceAvailable={context["/insurance"] !== null} />;
   }
-  return <InformationContent path={path} values={values} site={applyContent(SITE_SEED, siteValues)} context={context} />;
+  return <InformationContent path={path} values={values} site={applyContent(SITE_SEED, siteValues)} context={context} preview={preview} contactVerification={contactVerification} />;
 }

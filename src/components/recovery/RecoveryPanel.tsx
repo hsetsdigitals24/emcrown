@@ -1,5 +1,5 @@
 // Universal presentation: recovery copy arrives through props; no errors are exposed.
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import Container from "@/components/layout/Container";
 import { RECOVERY_COPY } from "@/config/pages/recovery";
 import type { ContentLink } from "@/types/content";

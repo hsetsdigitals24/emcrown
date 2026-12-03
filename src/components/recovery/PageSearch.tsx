@@ -1,7 +1,7 @@
 // Client component: local search filters public navigation without URLs or analytics.
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/PublicLink";
 import type { ContentLink } from "@/types/content";
 import { searchPublicPages } from "@/lib/page-search";
 import type { RECOVERY_COPY } from "@/config/pages/recovery";

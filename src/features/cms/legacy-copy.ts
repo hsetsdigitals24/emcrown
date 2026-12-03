@@ -8,6 +8,8 @@ export const RETIRED_STARTER_COPY = [
   { path: "/contact", key: "content.hero.buttonLabel", before: "" },
   { path: "/contact", key: "content.hero.buttonLink", before: "" },
   { path: "/contact", key: "copy.formHeading", before: "Send an enquiry" },
+  { path: "/contact", key: "copy.formHeading", before: "Questions about your visit?" },
+  { path: "/contact", key: "copy.submit", before: "Send enquiry" },
   { path: "/", key: "hero.photoLabel", before: "Stock consultation imagery; not Emcrown staff or patients" },
   {
     "path": "/",

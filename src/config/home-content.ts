@@ -12,7 +12,7 @@ export const HERO: HeroContent = {
   buttonLabel: "Book an appointment", buttonLink: "/book",
   photoLabel: "People talking during a consultation",
   media: { poster: "/media/hero-consultation.jpg", photo: "/media/hero-care.jpg", video: "/media/hero-consultation.mp4",
-    label: "A consultation with a physician", pauseLabel: "Pause hero video", playLabel: "Play hero video" },
+    label: "A consultation with a physician" },
   chip: "Start with a conversation", imageCaption: "A space for your next chapter.",
   notice: "",
   items: [

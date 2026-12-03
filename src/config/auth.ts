@@ -6,8 +6,9 @@ export const AUTH_POLICY = {
   issuer: "Emcrown Physician Services",
 } as const;
 const permissions: Record<AdminRole, readonly Permission[]> = {
-  super_admin: ["portal:read", "audit:read", "members:manage", "content:edit", "content:publish", "physicians:read", "physicians:manage", "appointments:read", "appointments:manage"],
-  admin: ["portal:read", "audit:read", "content:edit", "content:publish", "physicians:read", "physicians:manage", "appointments:read", "appointments:manage"], staff: ["portal:read", "content:edit", "physicians:read", "appointments:read", "appointments:manage"],
+  super_admin: ["portal:read", "audit:read", "members:manage", "content:edit", "content:publish", "physicians:read", "physicians:manage", "appointments:read", "appointments:manage", "contact:read"],
+  admin: ["portal:read", "audit:read", "content:edit", "content:publish", "physicians:read", "physicians:manage", "appointments:read", "appointments:manage", "contact:read"],
+  staff: ["portal:read", "content:edit", "physicians:read", "appointments:read", "appointments:manage", "contact:read"],
 };
 export function hasPermission(role: AdminRole, permission: Permission) {
   return permissions[role].includes(permission);

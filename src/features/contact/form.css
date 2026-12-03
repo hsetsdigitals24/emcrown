@@ -1,0 +1,85 @@
+/* Public form: a tinted introduction beside accessible fields on wide screens. */
+.contact-form-panel {
+  display: grid;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+  scroll-margin-top: 7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  box-shadow: var(--shadow-soft);
+}
+.contact-form-intro {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-surfaceTint);
+}
+.contact-form-intro h2 { line-height: 1.1; letter-spacing: -.04em; }
+.contact-form-intro p, .contact-form-confirmation p { color: var(--color-textSecondary); }
+.contact-form-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-primary);
+}
+.contact-form-panel .contact-form-icon svg, .contact-form-panel .contact-form-phone svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  color: inherit;
+}
+.contact-form-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--spacing-target);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.contact-form-phone:hover { text-decoration: underline; }
+.contact-form, .contact-form-confirmation { min-width: 0; padding: clamp(1.25rem, 4vw, 3rem); }
+.contact-fields { display: grid; gap: 1rem; min-width: 0; }
+.contact-fields label { display: grid; min-width: 0; gap: .4rem; font-weight: 600; }
+.contact-fields :is(input, textarea) {
+  width: 100%;
+  min-height: var(--spacing-target);
+  padding: .65rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--color-textSecondary) 66%, var(--color-background));
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-weight: 400;
+}
+.contact-fields textarea { resize: vertical; }
+.contact-message-field { grid-column: 1 / -1; }
+#contact-message-hint { color: var(--color-textSecondary); font-size: .875rem; font-weight: 400; }
+.contact-form-actions { display: grid; justify-items: start; gap: 1rem; margin-top: 1.25rem; }
+.contact-form-actions > button { gap: .5rem; }
+.contact-challenge { display: grid; justify-items: start; gap: .5rem; min-width: 0; max-width: 100%; }
+.contact-challenge > p:not(:empty) { display: flex; align-items: center; gap: .5rem; color: var(--color-textSecondary); font-size: .875rem; }
+.contact-challenge:not(:has(iframe, button, p:not(:empty))) { display: none; }
+.contact-form-error {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-error) 7%, var(--color-background));
+  color: var(--color-error);
+}
+.contact-form-confirmation { display: grid; align-content: center; justify-items: start; gap: 1rem; }
+.contact-form-confirmation h3 { color: var(--color-primary); font-family: var(--font-heading); font-size: 1.5rem; }
+.contact-form-confirmation .contact-form-icon { background: var(--color-surfaceTint); }
+@media (min-width: 48rem) {
+  .contact-form-panel:has(.contact-form, .contact-form-confirmation) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .contact-form-panel:has(.contact-form, .contact-form-confirmation) .contact-form-intro {
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+  }
+}
+@media (min-width: 64rem) {
+  .contact-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

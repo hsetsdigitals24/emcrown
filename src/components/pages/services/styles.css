@@ -69,15 +69,42 @@
   align-items: center;
   min-height: var(--spacing-target);
   gap: .55rem;
-  margin-bottom: 1.25rem;
   color: var(--color-primary);
   font-weight: 700;
 }
 .practice-service-back:hover { text-decoration: underline; text-underline-offset: .2em; }
-.practice-service-detail-copy { display: grid; justify-items: start; gap: 1.125rem; }
-.practice-service-detail-copy ul { display: grid; gap: .625rem; padding-inline-start: 1.25rem; list-style: disc; }
-.practice-service-detail-copy li::marker { color: var(--color-primary); }
-.practice-service-detail-copy a:last-child { margin-top: .5rem; }
+.practice-service-detail .practice-services-body { padding-block: clamp(2rem, 5vw, 4rem); }
+.practice-service-detail-copy { display: grid; justify-items: start; gap: clamp(1rem, 2vw, 1.5rem); }
+.practice-service-detail-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(.75rem, 1.5vw, 1.25rem);
+  list-style: none;
+  scroll-margin-top: 7rem;
+}
+.practice-service-detail-card {
+  min-width: 0;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.practice-service-detail-card::before {
+  display: block;
+  width: 1.75rem;
+  height: .1875rem;
+  margin-bottom: .875rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  content: "";
+}
 @media (min-width: 40rem) { .practice-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 48rem) {
   .practice-services:not(.practice-service-detail) {
@@ -93,6 +120,7 @@
   .practice-service-card[data-wide] .practice-service-card-link { min-height: 24rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .practice-service-detail-card { transition: transform 240ms var(--services-ease); }
   .practice-service-card-link { transition: transform 300ms var(--services-ease); }
   .practice-service-card-link::after { transition: opacity 220ms ease; }
   .practice-service-photo img { transition: transform 750ms var(--services-ease); }
@@ -100,6 +128,7 @@
   .practice-service-card-link:focus-visible .practice-service-card-action span { transform: translate(3px, -3px); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .practice-service-detail-card:hover { transform: translateY(-.2rem); }
   .practice-service-card-link:hover { transform: translateY(-.3rem); }
   .practice-service-card-link:hover .practice-service-photo img { transform: scale(1.05); }
   .practice-service-card-link:hover .practice-service-card-action span { transform: translate(3px, -3px); }

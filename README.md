@@ -204,6 +204,18 @@ any fresh environment that needs CV extraction, including deployment preparation
 CV processing uses same-origin worker/model assets; staff must review extracted
 suggestions before saving them.
 
+## Website contact inbox
+
+Apply migration `0010_glossy_dust` with `npm run db:migrate` before deploying
+the contact form. It adds encrypted messages and grants the restricted runtime
+role permission to insert and read them. The form uses the existing
+`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `AUTH_ORIGIN`, and clinical
+encryption keys. Allow the website hostname on the Turnstile widget.
+
+Signed-in staff with MFA can open **Contact Us** in the workspace. Messages
+stay in the inbox with a received timestamp, sender name, and reply address.
+Inbox reads appear in the Activity log.
+
 ## Booking and background jobs
 
 Profile booking links preselect a published physician and allow the visitor to

@@ -1,5 +1,6 @@
 // Shared configuration: editable workspace navigation and dashboard text.
 import { hasPermission } from "@/config/auth";
+import { CONTACT_ADMIN_COPY, CONTACT_INBOX_PATH } from "@/config/contact";
 import type { WorkspaceIconName } from "@/features/auth/WorkspaceIcon";
 import type { AdminRole, Permission } from "@/types/auth";
 
@@ -39,6 +40,7 @@ export const ADMIN_NAV: readonly WorkspaceDestination[] = [
     summary: "Review physician profiles, portraits and public biographies." },
   { href: "/emcrown-admin/appointments", label: "Appointments", icon: "calendar", permission: "appointments:read", highlight: "appointments",
     summary: "Review booking requests, confirm visits and manage appointment changes." },
+  { href: CONTACT_INBOX_PATH, label: CONTACT_ADMIN_COPY.title, icon: "mail", permission: "contact:read" },
   { href: "/emcrown-admin/cms", label: "Website CMS", icon: "website", permission: "content:edit",
     summary: "Edit website pages and images, then preview changes before publishing." },
   { href: "/emcrown-admin/practice", label: "Practice details", icon: "location", permission: "content:edit",

@@ -45,6 +45,10 @@ export const AUDIT_MESSAGES: Record<AuditAction, EventMessages> = {
     success: "Opened a protected workspace page.",
     failure: "The workspace page could not be opened.", denied: "Access to a workspace page was blocked.",
   },
+  "contact.viewed": {
+    success: "Opened the organisation’s website contact inbox.",
+    failure: "The contact inbox could not be opened.", denied: "Access to the contact inbox was blocked.",
+  },
   "audit.viewed": {
     success: "Opened the organisation’s activity log.",
     failure: "The activity log could not be opened.", denied: "Access to the activity log was blocked.",

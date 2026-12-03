@@ -10,7 +10,7 @@ export type InsuranceContent = Pick<SectionContent, "id" | "status" | "isMock" |
 export type HeroContent = HomeBlock & {
   photoLabel: string; chip: string;
   notice: string; imageCaption: string;
-  media: { poster: string; photo: string; video: string; label: string; pauseLabel: string; playLabel: string };
+  media: { poster: string; photo: string; video: string; label: string };
 };
 export type BookingStepsContent = HomeBlock & { background: { images: string[]; label: string } };
 export type AboutContent = HomeBlock & { image: { src: string; alt: string } };
