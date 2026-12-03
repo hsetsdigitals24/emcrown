@@ -17,14 +17,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, var(--page-hero-ink) 7%,
-    color-mix(in srgb, var(--page-hero-ink) 92%, transparent) 50%,
-    color-mix(in srgb, var(--color-footer) 64%, transparent));
+  background: color-mix(in srgb, var(--color-footer) 68%, transparent);
 }
 .page-hero-copy {
   display: grid;
   gap: 1rem;
-  max-width: var(--page-hero-copy-width, 39rem);
+  max-width: var(--page-hero-copy-width, 56rem);
   padding-inline-start: clamp(1rem, 3vw, 1.75rem);
   border-inline-start: .175rem solid var(--color-accentOrange);
   overflow-wrap: anywhere;
@@ -41,7 +39,7 @@
 .page-hero h1 .text-highlight { color: inherit; }
 .editorial-site .page-hero-copy > p { color: inherit; }
 .page-hero-copy > p:not(.text-eyebrow, .preview-notice) {
-  max-width: var(--page-hero-body-width, 35rem);
+  max-width: var(--page-hero-body-width, 48rem);
   font-size: clamp(1rem, 1.5vw, 1.2rem);
   line-height: 1.7;
 }
@@ -53,11 +51,11 @@
   .page-hero-photo { inset-inline-start: 30%; }
   .page-hero::before {
     background:
-      linear-gradient(color-mix(in srgb, var(--color-footer) 50%, transparent) 0 8.5rem, transparent 45%),
-      linear-gradient(90deg, var(--page-hero-ink) 28%,
-        color-mix(in srgb, var(--page-hero-ink) 90%, transparent) 50%,
-        color-mix(in srgb, var(--color-footer) 53%, transparent) 76%,
-        color-mix(in srgb, var(--color-footer) 43%, transparent));
+      linear-gradient(color-mix(in srgb, var(--color-footer) 32%, transparent) 0 8.5rem, transparent 45%),
+      linear-gradient(90deg,
+        color-mix(in srgb, var(--color-footer) 72%, transparent) 0%,
+        color-mix(in srgb, var(--color-footer) 66%, transparent) 80%,
+        color-mix(in srgb, var(--color-footer) 40%, transparent) 100%);
   }
 }
 @media (min-width: 80rem) {

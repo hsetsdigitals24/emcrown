@@ -6,7 +6,7 @@
 .navigation-label::after { display: none; }
 .editorial-site:has([data-page-hero]) [data-site-main] { padding-top: 0; }
 .editorial-site .navigation-shell { inset: 0 0 auto; max-width: none; background: transparent; isolation: isolate; }
-.editorial-site .navigation-shell::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-background); box-shadow: var(--shadow-soft); opacity: 1; pointer-events: none; transition: opacity 400ms cubic-bezier(.16, 1, .3, 1); }
+.editorial-site .navigation-shell::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-background); box-shadow: var(--shadow-soft); opacity: 1; pointer-events: none; backdrop-filter: none; transition: background-color 400ms cubic-bezier(.16, 1, .3, 1), backdrop-filter 400ms cubic-bezier(.16, 1, .3, 1); }
 .editorial-site .navigation-pill { min-height: 5.5rem; max-width: var(--container-container); margin-inline: auto; padding: .75rem 1.5rem; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 .editorial-site .brand-link { gap: .75rem; color: var(--color-primary); font-size: clamp(.875rem, 1.5vw, 1.125rem); letter-spacing: -.025em; font-weight: 700; line-height: 1.4; }
 .editorial-site .navigation-pill .brand-logo { flex-shrink: 0; width: 2.75rem; height: auto; }
@@ -15,7 +15,7 @@
 .editorial-site .navigation-link:hover { background: transparent; }
 .editorial-site .navigation-link::after { background: var(--color-accentOrange); }
 .editorial-site .navigation-link[aria-current]::after { transform: scaleX(1); opacity: 1; }
-.editorial-site .navigation-mobile-panel { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.editorial-site .navigation-mobile-panel { border-radius: 0; }
 .editorial-site .navigation-drawer-booking { display: flex; justify-content: center; }
 .editorial-site .navigation-drawer-booking .booking-action { width: fit-content; }
 .editorial-site .navigation-pill .booking-action {
@@ -33,7 +33,14 @@
   .editorial-site .navigation-pill > ul { gap: .125rem; }
   .editorial-site .navigation-shell .navigation-link { padding-inline: .625rem; font-size: .8125rem; }
   .editorial-site:has([data-page-hero]) .navigation-shell { transition: transform 450ms cubic-bezier(.16, 1, .3, 1); }
-  .editorial-site:has([data-page-hero]) .navigation-shell:not([data-scrolled="true"])::before { opacity: 0; }
+  .editorial-site:has([data-page-hero]) .navigation-shell:not([data-scrolled="true"])::before {
+    background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--color-footer) 70%, transparent) 0%,
+      color-mix(in srgb, var(--color-footer) 50%, transparent) 55%,
+      transparent 100%);
+    backdrop-filter: blur(10px);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+  }
   .editorial-site:has([data-page-hero]) .navigation-shell[data-scrolled="true"] { transform: translateY(-3rem); }
   .editorial-site:has([data-page-hero]) .navigation-label { --navigation-ink: var(--color-textSecondary); }
   .editorial-site:has([data-page-hero]) .brand-link .navigation-label { --navigation-ink: var(--color-primary); }
@@ -42,9 +49,6 @@
   .editorial-site:has([data-page-hero]) .navigation-shell[data-scrolled="true"] .navigation-label-default { opacity: 0; }
   .editorial-site:has([data-page-hero]) .navigation-shell[data-scrolled="true"] .navigation-label::after { opacity: 1; }
   .editorial-site:has([data-page-hero]) .navigation-shell:not([data-scrolled="true"]) :is(.navigation-pill > ul > li > a, .navigation-disclosure > summary) { color: var(--color-background); background: transparent; }
-  .editorial-site:has(.reference-home .page-hero) .navigation-shell:not([data-scrolled="true"]) :is(.navigation-label-default, .reference-contactbar) {
-    text-shadow: 0 1px 3px var(--color-footer), 0 0 .65rem var(--color-footer);
-  }
   .editorial-site:has([data-page-hero]) .navigation-shell:not([data-scrolled="true"]) :is(.reference-contactbar a, .brand-link, .navigation-pill > ul > li > a, .navigation-disclosure > summary, .booking-action):focus-visible { outline-color: var(--color-background); }
   .editorial-site:has([data-page-hero]) .reference-contactbar { display: block; color: var(--color-background); border-bottom: 1px solid color-mix(in srgb, var(--color-background) 20%, transparent); transition: opacity 300ms ease, transform 450ms cubic-bezier(.16, 1, .3, 1); }
   .reference-contactbar > div { display: flex; align-items: center; gap: 2rem; max-width: var(--container-container); min-height: 3rem; margin-inline: auto; padding-inline: 1.5rem; font-size: .75rem; }

@@ -150,6 +150,7 @@
 .editorial-site .physician-directory-frame img { aspect-ratio: 4 / 3; }
 @media (max-width: 79.999rem) {
   .editorial-site .navigation-mobile-panel .navigation-link { font-size: 1rem; }
+  .editorial-site .navigation-mobile-panel .navigation-drawer-close button { font-size: 3rem; font-weight: 300; line-height: 1; }
   .editorial-site .navigation-mobile[open] .navigation-mobile-panel,
   .editorial-site .navigation-mobile[open] .navigation-mobile-panel > li { animation-duration: 180ms; animation-delay: 0ms; }
 }
