@@ -5,6 +5,7 @@ import { allowAttempt } from "@/features/auth/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { contactEnv } from "@/features/contact/env";
 import { saveContactMessage } from "@/features/contact/repository";
+import { sendContactConfirmation } from "@/features/contact/delivery";
 import { contactSubmissionSchema } from "@/features/contact/validation";
 import { CONTACT_LIMITS, CONTACT_PATH, CONTACT_POLICY } from "@/config/contact";
 import { TURNSTILE } from "@/config/turnstile";
@@ -33,10 +34,11 @@ export async function POST(request: Request) {
       return reply("challenge", 403);
     }
     const result = await saveContactMessage(id, message);
+    if (result === "sent") await sendContactConfirmation(id, message.email);
     return reply(result, result === "sent" ? 200 : result === "invalid" ? 409 : 503);
   } catch {
     // Driver and validation errors can include submitted fields.
-    console.error("Contact submission could not be stored.");
+    console.error("Contact submission or confirmation email could not be completed.");
     return reply("unavailable", 503);
   }
 }

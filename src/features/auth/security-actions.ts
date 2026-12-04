@@ -17,11 +17,25 @@ async function allowed(scope: string) {
 }
 export async function inviteAction(_: SecurityState, form: FormData): Promise<SecurityState> {
   const input = inviteSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) { await rejected("members.invited"); return failed; }
+  if (!input.success) { await rejected("members.invited"); return { message: copy.inviteInvalid }; }
+  let phase = "request-check";
   try {
-    if (!await allowed("invite") || !await inviteMember(input.data.email, input.data.code)) return failed;
-    return { message: copy.sent, success: true };
-  } catch { return failed; }
+    if (!await allowed("invite")) return failed;
+    phase = "invitation";
+    const result = await inviteMember(input.data.email, input.data.code);
+    if (result === "invited") return { message: copy.sent, success: true };
+    if (result === "invalid-code") return { message: copy.inviteCodeInvalid };
+    if (result === "email-unavailable") return { message: copy.inviteEmailUnavailable };
+    return { message: copy.inviteNotOwner };
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error
+      && typeof error.code === "string" && /^[A-Z0-9_]{2,16}$/.test(error.code) ? error.code : undefined;
+    const stackFrames = error instanceof Error ? error.stack?.split("\n").slice(1, 7).map(frame => frame.trim()) : undefined;
+    console.error("Team invitation failed", {
+      phase, errorType: error instanceof Error ? error.name : "UnknownError", code, stackFrames,
+    });
+    return failed;
+  }
 }
 export async function codesAction(_: SecurityState, form: FormData): Promise<SecurityState> {
   const input = mfaSchema.safeParse(Object.fromEntries(form));

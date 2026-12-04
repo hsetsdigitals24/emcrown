@@ -73,7 +73,6 @@ export const INSURANCE: InsuranceContent = {
   id: "insurance", status: "draft", isMock: true, eyebrow: "Insurance",
   headline: "Let’s make care", highlightedPhrase: "more accessible",
   body: "We work with a wide range of insurance providers to make care more accessible. Please contact us ahead of your appointment to verify your plan.",
-  buttonLabel: "Verify your insurance", buttonLink: "/insurance",
 };
 export const LOCATION: LocationContent = {
   ...block("contact", "Contact us", "We’re here for", "your next visit",

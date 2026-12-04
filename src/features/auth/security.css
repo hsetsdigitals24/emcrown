@@ -37,10 +37,10 @@
   font-size: 1.125rem;
   font-weight: 800;
 }
-.security-card-grid { display: grid; gap: .875rem; align-items: start; }
+.security-card-grid { display: grid; gap: .875rem; align-items: stretch; }
 .security-card { min-inline-size: 0; }
 .security-card-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: .625rem; }
-.security-card-heading h3, .security-delivery h2 {
+.security-card-heading h3 {
   color: var(--color-navy);
   font-family: var(--font-heading);
   font-size: 1.0625rem;
@@ -56,9 +56,32 @@
   background: var(--color-surfaceTint);
   color: var(--color-primary);
 }
-.security-delivery { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .5rem .75rem; }
-.security-delivery h2 { margin-bottom: .2rem; }
-.security-delivery .workspace-text-link { grid-column: 2; margin-top: 0; }
+.security-tabs { min-inline-size: 0; }
+.security-tab-list {
+  display: flex;
+  gap: .25rem;
+  margin-bottom: 1rem;
+  padding: .25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-sectionAlt);
+}
+.security-tab-list button {
+  flex: 1 1 0;
+  min-height: var(--spacing-target);
+  padding: .55rem .8rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-textSecondary);
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.security-tab-list button[aria-selected="true"] { background: var(--color-background); color: var(--color-primary); box-shadow: var(--shadow-soft); }
+.security-tabs [role="tabpanel"] { min-inline-size: 0; }
+.security-tabs [role="tabpanel"][hidden] { display: none; }
+.security-tabs [role="tabpanel"]:focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 3px; }
 
 .security-disclosure { margin-top: .75rem; }
 .security-disclosure > summary {
@@ -127,6 +150,4 @@
 }
 @media (min-width: 64rem) {
   .security-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .security-delivery { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
-  .security-delivery .workspace-text-link { grid-column: auto; white-space: nowrap; }
 }

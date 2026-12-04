@@ -12,11 +12,10 @@ export const SITE_NAVIGATION: NavigationContent = {
   ], booking: { label: "Book appointment", href: "/book" },
 };
 export const SITE_FOOTER: FooterContent = {
-  panels: { eyebrow: "EMCROWN PHYSICIAN SERVICES", headline: "Your next chapter starts here.", contactTitle: "Get in touch", linksTitle: "Explore", hoursTitle: "Practice hours", cta: { label: "Find your physician", href: "/physicians" } },
+  panels: { eyebrow: "EMCROWN PHYSICIAN SERVICES", headline: "Your next chapter starts here.", contactTitle: "Get in touch", linksTitle: "Explore", hoursTitle: "Practice hours", cta: { label: "Find your physician", href: "/physicians#top" } },
   practiceName: "EmCrown Physician Services", description: "A community-based, patient-centered primary care clinic providing quality, safe, compassionate and expert care.",
-  legalNavigationLabel: "Legal navigation",
   navigationLabel: "Footer navigation", links: [SITE_NAVIGATION.home!, ...SITE_NAVIGATION.items],
-  legalLinks: [{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }, { label: "Accessibility", href: "/accessibility" }, { label: "Notice of Privacy Practices", href: "/notice-of-privacy-practices" }],
+  legalLinks: [{ label: "Privacy" }, { label: "Terms" }, { label: "Accessibility" }, { label: "Notice of Privacy Practices" }],
   locations: PRACTICE.locations.map(({ label, address }) => ({ label, address })),
   address: `Reference address: ${PRACTICE.locations[0].address}`,
   faxLabel: "Fax", fax: PRACTICE.fax, hoursLabel: "Practice hours", hours: [PRACTICE.locations[0].hours],

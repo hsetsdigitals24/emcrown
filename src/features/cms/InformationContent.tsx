@@ -34,7 +34,7 @@ export function InformationContent({ path, values, site, context, preview, conta
   const article = ARTICLE_ENTRIES.find(entry => entry.path === path);
   const contact = applyContent(PAGE_SEEDS["/contact"], values);
   const faq = applyContent(PAGE_SEEDS["/faq"], values);
-  return <PageFrame content={content}>
+  return <PageFrame content={content} showHeroButton={path !== CONTACT_PATH}>
     {catalog.length > 0 && <div id="page-catalog" className="home-section"><Container>
       {path === "/resources" && <nav aria-label={site.catalog.categories} className="resource-categories">{catalog.map(entry => <a key={entry.slug} className="recovery-link" href={`#${entry.slug}`}>{entry.category}</a>)}</nav>}
       <CatalogGrid entries={catalog} actionLabel={actionLabel}
@@ -46,10 +46,7 @@ export function InformationContent({ path, values, site, context, preview, conta
       mainEntity: faq.groups.flatMap(group => group.items.map(item => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } }))) }} /><FaqGroups groups={faq.groups} /></Container></div>}
     {path === CONTACT_PATH && <div className="home-section"><Container><div className="contact-links">
       <div><h2>{contact.copy.phone}</h2><a href={site.practice.phone.href}>{site.practice.phone.label}</a></div>
-      <div><h2>{site.practice.email || !(contactVerification || preview) ? contact.copy.email : contact.copy.messageHeading}</h2>
-        {site.practice.email ? <a href={`mailto:${site.practice.email}`}>{site.practice.email}</a>
-          : contactVerification || preview ? <a href="#contact-message">{contact.copy.messageLink}<span aria-hidden="true" className="ml-2">↓</span></a>
-            : <p>{contact.copy.emailPending}</p>}</div>
+      {site.practice.email && <div><h2>{contact.copy.email}</h2><a href={`mailto:${site.practice.email}`}>{site.practice.email}</a></div>}
       <div><h2>{contact.copy.fax}</h2><p>{site.practice.fax}</p></div>
     </div>
     <ContactForm copy={contact.copy} phone={site.practice.phone} verification={contactVerification} preview={preview} />

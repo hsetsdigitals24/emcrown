@@ -1,11 +1,27 @@
 /* Server-rendered monitoring controls reuse clinical fields and adapt without horizontal scrolling. */
 .activity-filters { margin-bottom: 1.5rem; }
+.activity-filters > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: var(--spacing-target);
+  color: var(--color-navy);
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.activity-filters > summary::-webkit-details-marker { display: none; }
+.activity-filters > summary span { display: inline-flex; align-items: center; gap: .625rem; }
+.activity-filters[open] > summary { margin-bottom: .75rem; }
+.activity-filters[open] > summary > svg { transform: rotate(180deg); }
 .activity-filters .clinical-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1.25rem; }
 .activity-filters :is(input, select) { min-width: 0; max-width: 100%; }
 .activity-quick { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
 .activity-quick a { display: inline-flex; align-items: center; min-height: var(--spacing-target); padding: .5rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); color: var(--color-primary); background: var(--color-surfaceTint); font-size: .85rem; font-weight: 600; }
 .activity-quick a:hover { border-color: var(--color-primary); }
-.activity-quick a:focus-visible, .activity-advanced summary:focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 3px; }
+.activity-filters > summary:focus-visible, .activity-quick a:focus-visible, .activity-advanced summary:focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 3px; }
 .activity-advanced { margin-top: 1rem; border-block: 1px solid var(--color-border); padding-block: .5rem; }
 .activity-advanced summary { min-height: var(--spacing-target); align-content: center; cursor: pointer; color: var(--color-primary); font-weight: 600; }
 .activity-advanced p { font-size: .85rem; }

@@ -17,6 +17,7 @@ import type { NotificationMessage } from "@/features/notifications/contracts";
 import { useToast } from "@/components/ui/ToastProvider";
 import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
 import AppointmentSummary from "@/features/appointments/AppointmentSummary";
+import AppointmentReference from "@/features/appointments/AppointmentReference";
 import { slotLabel } from "@/features/appointments/visit-time";
 
 export default function AppointmentCard({ appointment: a, providers, canManage, messages, onSaved, locations = PRACTICE.locations }: {
@@ -54,6 +55,7 @@ export default function AppointmentCard({ appointment: a, providers, canManage, 
   return (
     <li className="appointment-card">
       <AppointmentSummary appointment={a} provider={provider} visitType={visitType} location={location} />
+      <AppointmentReference id={a.id} />
       <details className="appointment-card-details">
         <summary>
           <span className="appointment-with-icon"><WorkspaceIcon name="fileText" size={18} />{c.review}</span>

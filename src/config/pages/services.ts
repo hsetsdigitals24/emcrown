@@ -15,7 +15,7 @@ export const SERVICES_SEED = {
   cards: { actionLabel: "Explore" },
 };
 
-function service(slug: string, title: string, description = "", items: string[] = [], contact = false): PracticeService {
+function service(slug: string, title: string, description = "", items: string[] = [], contact = false, showExplore = true): PracticeService {
   return {
     path: `/services/${slug}`,
     slug,
@@ -24,6 +24,7 @@ function service(slug: string, title: string, description = "", items: string[] 
     hero: { status: "draft", isMock: true, image: pageImage(`/media/services-${slug}.webp`) },
     items,
     action: contact ? { label: "Contact Us", href: "/contact" } : { label: "Book appointment", href: "/book" },
+    showExplore,
   };
 }
 
@@ -57,16 +58,16 @@ export const PRACTICE_SERVICES = [
     "Asthma & COPD care",
     "Weight management programs",
   ]),
-  service("suboxone", "Suboxone"),
-  service("medical-marijuana", "Medical Marijuana"),
-  service("weight-management", "Weight Management"),
-  service("hormone-therapy", "Hormone Therapy"),
-  service("flu-pneumonia-immunization", "Flu/Pneumonia Immunization"),
-  service("drug-screening", "Drug Screening"),
-  service("va-screening", "VA Screening"),
   service("telehealth", "Telehealth", "Can't make it to the office? See our providers from home.", [
     "Video visits for follow-ups and non-emergency concerns",
     "Prescription refills",
     "Lab result reviews",
   ], true),
+  service("suboxone", "Suboxone", "", [], false, false),
+  service("medical-marijuana", "Medical Marijuana", "", [], false, false),
+  service("weight-management", "Weight Management", "", [], false, false),
+  service("hormone-therapy", "Hormone Therapy", "", [], false, false),
+  service("flu-pneumonia-immunization", "Flu/Pneumonia Immunization", "", [], false, false),
+  service("drug-screening", "Drug Screening", "", [], false, false),
+  service("va-screening", "VA Screening", "", [], false, false),
 ];

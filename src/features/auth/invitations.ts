@@ -9,12 +9,16 @@ import { readSession, createSession } from "@/features/auth/session";
 import { lockOwner, freshMfa } from "@/features/auth/step-up";
 import { audit } from "@/features/auth/audit";
 import { HANDOVER_POLICY } from "@/config/handover";
-export async function inviteMember(email: string, code: string) {
+export type InviteMemberResult = "invited" | "not-owner" | "invalid-code" | "email-unavailable";
+export async function inviteMember(email: string, code: string): Promise<InviteMemberResult> {
   const passwordHash = await hashPassword(randomToken());
   return db().transaction(async tx => {
     const actor = await lockOwner(tx);
-    if (!actor || actor.role !== "super_admin" || !await freshMfa(tx, actor, code)) {
-      await audit(tx, "members.invited", "denied", actor ?? undefined); return false;
+    if (!actor || actor.role !== "super_admin") {
+      await audit(tx, "members.invited", "denied", actor ?? undefined); return "not-owner";
+    }
+    if (!await freshMfa(tx, actor, code)) {
+      await audit(tx, "members.invited", "denied", actor); return "invalid-code";
     }
     // Existing identities cannot be overwritten or silently added to another tenant.
     let [user] = await tx.insert(users).values({ email, passwordHash, active: false, mustChangePassword: true })
@@ -22,7 +26,7 @@ export async function inviteMember(email: string, code: string) {
     if (!user) {
       const [pending] = await tx.select({ user: users }).from(users).innerJoin(invitations, eq(invitations.userId, users.id))
         .where(and(eq(users.email, email), eq(users.active, false), eq(invitations.organisationId, actor.organisationId))).for("update");
-      if (!pending) { await audit(tx, "members.invited", "failure", actor); return false; }
+      if (!pending) { await audit(tx, "members.invited", "failure", actor); return "email-unavailable"; }
       user = pending.user;
       await tx.delete(invitations).where(eq(invitations.userId, user.id));
     }
@@ -32,7 +36,7 @@ export async function inviteMember(email: string, code: string) {
     await tx.insert(mailOutbox).values({ userId: user.id, payload: encrypt(token), kind: "invitation", expiresAt })
       .onConflictDoUpdate({ target: mailOutbox.userId, set: { payload: encrypt(token), kind: "invitation", expiresAt, attempts: 0, availableAt: new Date() } });
     await audit(tx, "members.invited", "success", actor);
-    return true;
+    return "invited";
   });
 }
 export async function acceptInvitation(token: string, password: string) {

@@ -11,4 +11,5 @@ export type PracticeService = {
   };
   items: string[];
   action: { label: string; href: string };
+  showExplore?: boolean;
 };

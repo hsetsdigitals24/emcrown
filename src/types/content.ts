@@ -34,9 +34,8 @@ export type FooterContent = {
   practiceName: string;
   description: string;
   navigationLabel: string;
-  legalNavigationLabel?: string;
   links: ContentLink[];
-  legalLinks: ContentLink[];
+  legalLinks: { label: string }[];
   address: string;
   locations?: { label: string; address: string }[];
   phone?: ContentLink;

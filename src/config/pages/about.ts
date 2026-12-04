@@ -51,8 +51,6 @@ export const ABOUT_SEED = {
     id: "insurance",
     headline: "Insurance",
     body: "We work with a wide range of insurance providers to make care more accessible. Please contact us ahead of your appointment to verify your plan.",
-    buttonLabel: "Verify your insurance",
-    buttonLink: "/insurance",
     subheading: "Please bring",
     items: ["Your Insurance card", "A valid photo ID for each appointment"],
     image: pageImage("/media/visit-guide-3.webp", "A notebook and paperwork on a table"),

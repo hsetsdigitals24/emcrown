@@ -78,6 +78,13 @@
       "when": 1796265274073,
       "tag": "0010_glossy_dust",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796364372940,
+      "tag": "0011_lock_owner_guard",
+      "breakpoints": true
     }
   ]
 }

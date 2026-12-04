@@ -12,7 +12,7 @@ export default function SiteLayout({ children, navigation, footer, closing = CLO
   children: ReactNode; navigation: NavigationContent; footer: FooterContent; closing?: HomeBlock | null; currentPath?: string; embedded?: boolean;
 }) {
   const Main = embedded ? "div" : "main";
-  return <div data-site-layout className="editorial-site flex min-h-screen min-w-0 flex-col">
+  return <div id="top" data-site-layout className="editorial-site flex min-h-screen min-w-0 flex-col">
     <Navigation content={navigation} contact={footer} currentPath={currentPath} />
     <Main id="main-content" data-site-main tabIndex={-1} className="min-w-0 flex-1 pt-32">
       {children}

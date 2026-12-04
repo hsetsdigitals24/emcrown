@@ -6,6 +6,8 @@ import Container from "@/components/layout/Container";
 import type { FooterContent } from "@/types/content";
 
 export default function Footer({ content }: { content: FooterContent }) {
+  const cta = content.panels?.cta;
+  const ctaHref = cta?.href === "/physicians" ? "/physicians#top" : cta?.href;
   return <footer id="legal-notice" className="site-footer" data-cms-group="footer">
     <div className="footer-texture" aria-hidden="true" />
     <Container>
@@ -30,13 +32,13 @@ export default function Footer({ content }: { content: FooterContent }) {
         <div className="footer-group">
           <h2 className="footer-group-title">{content.panels?.hoursTitle ?? content.hoursLabel}</h2>
           <div className="footer-hours">{content.hours.map((hours) => <p key={hours}>{hours}</p>)}</div>
-          {content.panels?.cta && <Link className="footer-cta" href={content.panels.cta.href}>{content.panels.cta.label}<span aria-hidden="true">↗</span></Link>}
+          {cta && <Link className="footer-cta" href={ctaHref ?? cta.href}>{cta.label}<span aria-hidden="true">↗</span></Link>}
         </div>
       </div>
     </Container>
     <div className="footer-bottom"><Container><div className="footer-bottom-inner">
       <p>{content.copyright}</p>
-      <nav aria-label={content.legalNavigationLabel ?? content.navigationLabel}>{content.legalLinks.map((link, index) => <Link key={`${link.href}-${index}`} href={link.href}>{link.label}</Link>)}</nav>
+      <div className="footer-bottom-links">{content.legalLinks.map((link, index) => <span key={`${link.label}-${index}`}>{link.label}</span>)}</div>
     </div></Container></div>
   </footer>;
 }

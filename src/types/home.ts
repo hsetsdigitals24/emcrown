@@ -6,7 +6,7 @@ export type HomeItem = {
   image?: { src: string; label: string };
 };
 export type HomeBlock = SectionContent & { items: HomeItem[] };
-export type InsuranceContent = Pick<SectionContent, "id" | "status" | "isMock" | "eyebrow" | "headline" | "highlightedPhrase" | "body" | "buttonLabel" | "buttonLink">;
+export type InsuranceContent = Pick<SectionContent, "id" | "status" | "isMock" | "eyebrow" | "headline" | "highlightedPhrase" | "body">;
 export type HeroContent = HomeBlock & {
   photoLabel: string; chip: string;
   notice: string; imageCaption: string;

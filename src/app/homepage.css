@@ -122,6 +122,12 @@
 .editorial-site .closing-section .block-heading h2 .text-highlight { color: inherit; text-decoration-color: var(--color-accentOrange); }
 .closing-content > a { border: 1px solid color-mix(in srgb, var(--color-background) 45%, transparent); }
 .closing-content :focus-visible { outline-color: var(--color-background); }
+@media (max-width: 63.999rem) {
+  .closing-section { padding-block: 4rem; }
+  .closing-section .closing-content .block-heading { margin-bottom: .75rem; }
+  .closing-section .block-heading h2 { font-size: clamp(1.625rem, 3.5vw, 2rem); }
+  .closing-section .block-heading > p:last-child { font-size: .9375rem; line-height: 1.6; }
+}
 @media (min-width: 48rem) {
   .reference-home .home-section { padding-block: var(--spacing-section); }
   .reference-features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -140,6 +146,10 @@
 @media (max-width: 47.999rem) {
   :is(.reference-home, .closing-section) .block-heading h2 { font-size: 1.875rem; }
   :is(.reference-home, .closing-section) .block-heading h2 .text-highlight { display: inline; }
+  .closing-section { padding-block: 2.5rem; }
+  .closing-section .closing-content .block-heading { margin-bottom: .5rem; }
+  .closing-section .block-heading h2 { font-size: 1.5rem; }
+  .closing-content > a { padding-inline: 1rem; }
   .reference-about-photo { max-width: 28rem; width: 100%; margin-inline: auto; border-radius: var(--radius-picture) var(--radius-picture) var(--radius-feature) var(--radius-feature); }
   .reference-feature { padding: 2rem; }
 }

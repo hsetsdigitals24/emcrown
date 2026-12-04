@@ -10,6 +10,7 @@ const { listPhysicians, writePhysician, publicPhysicians } = require("../src/fea
 const { writeSchedule } = require("../src/features/appointments/schedules.ts");
 const { availableSlots } = require("../src/features/appointments/availability.ts");
 const { reserveAppointment } = require("../src/features/appointments/booking.ts");
+const { trackAppointment } = require("../src/features/appointments/tracking.ts");
 const { listAppointments, changeAppointment } = require("../src/features/appointments/repository.ts");
 const { manageAppointment } = require("../src/features/appointments/manage.ts");
 const { practiceDate } = require("../src/features/booking/time.ts");
@@ -65,10 +66,17 @@ async function run() {
   const competing={...input,idempotencyKey:randomUUID()};
   const raced=await Promise.all([reserveAppointment(input),reserveAppointment(competing)]);
   assert.equal(raced.filter(value=>value.ok).length,1,"Only one concurrent slot reservation can succeed");
+  const accepted = raced.find(value=>value.ok);
+  assert.ok(accepted?.data.reference,"Successful booking returns a private tracking reference");
   assert.ok((await reserveAppointment(raced[0].ok?input:competing)).ok,"Same submission is idempotent");
   const winner = raced[0].ok ? input : competing;
   assert.equal((await reserveAppointment({...winner,slot:{...winner.slot,startUtc:slots[1].startUtc}})).code,"conflict","Idempotency cannot silently change the requested time");
   let rows=await db().select().from(clinical.appointments);assert.equal(rows.length,1);let appointment=rows[0];
+  assert.equal(accepted.data.reference,appointment.id);
+  const tracked=await trackAppointment({reference:appointment.id,email:patient.email});
+  assert.deepEqual(tracked,{ok:true,data:{status:"requested",startUtc:appointment.startAt.toISOString()}});
+  assert.deepEqual(await trackAppointment({reference:appointment.id,email:"other@example.test"}),{ok:false,code:"denied"});
+  assert.equal(JSON.stringify(tracked).includes(patient.reason),false,"Status lookup never returns the reason for visiting");
   assert.ok(!appointment.patient.includes(patient.name));assert.ok(!appointment.patient.includes(patient.reason));
   assert.ok((await listAppointments({})).data.appointments.some(item=>item.patient.name===patient.name));
   await assert.rejects(db().insert(clinical.appointments).values({...appointment,id:randomUUID(),idempotencyKey:randomUUID(),startAt:new Date(appointment.startAt.getTime()+15*60000),endAt:new Date(appointment.endAt.getTime()+15*60000),occupiedUntil:new Date(appointment.occupiedUntil.getTime()+15*60000)}),"Database itself must reject overlapping ranges");
@@ -100,6 +108,8 @@ async function run() {
   assert.equal((await changeAppointment({id:appointment.id,version:1,operation:"complete"})).code,"invalid");
   const [message]=await db().select().from(clinical.appointmentMessages).where(eq(clinical.appointmentMessages.channel,"email"));
   const payload=JSON.parse(unseal(message.payload,org,message.id,"message"));assert.ok(!payload.text.includes(patient.name));assert.ok(!payload.text.includes(patient.reason));
+  assert.ok(payload.text.includes(`Booking reference: ${appointment.id}`));
+  assert.ok(payload.text.includes("/book/track#"));
   const token=payload.text.split("#").at(-1).trim();assert.ok((await manageAppointment({token,operation:"view"})).ok);
   assert.ok((await changeAppointment({id:appointment.id,version:1,operation:"confirm"})).ok);
   assert.equal((await manageAppointment({token,operation:"cancel"})).code,"denied","Confirm rotates manage links");

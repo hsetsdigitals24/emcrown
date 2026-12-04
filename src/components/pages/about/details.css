@@ -46,7 +46,6 @@ details[open] .about-team-toggle { transform: rotate(225deg); }
 .about-insurance-checklist h3 { font-weight: 700; }
 .about-insurance-checklist .about-checklist { margin-top: .5rem; }
 .about-insurance-copy :focus-visible { outline-color: var(--color-background); }
-.about-insurance-copy .about-insurance-link { gap: .5rem; margin-top: 1.5rem; border-radius: var(--radius-control); font-weight: 650; }
 .about-insurance-photo { min-height: 12rem; }
 .about-insurance-photo img { object-position: center 53%; }
 

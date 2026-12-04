@@ -17,7 +17,7 @@ export default function ServicePhotoCard({ service, action, wide, eager = false 
       <div className="practice-service-card-copy">
         <h2 id={heading}>{service.title}</h2>
         {service.description && <p>{service.description}</p>}
-        <span className="practice-service-card-action" data-cms-field="cards.actionLabel">{action}<span aria-hidden="true">↗</span></span>
+        {service.showExplore !== false && <span className="practice-service-card-action" data-cms-field="cards.actionLabel">{action}<span aria-hidden="true">↗</span></span>}
       </div>
     </Link>
   </article>;

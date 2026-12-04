@@ -20,7 +20,6 @@ export const ADMIN_COPY = {
   password: "Password assistance", passwordBody: "Request a time-limited reset link. Your authenticator is still required after a password reset.",
   reset: "Request password reset", recovery: "Authenticator recovery", recoveryBody: "Saved recovery codes restore access after password verification and require setting up a new authenticator.",
   ownership: "Invitations & ownership", ownershipBody: "Invite an account, verify its MFA setup, then complete the organisation’s one-time ownership handover.",
-  delivery: "Reset email delivery", deliveryBody: "SMTP acceptance is recorded in the activity log. It does not prove inbox delivery. The mail worker must be scheduled by the hosting operator.",
   dismiss: "Dismiss notification", success: "Request completed", error: "Action needed", notifications: "System notification",
 } as const;
 type WorkspaceDestination = {

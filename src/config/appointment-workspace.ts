@@ -1,5 +1,8 @@
 // Shared admin copy: guide staff through patient visits and separate availability setup.
 export const APPOINTMENT_WORKSPACE = {
+  bookingId: "Booking ID", copyBookingId: "Copy booking ID",
+  bookingIdCopied: "Booking ID copied. Share it only with the patient through an approved channel.",
+  bookingIdSelected: "Booking ID selected. Copy it and share it only with the patient through an approved channel.",
   reschedule: "Change time", closeReschedule: "Keep current appointment", complete: "Mark completed", missed: "Mark as not attended", noMessages: "No notification activity recorded.",
   navigation: "Choose an appointment task", availability: "Physician availability", delivery: "Message delivery",
   paused: "Online booking is paused", pausedHelp: "Patients can’t request visits online.",

@@ -23,7 +23,7 @@ export const MOCK_NAVIGATION: NavigationContent = {
 export const MOCK_FOOTER: FooterContent = {
   practiceName: "Emcrown Physician Services", description: "[PRACTICE DESCRIPTION]",
   navigationLabel: "Footer navigation", links: MOCK_NAVIGATION.items,
-  legalLinks: [{ label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }],
+  legalLinks: [{ label: "Privacy" }, { label: "Terms" }],
   address: "[VERIFIED PRACTICE ADDRESS]", faxLabel: "Fax", fax: "[FAX NUMBER]",
   hoursLabel: "Hours", hours: ["[VERIFIED PRACTICE HOURS]"],
   copyright: "[APPROVED COPYRIGHT TEXT]",

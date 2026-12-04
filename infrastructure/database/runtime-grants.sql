@@ -13,7 +13,8 @@ GRANT SELECT ON emcrown_admin.ownership TO emcrown_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON emcrown_admin.invitations,
   emcrown_admin.recovery_codes TO emcrown_runtime;
 GRANT EXECUTE ON FUNCTION emcrown_admin.accept_invitation(text),
-  emcrown_admin.transfer_ownership(text, uuid) TO emcrown_runtime;
+  emcrown_admin.transfer_ownership(text, uuid),
+  emcrown_admin.lock_ownership_for_owner(text) TO emcrown_runtime;
 -- Website CMS: immutable revision history; runtime cannot delete documents or assets.
 GRANT SELECT, INSERT, UPDATE ON emcrown_admin.cms_documents TO emcrown_runtime;
 GRANT SELECT, INSERT ON emcrown_admin.cms_revisions, emcrown_admin.cms_media TO emcrown_runtime;

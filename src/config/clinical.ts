@@ -51,7 +51,7 @@ export const CLINICAL_COPY = {
   holiday: "Block a date / holiday", blocked: "Blocked dates (one YYYY-MM-DD per line)",
   notifications: "Notification delivery", deliveryQueued: "Queued", deliveryFailed: "Failed", deliverySent: "Accepted by provider",
   review: "Review appointment", book: "Request appointment", booked: "Your appointment request is recorded.",
-  privacyLink: "Privacy notice", bookedBody: "The practice will review your request. Your email contains a secure link to manage the appointment.",
+  privacyLink: "Privacy notice", bookedBody: "The practice will review your request. Your email contains a secure link to manage the appointment and a booking reference you can use to check its status.",
   bookingIntro: "Choose a visit and an available time. The practice will review your request.",
   liveNotice: "Your details are stored securely. Do not include diagnoses, insurance IDs or medical history.",
   submitFailed: "We could not reserve that time. Refresh availability and try again. Your details are still in this tab.",

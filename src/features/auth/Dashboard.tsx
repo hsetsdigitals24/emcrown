@@ -24,7 +24,7 @@ export default async function Dashboard({ activity = false, security = false, ac
   if (activity) return <WorkspacePage title={AUTH_COPY.audit}>{result.activity && <ActivityLog data={result.activity} />}</WorkspacePage>;
   if (security) return <div className="security-page">
     <WorkspacePage title={ADMIN_COPY.security}>
-      <WorkspaceSecurity canManage={hasPermission(actor.role, "members:manage")} />
+      <WorkspaceSecurity />
     </WorkspacePage>
   </div>;
 

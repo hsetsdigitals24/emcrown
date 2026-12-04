@@ -27,6 +27,39 @@
 .appointment-card-heading h3, .schedule-list h3 { color: var(--color-primary); font-weight: 700; font-size: 1.125rem; }
 .appointment-card-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--color-textSecondary); font-size: .875rem; }
 .appointment-card-meta svg { color: var(--color-primary); }
+.appointment-card-reference {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: 0 var(--appointment-card-gutter) .75rem;
+}
+.appointment-card-reference label { color: var(--color-textSecondary); font-size: .8125rem; font-weight: 600; }
+.appointment-card-reference input {
+  width: min(100%, 28rem);
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surfaceTint);
+  color: var(--color-text);
+  font: .8125rem ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.appointment-reference-copy {
+  display: inline-grid;
+  width: var(--spacing-target);
+  height: var(--spacing-target);
+  flex: 0 0 var(--spacing-target);
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.appointment-reference-copy:hover { background: var(--color-surfaceTint); }
+.appointment-reference-copy:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 .schedule-state {
   display: inline-flex;

@@ -24,6 +24,8 @@ import { validateDetails } from "@/features/booking/validation";
 import { practiceDate } from "@/features/booking/time";
 import ContactFields from "@/features/booking/ContactFields";
 import { clinicalRequest } from "@/features/clinical/client";
+import { BOOKING_TRACKING_COPY } from "@/config/booking-tracking";
+import Link from "next/link";
 
 export default function LiveBooking({ providers, initialSlots, location, siteKey, smsEnabled, nonce, reviewMode = false, initialPhysicianId, selectionUnavailable = false, copy = LIVE_BOOKING_COPY }: {
   copy?: BookingCopy; location: PracticeLocation; providers: PublicPhysician[]; initialSlots: AvailabilitySlot[];
@@ -43,6 +45,7 @@ export default function LiveBooking({ providers, initialSlots, location, siteKey
   const [message, setMessage] = useState("");
   const [review, setReview] = useState(false);
   const [done, setDone] = useState(false);
+  const [bookingReference, setBookingReference] = useState("");
   const [retrySlot, setRetrySlot] = useState<AvailabilitySlot>();
   const submitting = useRef(false);
   const idempotency = useRef<string | null>(null);
@@ -83,13 +86,13 @@ export default function LiveBooking({ providers, initialSlots, location, siteKey
         return;
       }
       idempotency.current ??= crypto.randomUUID();
-      const result = await clinicalRequest("/api/booking", z.object({ accepted: z.literal(true) }), {
+      const result = await clinicalRequest("/api/booking", z.object({ accepted: z.literal(true), reference: z.uuid() }), {
         slot: { physicianId: selected.physicianId, locationId: location.id, typeId, startUtc: selected.startUtc },
         patient: { ...details, privacyConsent: true, consentVersion: CLINICAL_POLICY.consentVersion },
         captcha: token, idempotencyKey: idempotency.current,
       }, AbortSignal.timeout(LIVE_AVAILABILITY_POLICY.submitTimeoutMs));
       setToken("");
-      if (result.ok) { setDone(true); setRetrySlot(undefined); setDetails(emptyDetails()); return; }
+      if (result.ok) { setBookingReference(result.data.reference); setDone(true); setRetrySlot(undefined); setDetails(emptyDetails()); return; }
       setChallenge(value => value + 1);
       if (result.code === "conflict") {
         idempotency.current = null;
@@ -112,6 +115,12 @@ export default function LiveBooking({ providers, initialSlots, location, siteKey
   return <div className="booking-form-card live-booking-form">
     <BookingProgress step={step} copy={copy} disabled={busy || Boolean(retrySlot)} complete={done} onBack={goBack} />
     <BookingHeading state={{ step, phase }} copy={headingCopy} />
+    {done && bookingReference && <section className="booking-reference" aria-live="polite">
+      <h2>{BOOKING_TRACKING_COPY.reference}</h2>
+      <p><code>{bookingReference}</code></p>
+      <p>{BOOKING_TRACKING_COPY.referenceHelp}</p>
+      <Link href={`${BOOKING_TRACKING_COPY.path}#${bookingReference}`}>{BOOKING_TRACKING_COPY.trackLink}</Link>
+    </section>}
     {selectionUnavailable && <p role="status" className="booking-error-summary">{c.unavailablePhysician}</p>}
     {!done && <form onSubmit={event => { event.preventDefault(); void submit(); }} autoComplete="off" noValidate aria-labelledby="booking-step-heading" aria-busy={busy}>
       <fieldset disabled={busy} className="booking-fieldset">

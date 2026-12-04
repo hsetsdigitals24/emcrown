@@ -33,8 +33,8 @@ async function prepare() {
 }
 async function invitations(owner, org) {
   await session(owner.id, org);
-  assert.equal(await inviteMember("client@example.test", "000000"), false);
-  assert.equal(await inviteMember("client@example.test", await nextCode(owner.id)), true);
+  assert.equal(await inviteMember("client@example.test", "000000"), "invalid-code");
+  assert.equal(await inviteMember("client@example.test", await nextCode(owner.id)), "invited");
   assert.equal(await login("client@example.test", "password123"), null);
   const [old] = await db().select().from(tables.mailOutbox);
   assert.equal(old.kind, "invitation");
@@ -57,7 +57,7 @@ async function invitations(owner, org) {
   await clearSessionCookie();
   assert.equal(await acceptInvitation(oldToken, "Client private password 123!"), null, "expired invitation rejected");
   await session(owner.id, org);
-  assert.equal(await inviteMember("client@example.test", await nextCode(owner.id)), true);
+  assert.equal(await inviteMember("client@example.test", await nextCode(owner.id)), "invited");
   const [job] = await db().select().from(tables.mailOutbox);
   assert.notEqual(job.payload, old.payload);
   assert.equal(await acceptInvitation(crypto.decrypt(job.payload), "Client private password 123!"), null, "signed-in account cannot accept");
@@ -74,6 +74,9 @@ async function invitations(owner, org) {
   const client = await readSession();
   assert.equal(client.stage, "full"); assert.equal(client.role, "staff");
   assert.equal(await acceptInvitation(token, "Different password 123!"), null);
+  await session(owner.id, org);
+  assert.equal(await inviteMember("client@example.test", await nextCode(owner.id)), "email-unavailable");
+  await session(client.userId, org);
   return client;
 }
 async function recovery(client, org) {
@@ -125,13 +128,20 @@ async function handover(owner, client, org) {
   assert.equal(after.ownerId, client.userId); assert.ok(after.transferredAt);
   const role = `handover_runtime_${Date.now()}`;
   await db().execute(sql.raw(`create role ${role} login`));
-  await db().execute(sql.raw(require("node:fs").readFileSync("docs/ADMIN_RUNTIME_GRANTS.sql", "utf8").replaceAll("emcrown_runtime", role)));
+  await db().execute(sql.raw(require("node:fs").readFileSync("infrastructure/database/runtime-grants.sql", "utf8").replaceAll("emcrown_runtime", role)));
   const url = new URL(process.env.DATABASE_URL); url.username = role;
   const runtime = postgres(url.toString(), { ssl: tls, max: 1 });
   try {
     await assert.rejects(runtime`update emcrown_admin.memberships set role='super_admin'`);
     await assert.rejects(runtime`update emcrown_admin.ownership set transferred_at=null`);
     await assert.rejects(runtime`truncate emcrown_admin.ownership`);
+    await assert.rejects(runtime`select * from emcrown_admin.ownership for update`);
+    const ownerSession = await readSession();
+    assert.equal(ownerSession?.userId, client.userId);
+    const [{ locked }] = await runtime`select emcrown_admin.lock_ownership_for_owner(${ownerSession.tokenHash}) as locked`;
+    assert.equal(locked, true, "runtime can take the verified owner lock through the narrow function");
+    const [{ rejected }] = await runtime`select emcrown_admin.lock_ownership_for_owner(${'0'.repeat(64)}) as rejected`;
+    assert.equal(rejected, false, "invalid sessions cannot take the owner lock");
     const [{ result }] = await runtime`select emcrown_admin.transfer_ownership(${'0'.repeat(64)}, ${outsider.id}::uuid) as result`;
     assert.equal(result, false);
   } finally { await runtime.end(); }

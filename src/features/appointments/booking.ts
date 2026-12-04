@@ -14,7 +14,7 @@ import { BOOKING_SETTINGS } from "@/config/booking";
 import { practiceDate } from "@/features/booking/time";
 import type { ClinicalResult } from "@/types/clinical";
 import { reviewRecipientAllowed } from "@/features/clinical/review";
-export async function reserveAppointment(input: unknown): Promise<ClinicalResult<{ accepted: true }>> {
+export async function reserveAppointment(input: unknown): Promise<ClinicalResult<{ accepted: true; reference: string }>> {
   const parsed = bookingSchema.safeParse(input); if (!parsed.success) return { ok: false, code: "invalid" };
   const { patient, slot, idempotencyKey } = parsed.data;
   if (!reviewRecipientAllowed(patient.email)) return { ok: false, code: "invalid" };
@@ -26,7 +26,7 @@ export async function reserveAppointment(input: unknown): Promise<ClinicalResult
     const [existing] = await tx.select().from(appointments).where(and(eq(appointments.organisationId, organisation.id), eq(appointments.idempotencyKey, idempotencyKey)));
     if (existing) return existing.physicianId === slot.physicianId && existing.locationId === slot.locationId && existing.typeId === slot.typeId && existing.startAt.toISOString() === slot.startUtc
       && constantEqual(unseal(existing.patient, organisation.id, existing.id, "patient"), JSON.stringify(patient))
-      ? { ok: true, data: { accepted: true } } : { ok: false, code: "conflict" };
+      ? { ok: true, data: { accepted: true, reference: existing.id } } : { ok: false, code: "conflict" };
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${organisation.id}), hashtext(${slot.physicianId}))`);
     const day = practiceDate(slot.startUtc, BOOKING_SETTINGS.timeZone);
     const found = (await availableSlots(tx, organisation.id, day, 1)).find(item => item.physicianId === slot.physicianId && item.locationId === slot.locationId && item.typeId === slot.typeId && item.startUtc === slot.startUtc);
@@ -38,6 +38,6 @@ export async function reserveAppointment(input: unknown): Promise<ClinicalResult
       patient: seal(JSON.stringify(patient), organisation.id, id, "patient") }).returning();
     await clinicalEvent(tx, organisation.id, "appointments.requested", undefined, id);
     await queueAppointmentMessages(tx, row, patient, "requested");
-    return { ok: true, data: { accepted: true } };
+    return { ok: true, data: { accepted: true, reference: id } };
   });
 }

@@ -1,12 +1,16 @@
 // Shared policy and editable copy for one-time client handover and MFA recovery.
 export const HANDOVER_POLICY = { invitationSeconds: 48 * 60 * 60, recoveryCodeCount: 10 } as const;
 export const HANDOVER_COPY = {
-  personal: "Your account", team: "Team access", mfaVerified: "Authenticator verified",
+  personal: "Your account", team: "Team access", tabs: "Security sections", mfaVerified: "Authenticator verified",
   inviteTitle: "Invite a team member", inviteIntro: "Invite a new account using their work email. They choose their password and set up their own authenticator. Invitations expire after 48 hours.",
   invite: "Send invitation", inviteForm: "Open invitation form", email: "Work email", code: "Your authenticator code", codePlaceholder: "Enter your 6-digit code",
-  codeHint: "Use the current code from the authenticator app you use to sign in.", pending: "Please wait…",
+  codeHint: "Use a fresh authenticator code. A code used to sign in cannot be reused.", pending: "Please wait…",
   sent: "Invitation queued. The scheduled mail worker must run to send it.",
-  failed: "We could not complete this request. Check your details and use a fresh authenticator code.",
+  failed: "We could not verify this request. Refresh the page and try again.",
+  inviteInvalid: "Check the work email and enter a six-digit authenticator code.",
+  inviteCodeInvalid: "This authenticator code is invalid or has already been used. Wait for the next code, then try again.",
+  inviteEmailUnavailable: "This email cannot be invited. Verify it and confirm it is not already registered or pending elsewhere.",
+  inviteNotOwner: "Only the current organisation owner can invite team members.",
   transferTitle: "Ownership handover", transferIntro: "The incoming owner must have an active account and have completed password and authenticator setup.",
   transferWarning: "Transfer ends your access to this organisation and permanently disables further handovers.", transferForm: "Review ownership transfer",
   refresh: "Refresh eligible accounts", target: "Incoming owner", choose: "Select an eligible account", confirm: "I understand that my access will be disabled and ownership transfer will be permanently locked.",

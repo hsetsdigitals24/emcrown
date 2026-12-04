@@ -4,18 +4,17 @@ import { FAQ } from "@/config/home-content";
 import type { FaqGroup } from "@/types/public";
 export const CONTACT_PAGE = mockPage("/contact", "Contact", "Let’s start with", "a conversation.", "Have a question about visiting Emcrown Physician Services? Call to discuss appointments, directions or practical arrangements. Please confirm your appointment location before you travel.");
 export const CONTACT_COPY = {
-  phone: "Call the practice", fax: "Fax", email: "Email the practice", emailPending: "Please call the practice for the right contact route. Do not send personal medical information through general email.",
+  phone: "Call the practice", fax: "Fax", email: "Email the practice",
   location: "Practice location", locationSelector: "Explore the locations below. Please confirm which location applies to your appointment.", hours: "Hours",
-  messageHeading: "Message the practice", messageLink: "Go to the contact form",
   formHeading: "Send us a message", formIntro: "Ask our team about visiting the practice or making an appointment.",
   formUnavailable: "Online enquiries are not available yet. Please call the practice.",
   name: "Your name", emailField: "Email address", message: "Your message",
   messageHint: "Please leave out medical details and other sensitive information.",
   submit: "Send message", sending: "Sending…", sent: "Your message was sent",
-  sentBody: "The practice can reply using the email address you provided.", sendAnother: "Send another message",
+  sentBody: "A confirmation email has been sent to the address you provided. The practice can reply using that address.", sendAnother: "Send another message",
   invalid: "Check your name, email address and message, then try again.",
   limited: "Too many attempts. Please wait a few minutes or call the practice.",
-  unavailable: "Your message could not be sent. Please try again or call the practice.",
+  unavailable: "We couldn’t confirm your submission. Please try again or contact the practice before sending it again.",
   noScript: "Enable JavaScript to send a message, or call the practice.",
   securityCheck: {
     checking: "Checking for spam…",
@@ -33,5 +32,3 @@ export const FAQ_GROUPS: FaqGroup[] = [
 ];
 
 CONTACT_PAGE.hero.image = pageImage("/media/visit-guide-6.webp");
-CONTACT_PAGE.hero.buttonLabel = "View location & directions";
-CONTACT_PAGE.hero.buttonLink = "#contact-details";

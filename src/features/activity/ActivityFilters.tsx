@@ -4,6 +4,7 @@ import { AUDIT_ACTIONS } from "@/types/auth";
 import { auditMessage } from "@/lib/audit-message";
 import { activityFilterSchema, activityHref, type ActivityFilters as Filters } from "@/features/activity/filters";
 import type { ActivityData } from "@/features/activity/repository";
+import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
 function Select({ name, label, value, options }: { name: string; label: string; value: string; options: Record<string, string> }) {
   return <label className="clinical-field">{label}<select name={name} defaultValue={value}>
     {Object.entries(options).map(([key, text]) => <option value={key} key={key}>{text}</option>)}
@@ -12,8 +13,9 @@ function Select({ name, label, value, options }: { name: string; label: string; 
 export default function ActivityFilters({ filters, invalid, actors }: { filters: Filters; invalid: boolean; actors: ActivityData["actors"] }) {
   const base = activityFilterSchema.parse({});
   const quick = [[c.attention, { outcome: "attention", hideRoutine: "1" }], [c.today, { period: "today" }], [c.recent, { period: "week" }], [c.mine, { actor: "mine" }], [c.security, { category: "auth" }]] as const;
-  return <section className="clinical-panel activity-filters" aria-labelledby="activity-filters-title">
-    <h2 id="activity-filters-title">{c.title}</h2><p>{c.scope}</p>
+  return <details className="clinical-panel activity-filters">
+    <summary><span><WorkspaceIcon name="filter" size={18} />{c.title}</span><WorkspaceIcon name="chevronDown" size={18} /></summary>
+    <p>{c.scope}</p>
     <nav className="activity-quick" aria-label={c.quick}>{quick.map(([label, changes]) => <a key={label} href={activityHref(base, changes)}>{label}</a>)}</nav>
     <form action="/emcrown-admin/activity" method="get">
       <div className="clinical-fields">
@@ -36,5 +38,5 @@ export default function ActivityFilters({ filters, invalid, actors }: { filters:
       <label className="clinical-check"><input name="hideRoutine" type="checkbox" value="1" defaultChecked={Boolean(filters.hideRoutine)} />{c.hideRoutine}</label>
       <div className="clinical-actions"><button data-intent="primary" type="submit">{c.apply}</button><a data-intent="secondary" href="/emcrown-admin/activity">{c.reset}</a></div>
     </form>
-  </section>;
+  </details>;
 }

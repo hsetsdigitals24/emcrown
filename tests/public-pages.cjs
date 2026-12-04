@@ -113,20 +113,29 @@ async function checkRoutes() {
   const cmsHome = CMS_DEFINITIONS.find(entry => entry.path === '/');
   for (const prefix of ['principles.', 'insurance.items.']) assert.ok(!cmsHome.fields.some(field => field.key.startsWith(prefix)), `Retired homepage CMS fields remain: ${prefix}`);
   for (const key of ['insurance.subheading', 'location.badges']) assert.ok(!cmsHome.fields.some(field => field.key === key), `Retired homepage CMS field remains: ${key}`);
-  const cmsHomeValues = { ...cmsHome.initial, 'about.buttonLabel': 'CMS about action', 'insurance.buttonLabel': 'CMS insurance action', 'physicians.labels.profile': 'CMS profile action', 'closing.buttonLabel': 'CMS shared booking action' };
+  assert.ok(!cmsHome.fields.some(field => ['insurance.buttonLabel', 'insurance.buttonLink'].includes(field.key)));
+  const cmsHomeValues = { ...cmsHome.initial, 'about.buttonLabel': 'CMS about action', 'physicians.labels.profile': 'CMS profile action', 'closing.buttonLabel': 'CMS shared booking action' };
   const editedHome = applyContent(HOME_SEED, cmsHomeValues);
   const cmsHomeHtml = renderToStaticMarkup(React.createElement(SiteLayout, { navigation: SITE_NAVIGATION, footer: SITE_FOOTER, closing: editedHome.closing },
     React.createElement(HomeContent, { content: editedHome, records: [record] })));
-  for (const label of ['CMS about action', 'CMS insurance action', 'CMS profile action', 'CMS shared booking action']) assert.ok(cmsHomeHtml.includes(label));
+  assert.match(cmsHomeHtml, /id="top" data-site-layout/);
+  assert.match(cmsHomeHtml, /href="\/physicians#top"/);
+  for (const label of ['Privacy', 'Terms', 'Accessibility', 'Notice of Privacy Practices']) assert.ok(cmsHomeHtml.includes(`<span>${label}</span>`));
+  assert.doesNotMatch(cmsHomeHtml, /href="\/(?:privacy|terms|accessibility|notice-of-privacy-practices)"/);
+  const legacyFooter = { ...SITE_FOOTER, panels: { ...SITE_FOOTER.panels, cta: { ...SITE_FOOTER.panels.cta, href: "/physicians" } } };
+  const legacyFooterHtml = renderToStaticMarkup(React.createElement(SiteLayout, { navigation: SITE_NAVIGATION, footer: legacyFooter, closing: null }, null));
+  assert.match(legacyFooterHtml, /href="\/physicians#top"/);
+  for (const label of ['CMS about action', 'CMS profile action', 'CMS shared booking action']) assert.ok(cmsHomeHtml.includes(label));
+  assert.doesNotMatch(cmsHomeHtml, /Verify your insurance|CMS insurance action/);
   assert.doesNotMatch(cmsHomeHtml, /stock imagery|not emcrown staff|demonstration|website demo/i);
   assert.doesNotMatch(cmsHomeHtml, /Our approach|Please bring to each appointment|Free parking|ADA accessible/);
   const { Window } = await import('happy-dom');
   const cmsWindow = new Window();
   cmsWindow.document.body.innerHTML = cmsHomeHtml;
   const { fieldAtElement } = require('../src/features/cms/preview-selection.ts');
+  assert.equal(cmsWindow.document.querySelector('#insurance a[data-cms-field="insurance.buttonLabel"]'), null);
   for (const [selector, key] of [
     ['#about h2', 'about.headline'],
-    ['#insurance a span', 'insurance.buttonLabel'],
     ['.reference-service:nth-child(3) a span', 'services.items.2.link.label'],
     ['#about .reference-values li:first-child span[data-cms-field]', 'about.items.0.title'],
     ['.editorial-physician-actions a span', 'physicians.labels.profile'],
@@ -136,6 +145,7 @@ async function checkRoutes() {
   const stale = { ...HOME_SEED, physicians: { ...HOME_SEED.physicians, physicians: [{ id: 'stale', name: 'STALE IDENTITY' }] } };
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(HomeContent, { content: stale, records: [] })), /STALE IDENTITY/);
   const about = CMS_DEFINITIONS.find(entry => entry.path === '/about');
+  assert.ok(!about.fields.some(field => ['insurance.buttonLabel', 'insurance.buttonLink'].includes(field.key)));
   const legacyAbout = storedValues('/about', {
     'content.hero.headline': 'Previous published hero',
     'content.hero.image.src': '/media/hero-care.jpg',
@@ -188,10 +198,15 @@ async function checkRoutes() {
       assert.match(html, /class="page-hero-photo" data-cms-field="hero.image.src"/);
       assert.doesNotMatch(html, /Explore visit guides|Your first appointment/);
       assert.equal((html.match(/class="practice-service-card"/g) ?? []).length, 13);
+      assert.equal((html.match(/class="practice-service-card-action"/g) ?? []).length, 6);
+      assert.ok(html.indexOf('id="telehealth-title"') < html.indexOf('id="suboxone-title"'));
+      assert.deepEqual(PRACTICE_SERVICES.filter(service => service.showExplore === false).map(service => service.slug),
+        ['suboxone', 'medical-marijuana', 'weight-management', 'hormone-therapy', 'flu-pneumonia-immunization', 'drug-screening', 'va-screening']);
       for (const entry of PRACTICE_SERVICES) assert.ok(html.includes(`href="${entry.path}"`), entry.path);
     }
     if (path === 'about') {
-      for (const value of ['About Us', '24/7 doctor support', 'Respect for every patient', 'Margaret Mgbemena, MPH, MD', 'Susan Thyme', 'Verify your insurance', 'A valid photo ID for each appointment']) assert.ok(html.includes(value), value);
+      for (const value of ['About Us', '24/7 doctor support', 'Respect for every patient', 'Margaret Mgbemena, MPH, MD', 'Susan Thyme', 'A valid photo ID for each appointment']) assert.ok(html.includes(value), value);
+      assert.doesNotMatch(html, /Verify your insurance|about-insurance-link|insurance\.buttonLabel/);
       for (const id of ['our-values', 'our-team', 'insurance']) {
         assert.ok(!html.includes(`href="#${id}"`));
         assert.equal(html.split(`id="${id}"`).length, 2);
@@ -212,7 +227,8 @@ async function checkRoutes() {
       contactConfiguration = undefined;
       assert.match(configured, /<form [^>]*action="\/api\/contact"/);
       for (const field of ["name", "email", "message"]) assert.match(configured, new RegExp(`name="${field}"`));
-      assert.match(configured, /href="#contact-message"/);
+      assert.doesNotMatch(configured, /href="#contact-message"/);
+      assert.match(configured, /id="contact-message"/);
       assert.doesNotMatch(configured, /private-fixture-key/);
     }
     if (path==='contact') assert.doesNotMatch(html, /Free parking|ADA accessible/);
