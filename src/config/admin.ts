@@ -43,8 +43,6 @@ export const ADMIN_NAV: readonly WorkspaceDestination[] = [
   { href: CONTACT_INBOX_PATH, label: CONTACT_ADMIN_COPY.title, icon: "mail", permission: "contact:read" },
   { href: "/emcrown-admin/cms", label: "Website CMS", icon: "website", permission: "content:edit",
     summary: "Edit website pages and images, then preview changes before publishing." },
-  { href: "/emcrown-admin/practice", label: "Practice details", icon: "location", permission: "content:edit",
-    summary: "Manage the practice address, opening hours and location map." },
   { href: "/emcrown-admin/notifications", label: "Notifications", icon: "bell", permission: "appointments:read" },
   { href: "/emcrown-admin/activity", label: ADMIN_COPY.activity, icon: "activity", permission: "audit:read" },
   { href: "/emcrown-admin/security", label: ADMIN_COPY.security, icon: "shield", permission: "portal:read",
