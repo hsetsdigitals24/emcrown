@@ -1,4 +1,4 @@
-{
+  {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Description": "Emcrown email processing migration. Delivery and schedule are disabled by default. No patient data in scheduler events.",
   "Parameters": {
