@@ -13,6 +13,7 @@ import { cleanExpiredAuthData } from "@/features/auth/cleanup";
 import { renderEmail } from "@/lib/email-template";
 import { EMAIL_COPY } from "@/config/email";
 import { reviewRecipientAllowed } from "@/features/clinical/review";
+import { workerDiagnostic, workerFailure } from "@/features/messaging/diagnostics";
 export async function deliverResetEmails(limit = 20, canStart: () => boolean = () => true) {
   await cleanExpiredAuthData();
   const env = authEnv();
@@ -37,6 +38,7 @@ export async function deliverResetEmails(limit = 20, canStart: () => boolean = (
       const [invitation] = job.kind === "invitation" ? await tx.select().from(invitations)
         .where(and(eq(invitations.userId, job.userId), gt(invitations.expiresAt, new Date()))) : [];
       let success = false;
+      let failureCode = "SMTP_RECIPIENT_NOT_ACCEPTED";
       try {
         if (!user || (job.kind === "invitation" ? !invitation || user.active : !user.active)) throw new Error("Ineligible account");
         // Staging restrictions also cover account emails, so testing cannot reach other inboxes.
@@ -53,10 +55,18 @@ export async function deliverResetEmails(limit = 20, canStart: () => boolean = (
         success = delivery.accepted.some(recipient =>
           recipient.toLowerCase() === user.email.toLowerCase())
           && delivery.rejected.length === 0;
-      } catch { /* Retry without logging provider responses, recipient or token. */ }
+      } catch (error) {
+        failureCode = error instanceof Error && error.message === "Ineligible account"
+          ? "ACCOUNT_JOB_INELIGIBLE" : workerFailure(error).code;
+        if (failureCode === "UNCLASSIFIED") failureCode = "ACCOUNT_EMAIL_ATTEMPT_FAILED";
+      }
       if (success) await tx.delete(mailOutbox).where(eq(mailOutbox.id, job.id));
       else await tx.update(mailOutbox).set({ attempts: job.attempts + 1,
         availableAt: new Date(Date.now() + 60000 * 2 ** job.attempts) }).where(eq(mailOutbox.id, job.id));
+      workerDiagnostic("delivery.account_message.completed", {
+        outcome: success ? "provider_accepted" : "retry_scheduled",
+        ...(success ? {} : { code: failureCode }),
+      });
       if (invitation) await audit(tx, "auth.invitation_email", success ? "success" : "failure",
         { userId: invitation.userId, organisationId: invitation.organisationId, role: "staff" });
       for (const member of members) await audit(tx, "auth.reset_email", success ? "success" : "failure", { ...member });

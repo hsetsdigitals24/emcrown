@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { DATABASE_RUNTIME_ROLE, DATABASE_SCOPE } from "@/config/database";
 export async function assertClinicalRuntime() {
   const rows = await db().execute(sql`select current_user as name, r.rolsuper as superuser, r.rolcreaterole as create_role,
-    r.rolcreatedb as create_database, r.rolbypassrls as bypass_rls,
+    current_database() as database_name, r.rolcreatedb as create_database, r.rolbypassrls as bypass_rls,
     pg_get_userbyid(d.datdba) = current_user as database_owner
     from pg_roles r cross join pg_database d where r.rolname = current_user and d.datname = current_database()`);
   const row = rows[0];
@@ -19,4 +19,5 @@ export async function assertClinicalRuntime() {
       exists(select 1 from pg_auth_members where member = (select oid from pg_roles where rolname = current_user)) as membership`);
     if (!boundary || boundary.live_access || boundary.public_create || boundary.membership) throw new Error("Staging database permissions are not isolated.");
   }
+  return { database: String(row.database_name), role: String(row.name) };
 }

@@ -10,7 +10,7 @@ The developer approved Lambda-managed encrypted environment variables on
 
 The developer selected one existing Supabase project. Its separate staging schema
 has now been created and verified empty, with its restricted login enabled and
-the local metadata-only worker readiness check passing; see
+the local worker readiness check passing; see
 [the shared-project staging guide](../staging/PLAN.md). Fictional seed data and
 AWS configuration/deployment/activation remain pending. A local HTTP
 staging origin does not satisfy the production Lambda HTTPS requirement; prepare
@@ -86,7 +86,7 @@ limit. A size check is not proof of database isolation or production readiness.
   calling workers. It uses no Secrets Manager client or credential cache.
 - `template.json`: disabled CloudFormation setup with exact IAM/log permissions.
 - `settings.example.json`: empty field names only; not a deployable configuration.
-- `src/features/messaging/`: strict settings, metadata-only database readiness,
+- `src/features/messaging/`: strict settings, database/read-only queue readiness,
   and reusable worker orchestration.
 
 ```sh
@@ -162,10 +162,19 @@ separate acceptance checks. Runtime archive imports exclude Next request handlin
    ```
 
    Expect `{ "ready": true }`. This validates configuration, connects to the
-   database and checks role/schema/table privileges through metadata. It does not
-   read patient rows, claim email jobs or send messages. `{}` as settings is
-   intentionally incomplete and fails this check. Configuration and processing
-   failures log only safe fixed stages; do not add raw provider error logging.
+   database and checks role/schema/table privileges. It returns aggregate queue
+   counts without retrieving message contents. It does not claim email jobs or
+   send messages. `{}` as settings is
+   intentionally incomplete and fails this check. The worker emits structured
+   `email_worker_diagnostic` CloudWatch records for
+   configuration validation, sanitized database host/name/role identity, actual
+   database identity and grants, SMTP host/port/sender domain, plus aggregate
+   due/future queue counts by account/appointment channel. Settings diagnostics
+   name invalid fields but never print values. Database and SMTP failures include
+   only allowlisted provider error codes; message IDs, recipients, payloads,
+   passwords, keys and full connection URLs are never logged. Lambda cannot read
+   Vercel's environment; compare the logged safe connection target fields with
+   Vercel Production's `DATABASE_URL` locally. Queue counts do not expose contents.
 
 7. **Verify controlled staging sends.** Update the stack to DeliveryEnabled=true
    while ScheduleState remains DISABLED, retaining the current private settings.
