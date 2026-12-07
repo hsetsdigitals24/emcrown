@@ -48,6 +48,14 @@ async function main(){
  const [owner]=await database.select().from(tables.users);const [membership]=await database.select().from(tables.memberships);const org=membership.organisationId;
  await database.update(tables.users).set({mustChangePassword:false,mfaSecret:require('../src/features/auth/crypto.ts').encrypt(require('otplib').generateSecret())}).where(eq(tables.users.id,owner.id));
  const token=await database.transaction(tx=>createSession(tx,owner.id,org,'full'));await setSessionCookie(token);
+ const [requester]=await database.insert(tables.users).values({email:'requester@example.test',passwordHash:owner.passwordHash,mustChangePassword:false}).returning();
+ await database.insert(tables.memberships).values({organisationId:org,userId:requester.id,role:'admin',permissions:['portal:read','notifications:read']});
+ const [accessRequest]=await database.insert(tables.accessRequests).values({organisationId:org,userId:requester.id,permission:'appointments:manage'}).returning();
+ const ownerRequests=await listNotificationFeed({page:0});assert.ok(ownerRequests.ok);assert.deepEqual(ownerRequests.data.accessRequests.map(item=>item.id),[accessRequest.id]);
+ assert.equal(ownerRequests.data.accessRequests[0].email,requester.email);assert.equal(ownerRequests.data.accessRequests[0].permission,'Manage appointments');
+ const requesterToken=await database.transaction(tx=>createSession(tx,requester.id,org,'full'));await setSessionCookie(requesterToken);
+ const memberRequests=await listNotificationFeed({page:0});assert.ok(memberRequests.ok);assert.deepEqual(memberRequests.data.accessRequests,[],'non-owner admins do not receive access-request notifications');
+ await setSessionCookie(token);
  const physicianId=randomUUID(),appointmentId=randomUUID(),messageId=randomUUID();
  const profile={fullName:'Fictional physician',title:'',email:'physician@example.test',phone:'',bio:'',credentials:'',specialties:'',languages:'',photo:'',slug:'fictional',active:true,notifyAppointments:false};
  await database.insert(clinical.physicians).values({id:physicianId,organisationId:org,slugHash:'fictional',profile:seal(JSON.stringify(profile),org,physicianId,'physician')});

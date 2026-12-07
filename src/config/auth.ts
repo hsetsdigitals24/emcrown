@@ -99,6 +99,8 @@ export const AUTH_COPY = {
   accessManagementTitle: "Admin permissions", accessManagementIntro: "Grant only the workspace access each team member needs. New accounts start with dashboard and notifications only.",
   savePermissions: "Save permissions", permissionsSaved: "Permissions updated.", permissionsFailed: "Permissions could not be updated. Check your authenticator code and try again.",
   resolveRequest: "Review access request", approveRequest: "Grant requested access", denyRequest: "Deny request",
+  authenticatorCode: "Authenticator code", requestDecision: "Decision", cancel: "Cancel",
+  confirmPermissionChangeHelp: "Confirm this permission change with your authenticator code.",
   noAccessRequests: "There are no pending access requests.", noTeamMembers: "No active team accounts yet.",
   errorTitle: "Workspace unavailable", retry: "Try again", notFound: "Workspace page not found",
   emailSubject: "Reset your Emcrown staff password",

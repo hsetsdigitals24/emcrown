@@ -3,12 +3,14 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { HANDOVER_COPY as copy } from "@/config/handover";
 
-type Tab = "account" | "team";
+type Tab = "account" | "team" | "permissions";
 
-export default function SecurityTabs({ account, team }: { account: ReactNode; team: ReactNode }) {
+export default function SecurityTabs({ account, team, permissions }: {
+  account: ReactNode; team: ReactNode; permissions?: ReactNode;
+}) {
   const [selected, setSelected] = useState<Tab>("account");
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  const tabList: Tab[] = ["account", "team"];
+  const tabList: Tab[] = permissions ? ["account", "team", "permissions"] : ["account", "team"];
 
   function moveTab(event: KeyboardEvent<HTMLDivElement>) {
     const current = tabList.indexOf(selected);
@@ -31,7 +33,7 @@ export default function SecurityTabs({ account, team }: { account: ReactNode; te
           return <button key={tab} ref={element => { tabs.current[index] = element; }} id={`security-tab-${tab}`}
             type="button" role="tab" aria-selected={active} aria-controls={`security-panel-${tab}`}
             tabIndex={active ? 0 : -1} onClick={() => setSelected(tab)}>
-            {tab === "account" ? copy.personal : copy.team}
+            {tab === "account" ? copy.personal : tab === "team" ? copy.team : copy.permissions}
           </button>;
         })}
       </div>
@@ -41,6 +43,8 @@ export default function SecurityTabs({ account, team }: { account: ReactNode; te
       <section id="security-panel-team" role="tabpanel" aria-labelledby="security-tab-team" tabIndex={0} hidden={selected !== "team"}>
         {team}
       </section>
+      {permissions && <section id="security-panel-permissions" role="tabpanel" aria-labelledby="security-tab-permissions"
+        tabIndex={0} hidden={selected !== "permissions"}>{permissions}</section>}
     </div>
   );
 }

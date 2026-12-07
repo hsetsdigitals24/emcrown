@@ -10,6 +10,7 @@ export type NotificationMessage = z.infer<typeof notificationMessageSchema>;
 export const notificationFeedSchema = z.object({
   events: z.array(z.object({ id: z.uuid(), action: z.string(), at: z.iso.datetime() })),
   attention: z.array(z.object({ id: z.uuid(), channel: z.string(), kind: z.string(), state: z.string(), at: z.iso.datetime() })),
+  accessRequests: z.array(z.object({ id: z.uuid(), email: z.email(), permission: z.string(), at: z.iso.datetime() })).default([]),
   page: z.number().int().nonnegative(), hasMore: z.boolean(),
 });
 export type NotificationFeedData = z.infer<typeof notificationFeedSchema>;

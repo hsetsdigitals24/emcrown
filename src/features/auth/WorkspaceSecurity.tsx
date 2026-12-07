@@ -26,7 +26,6 @@ export default async function WorkspaceSecurity() {
           </details>
         </SecurityCard>
       </div>
-      {details?.isOwner && <AccessManagement />}
     </section>
   </>;
   const team = details && (details.isOwner || details.locked) ? <>
@@ -60,7 +59,8 @@ export default async function WorkspaceSecurity() {
         <span className="security-mfa-status"><WorkspaceIcon name="check" size={16} />{security.mfaVerified}</span>
       </div>
       {team
-        ? <SecurityTabs account={account} team={team} />
+        ? <SecurityTabs account={account} team={team}
+          permissions={details?.isOwner ? <AccessManagement /> : undefined} />
         : account}
     </div>
   );

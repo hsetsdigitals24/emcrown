@@ -24,7 +24,7 @@ export default function AccessRequestPanel({ permission, status, label, descript
         : status === "unavailable" ? <p role="status">{AUTH_COPY.accessRequestUnavailable}</p>
           : <form action={action}>
             <input type="hidden" name="permission" value={permission} />
-            <button type="submit" data-intent="primary" disabled={pending}>
+            <button type="submit" className="workspace-inline-action" data-intent="primary" disabled={pending}>
               <WorkspaceIcon name="mail" size={17} />{pending ? "Sending request…" : AUTH_COPY.requestAccess}
             </button>
           </form>}

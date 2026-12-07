@@ -32,7 +32,7 @@ Module._load = function(name, ...args) {
       events:[],actors:[],total:0,success:0,failure:0,denied:0,pageCount:1,invalid:false,
     } : undefined };
   } };
-  if (name === '@/features/notifications/repository') return { listNotificationFeed: async () => ({ok:true,data:{events:[],attention:[],page:0,hasMore:false}}) };
+  if (name === '@/features/notifications/repository') return { listNotificationFeed: async () => ({ok:true,data:{events:[],attention:[],accessRequests:[],page:0,hasMore:false}}) };
   if (name === '@/features/auth/overview-data') return { readWorkspaceHighlights: async () => ({
     physicians: [{ label: 'Published profiles', value: 2 }],
     appointments: [{ label: 'Pending requests', value: 4 }],

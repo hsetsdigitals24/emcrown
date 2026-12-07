@@ -1,7 +1,7 @@
 // Shared policy and editable copy for one-time client handover and MFA recovery.
 export const HANDOVER_POLICY = { invitationSeconds: 48 * 60 * 60, recoveryCodeCount: 10 } as const;
 export const HANDOVER_COPY = {
-  personal: "Your account", team: "Team access", tabs: "Security sections", mfaVerified: "Authenticator verified",
+  personal: "Your account", team: "Team access", permissions: "Admin permissions", tabs: "Security sections", mfaVerified: "Authenticator verified",
   inviteTitle: "Invite a team member", inviteIntro: "Invite a new account using their work email. They choose their password and set up their own authenticator. New admins start with dashboard and notifications; grant other access separately. Invitations expire after 48 hours.",
   invite: "Send invitation", inviteForm: "Open invitation form", email: "Work email", code: "Your authenticator code", codePlaceholder: "Enter your 6-digit code",
   codeHint: "Use a fresh authenticator code. A code used to sign in cannot be reused.", pending: "Please wait…",

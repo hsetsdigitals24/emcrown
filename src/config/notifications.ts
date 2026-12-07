@@ -16,6 +16,8 @@ export const NOTIFICATION_COPY = {
   editPhysician: "Edit physician details", noPhysicians: "No physician records available.",
   alertSaved: "Physician alert preference saved.", conflict: "This physician was changed elsewhere. Refresh before trying again.",
   all: "All recipients", filter: "Recipient", page: "Page", unavailable: "Notification management is unavailable until clinical configuration is ready.",
+  accessRequests: "Admin access requests", noAccessRequests: "No pending admin access requests.",
+  requestedAccess: "Requested access", reviewAccessRequest: "Review request", resolveAccessRequest: "Submit decision",
   counts: "Shown on this page", failedCount: "Need attention", deliveryCount: "Delivery confirmed", queuedCount: "Waiting to send",
   states: { queued: "Scheduled", sending: "Sending", sent: "Accepted by provider", failed: "Send failed — review needed", cancelled: "Cancelled", delivered: "Delivered to email server", bounced: "Bounced", complained: "Spam complaint", rejected: "Rejected", delayed: "Delivery delayed" },
   kinds: { requested: "Booking confirmation", confirmed: "Appointment confirmed", cancelled: "Appointment cancelled", rescheduled: "Appointment rescheduled", "reminder-48": "48-hour reminder", "reminder-2": "2-hour reminder" },
