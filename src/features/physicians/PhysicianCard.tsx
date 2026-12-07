@@ -10,8 +10,9 @@ import { physicianBookingStatus, type PhysicianOperation } from "@/features/phys
 import { physicianName } from "@/lib/physician-name";
 import type { Physician } from "@/types/clinical";
 
-export default function PhysicianCard({ physician, onEdit, onChanged }: {
+export default function PhysicianCard({ physician, canManage, onEdit, onChanged }: {
   physician: Physician;
+  canManage: boolean;
   onEdit?: () => void;
   onChanged: (physician: Physician, operation: PhysicianOperation) => void;
 }) {
@@ -47,10 +48,10 @@ export default function PhysicianCard({ physician, onEdit, onChanged }: {
           <span data-enabled={published}>{published ? copy.visible : copy.hidden}</span>
           <span data-enabled={booking.enabled}>{booking.label}</span>
         </div>
-        {onEdit && (
+        {(onEdit || canManage) && (
           <div className="physician-record-actions">
-            <button type="button" data-intent="primary" onClick={onEdit}>{c.edit}</button>
-            <PhysicianSettings physician={physician} onChanged={onChanged} />
+            {onEdit && <button type="button" data-intent="primary" onClick={onEdit}>{c.edit}</button>}
+            {canManage && <PhysicianSettings physician={physician} onChanged={onChanged} />}
           </div>
         )}
       </div>

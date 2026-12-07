@@ -5,14 +5,16 @@ import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
 import WorkspaceMobileMenu from "@/features/auth/WorkspaceMobileMenu";
 import WorkspaceRouteContext from "@/features/auth/WorkspaceRouteContext";
 import WorkspaceSidebarToggle from "@/features/auth/WorkspaceSidebarToggle";
-import type { AdminRole } from "@/types/auth";
+import type { AdminRole, Permission } from "@/types/auth";
 
-export default function WorkspaceHeader({ organisationName, role }: { organisationName: string; role: AdminRole }) {
+export default function WorkspaceHeader({ organisationName, role, permissions }: {
+  organisationName: string; role: AdminRole; permissions: readonly Permission[];
+}) {
   return (
     <header className="workspace-header">
       <div className="workspace-header-leading">
         <WorkspaceSidebarToggle />
-        <WorkspaceMobileMenu role={role} />
+        <WorkspaceMobileMenu role={role} permissions={permissions} />
         <WorkspaceRouteContext organisationName={organisationName} />
       </div>
       <div className="workspace-header-actions">

@@ -14,7 +14,7 @@ const metadataSchema = z.object({ name: z.string().min(1).max(255), type: z.stri
 export async function saveDocument(physicianId: string, file: File, text: string) {
   if (!z.uuid().safeParse(physicianId).success || file.size > CLINICAL_POLICY.cvBytes) return { ok: false as const, code: "invalid" as const };
   return db().transaction(async tx => {
-    const actor = await clinicalActor(tx, "physicians:manage"); if (!actor) return { ok: false as const, code: "denied" as const };
+    const actor = await clinicalActor(tx, "physicians:edit"); if (!actor) return { ok: false as const, code: "denied" as const };
     const [provider] = await tx.select({ id: physicians.id }).from(physicians).where(and(eq(physicians.id, physicianId), eq(physicians.organisationId, actor.organisationId)));
     if (!provider) return { ok: false as const, code: "denied" as const };
     const bytes = new Uint8Array(await file.arrayBuffer()); const type = cvType(bytes); if (!type) return { ok: false as const, code: "invalid" as const };
@@ -31,7 +31,7 @@ export async function saveDocument(physicianId: string, file: File, text: string
 export async function downloadDocument(id: string) {
   if (!z.uuid().safeParse(id).success) return null;
   return db().transaction(async tx => {
-    const actor = await clinicalActor(tx, "physicians:read"); if (!actor) return null;
+    const actor = await clinicalActor(tx, "physicians:profile"); if (!actor) return null;
     const [doc] = await tx.select().from(physicianDocuments).where(and(eq(physicianDocuments.id, id), eq(physicianDocuments.organisationId, actor.organisationId)));
     if (!doc) return null;
     const metadata = metadataSchema.parse(JSON.parse(unseal(doc.metadata, actor.organisationId, doc.id, "cv-metadata")));

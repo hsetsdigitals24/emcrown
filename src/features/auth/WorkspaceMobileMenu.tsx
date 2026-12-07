@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ADMIN_COPY } from "@/config/admin";
 import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
 import WorkspaceNav from "@/features/auth/WorkspaceNav";
-import type { AdminRole } from "@/types/auth";
+import type { AdminRole, Permission } from "@/types/auth";
 
 const subscribe = () => () => {};
 
-export default function WorkspaceMobileMenu({ role }: { role: AdminRole }) {
+export default function WorkspaceMobileMenu({ role, permissions }: { role: AdminRole; permissions: readonly Permission[] }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
@@ -42,13 +42,13 @@ export default function WorkspaceMobileMenu({ role }: { role: AdminRole }) {
                 <WorkspaceIcon name="close" />
               </button>
             </div>
-            <WorkspaceNav role={role} onNavigate={close} />
+            <WorkspaceNav role={role} permissions={permissions} onNavigate={close} />
           </div>
         </dialog>
       </> : (
         <details className="workspace-mobile-fallback">
           <summary aria-label={ADMIN_COPY.menu}><WorkspaceIcon name="menu" /></summary>
-          <WorkspaceNav role={role} />
+          <WorkspaceNav role={role} permissions={permissions} />
         </details>
       )}
     </div>

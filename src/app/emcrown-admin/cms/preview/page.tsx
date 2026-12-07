@@ -7,7 +7,7 @@ import { AUTH_COPY } from "@/config/auth";
 import "@/features/cms/styles.css";
 import { getDemoSchedule } from "@/features/booking/demo-data";
 export default async function CmsPreviewPage() {
-  const result = await authorisedRead("content:edit");
+  const result = await authorisedRead("content:read");
   if (!result.actor) return <p>{AUTH_COPY.denied}</p>;
   const [schedule, physicianRecords] = await Promise.all([getDemoSchedule(), publicPhysicians()]);
   return <Preview schedule={schedule} physicianRecords={physicianRecords} />;

@@ -20,7 +20,7 @@ export async function uploadMedia(data: Buffer) {
   const format = rasterType(data);
   if (!format) return null;
   return db().transaction(async tx => {
-    const actor = await cmsActor(tx);
+    const actor = await cmsActor(tx, "content:edit");
     if (!actor) return null;
     // Decode and re-encode after authorization; reject corrupt/pixel-bomb inputs and drop EXIF metadata.
     let normalized: Buffer;

@@ -20,6 +20,7 @@ const permissions = [];
 const actor = { userId: '11111111-1111-4111-8111-111111111111', role: 'super_admin', organisationName: 'Fictional test practice' };
 const originalLoad = Module._load;
 Module._load = function(name, ...args) {
+  if (name === 'server-only') return {};
   if (name === 'next/server') return { connection: async () => {} };
   if (name === 'next/navigation') return { usePathname: () => pathname, redirect: path => { throw Error('redirect:' + path); } };
   if (name === '@/lib/auth-env') return { authConfigured: () => true };
@@ -82,9 +83,10 @@ async function main() {
   pathname = '/emcrown-admin';
   actor.role = 'staff';
   const staffHtml = renderToStaticMarkup(await WorkspaceLayout({ children: await Dashboard({}) }));
-  assert.doesNotMatch(staffHtml, /href="\/emcrown-admin\/activity"/, 'Activity stays out of staff navigation and quick access');
+  assert.match(staffHtml, /href="\/emcrown-admin\/activity"/, 'Restricted modules remain visible in navigation');
+  assert.match(staffHtml, /aria-label="Activity log — access required"/, 'Restricted modules disclose the access requirement');
   assert.doesNotMatch(staffHtml, /Recent activity|2026-12-01T13:30:00.000Z/);
-  assert.match(staffHtml, /href="\/emcrown-admin\/appointments"/, 'Staff still have their appointment tools');
+  assert.match(staffHtml, /aria-label="Appointments — access required"/, 'New members do not inherit appointment access');
   assert.match(staffHtml, /<details class="workspace-mobile-fallback">/, 'Plain mobile navigation is server rendered');
   signedIn = false;
   await assert.rejects(WorkspaceLayout({ children: null }), /redirect:\/emcrown-admin\/login/);
@@ -92,8 +94,8 @@ async function main() {
   const FieldInput = require('../src/features/cms/FieldInput.tsx').default;
   const image = renderToStaticMarkup(React.createElement(FieldInput, { field: { media: true, label: 'Photo', key: 'photo' }, value: '/media/hero-care.jpg', onChange() {} }));
   assert.match(image, /<input[^>]*readOnly=""[^>]*value="\/media\/hero-care.jpg"/i);
-  assert.match(image, /<button type="button">Replace image<\/button>/);
-  assert.match(image, /<button type="button">Copy path<\/button>/);
+  assert.match(image, /<button type="button">[\s\S]*?Replace image<\/button>/);
+  assert.match(image, /<button type="button">[\s\S]*?Copy path<\/button>/);
   const link = renderToStaticMarkup(React.createElement(FieldInput, { field: { link: true, label: 'Link', key: 'href' }, value: '/book', onChange() {} }));
   assert.doesNotMatch(link, /readonly/i);
   console.log('Shared-layout sign-in guard remains enforced.');

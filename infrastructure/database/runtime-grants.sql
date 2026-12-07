@@ -2,6 +2,7 @@
 -- Run with the migration owner, not from the application. Never use a superuser at runtime.
 GRANT USAGE ON SCHEMA emcrown_admin TO emcrown_runtime;
 GRANT SELECT ON emcrown_admin.organisations, emcrown_admin.memberships TO emcrown_runtime;
+GRANT UPDATE (permissions) ON emcrown_admin.memberships TO emcrown_runtime;
 GRANT SELECT, UPDATE ON emcrown_admin.users TO emcrown_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON emcrown_admin.sessions,
   emcrown_admin.reset_tokens, emcrown_admin.rate_limits, emcrown_admin.mail_outbox TO emcrown_runtime;
@@ -11,7 +12,8 @@ REVOKE UPDATE, DELETE, TRUNCATE ON emcrown_admin.audit_events FROM emcrown_runti
 GRANT INSERT ON emcrown_admin.users TO emcrown_runtime;
 GRANT SELECT ON emcrown_admin.ownership TO emcrown_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON emcrown_admin.invitations,
-  emcrown_admin.recovery_codes TO emcrown_runtime;
+  emcrown_admin.recovery_codes, emcrown_admin.access_requests,
+  emcrown_admin.admin_email_outbox TO emcrown_runtime;
 GRANT EXECUTE ON FUNCTION emcrown_admin.accept_invitation(text),
   emcrown_admin.transfer_ownership(text, uuid),
   emcrown_admin.lock_ownership_for_owner(text) TO emcrown_runtime;

@@ -22,7 +22,7 @@ export async function loadCms(path: string): Promise<CmsResult> {
   const definition = findDefinition(path);
   if (!definition) return { ok: false, code: "invalid" };
   return db().transaction(async tx => {
-    const actor = await cmsActor(tx);
+    const actor = await cmsActor(tx, "content:read");
     if (!actor) return { ok: false, code: "denied" };
     const [row] = await tx.select().from(cmsDocuments).where(pageWhere(actor.organisationId, path));
     const values = row ? storedValues(path, row.draft) : definition.initial;
@@ -46,7 +46,9 @@ async function writeDocument(tx: AuthTransaction, actor: AuditActor, input: Retu
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${actor.organisationId}), hashtext(${path}))`);
   const [row] = await tx.select().from(cmsDocuments).where(pageWhere(actor.organisationId, path)).for("update");
   if ((row?.version ?? 0) !== input.version) return { ok: false, code: "conflict" };
-  let values = input.values ? validateValues(path, input.values) : row ? storedValues(path, row.draft) : definition.initial;
+  let values = operation === "save"
+    ? validateValues(path, input.values)
+    : row ? storedValues(path, row.draft) : definition.initial;
   if (operation === "restore") {
     if (!input.revisionId) return { ok: false, code: "invalid" };
     const [revision] = await tx.select().from(cmsRevisions).where(and(eq(cmsRevisions.id, input.revisionId),

@@ -17,7 +17,9 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { physicianName } from "@/lib/physician-name";
 import Spinner from "@/components/ui/Spinner";
 const EMPTY: PhysicianProfile = { fullName: "", title: "", email: "", phone: "", bio: "", credentials: "", specialties: "", languages: "", photo: "", slug: "", active: true, notifyAppointments: false };
-export default function PhysicianForm({ physician, onSaved, onBack }: { physician?: Physician; onSaved: (id: string) => Promise<void>; onBack: () => Promise<void> }) {
+export default function PhysicianForm({ physician, canManage, onSaved, onBack }: {
+  physician?: Physician; canManage: boolean; onSaved: (id: string) => Promise<void>; onBack: () => Promise<void>;
+}) {
   const [profile, setProfile] = useState<PhysicianProfile>(physician ? physicianSchema.parse(physicianSchema.strip().parse(physician)) : EMPTY);
   const [pendingCv, setPendingCv] = useState<{ file: File; text: string }>();
   const [pending, setPending] = useState<"save" | "publish" | "back">();
@@ -119,11 +121,11 @@ export default function PhysicianForm({ physician, onSaved, onBack }: { physicia
             <a data-intent="secondary" className="clinical-button" href={`/emcrown-admin/physicians/documents/${physician.documentId}`}>{c.downloadCv}</a>
           )}
         </EditorSection>
-        <EditorSection title={copy.publication}>
+        {canManage && <EditorSection title={copy.publication}>
           <p>{copy.saveHelp}</p>
           <button data-intent="success" type="button" className="inline-flex items-center gap-2" aria-busy={pending === "publish" || undefined}
             onClick={() => void save("publish")}>{pending === "publish" && <Spinner />}{pending === "publish" ? c.working : c.publish}</button>
-        </EditorSection>
+        </EditorSection>}
       </fieldset>
       {busy && <span className="sr-only" role="status">{c.working}</span>}
     </form>

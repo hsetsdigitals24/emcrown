@@ -1,8 +1,7 @@
 // Shared configuration: editable workspace navigation and dashboard text.
-import { hasPermission } from "@/config/auth";
 import { CONTACT_ADMIN_COPY, CONTACT_INBOX_PATH } from "@/config/contact";
 import type { WorkspaceIconName } from "@/features/auth/WorkspaceIcon";
-import type { AdminRole, Permission } from "@/types/auth";
+import type { Permission } from "@/types/auth";
 
 export const ADMIN_COPY = {
   dismissConfirmation: "Go back",
@@ -40,17 +39,15 @@ export const ADMIN_NAV: readonly WorkspaceDestination[] = [
   { href: "/emcrown-admin/appointments", label: "Appointments", icon: "calendar", permission: "appointments:read", highlight: "appointments",
     summary: "Review booking requests, confirm visits and manage appointment changes." },
   { href: CONTACT_INBOX_PATH, label: CONTACT_ADMIN_COPY.title, icon: "mail", permission: "contact:read" },
-  { href: "/emcrown-admin/cms", label: "Website CMS", icon: "website", permission: "content:edit",
+  { href: "/emcrown-admin/cms", label: "Website CMS", icon: "website", permission: "content:read",
     summary: "Edit website pages and images, then preview changes before publishing." },
-  { href: "/emcrown-admin/notifications", label: "Notifications", icon: "bell", permission: "appointments:read" },
+  { href: "/emcrown-admin/notifications", label: "Notifications", icon: "bell", permission: "notifications:read" },
   { href: "/emcrown-admin/activity", label: ADMIN_COPY.activity, icon: "activity", permission: "audit:read" },
   { href: "/emcrown-admin/security", label: ADMIN_COPY.security, icon: "shield", permission: "portal:read",
     summary: "Find password, authenticator and account access tools." },
 ];
 
-export function workspaceDestinations(role: AdminRole) {
-  return ADMIN_NAV.filter(item => !item.permission || hasPermission(role, item.permission));
-}
+export function workspaceDestinations() { return ADMIN_NAV; }
 
 // Timed notices leave enough time to read errors; hover/focus pauses dismissal.
 export const TOAST_POLICY = { successMs: 5000, errorMs: 8000, exitMs: 220 };

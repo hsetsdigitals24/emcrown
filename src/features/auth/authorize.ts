@@ -15,7 +15,7 @@ export async function authorisedRead(permission: Permission, activityInput: unkn
   const result = await db().transaction(async tx => {
     const session = await readSession(tx);
     if (!session || session.stage !== "full") return { location: session ? sessionDestination(session.stage) : "/emcrown-admin/login" };
-    if (!hasPermission(session.role, permission)) {
+    if (!hasPermission(session.role, permission, session.permissions)) {
       await audit(tx, "access.denied", "denied", session); return { denied: true };
     }
     await tx.update(sessions).set({ lastSeenAt: new Date() }).where(eq(sessions.tokenHash, session.tokenHash));
@@ -23,7 +23,7 @@ export async function authorisedRead(permission: Permission, activityInput: unkn
     const activity = permission === "audit:read" ? await readActivity(tx, session.organisationId, session.userId, activityInput) : undefined;
     const events = activity?.events ?? [];
     // Only this safe projection may reach UI; never return the session's MFA material.
-    return { actor: { userId: session.userId, role: session.role, organisationName: session.organisationName }, events, activity };
+    return { actor: { userId: session.userId, role: session.role, permissions: session.permissions, organisationName: session.organisationName }, events, activity };
   });
   if (result.location) redirect(result.location);
   return result;

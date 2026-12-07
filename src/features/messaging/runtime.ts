@@ -7,6 +7,8 @@ import { assertClinicalRuntime } from "@/features/clinical/runtime";
 import { WorkerDiagnosticError, workerDiagnostic, workerFailure } from "@/features/messaging/diagnostics";
 const permissions = [
   ["users", "SELECT"], ["memberships", "SELECT"], ["invitations", "SELECT"],
+  ["ownership", "SELECT"], ["access_requests", "SELECT"],
+  ["admin_email_outbox", "SELECT,UPDATE,DELETE"],
   ["organisations", "SELECT"], ["sessions", "SELECT,DELETE"], ["reset_tokens", "SELECT,DELETE"],
   ["rate_limits", "SELECT,DELETE"], ["mail_outbox", "SELECT,UPDATE,DELETE"], ["audit_events", "INSERT"],
   ["appointments", "SELECT,UPDATE"], ["physicians", "SELECT"],
@@ -68,6 +70,12 @@ export async function getWorkerQueueCounts() {
         where expires_at > now() and attempts < 5 and available_at > now()) as accounts_future,
       (select count(*) from ${schema}.mail_outbox
         where expires_at <= now() or attempts >= 5) as accounts_expired_or_exhausted,
+      (select count(*) from ${schema}.admin_email_outbox
+        where expires_at > now() and attempts < 5 and available_at <= now()) as access_requests_due,
+      (select count(*) from ${schema}.admin_email_outbox
+        where expires_at > now() and attempts < 5 and available_at > now()) as access_requests_future,
+      (select count(*) from ${schema}.admin_email_outbox
+        where expires_at <= now() or attempts >= 5) as access_requests_expired_or_exhausted,
       (select count(*) from ${schema}.appointment_messages
         where state = 'queued' and available_at <= now()) as appointments_due,
       (select count(*) from ${schema}.appointment_messages

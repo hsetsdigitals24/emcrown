@@ -8,9 +8,14 @@ import { cmsRequest } from "@/features/cms/client-api";
 import type { CmsRevision, CmsSnapshot, CmsValues } from "@/types/cms";
 import type { CmsView } from "@/features/cms/Editor";
 import { useWorkspaceHeaderHeight } from "@/features/cms/useWorkspaceHeaderHeight";
+import PreviewFrame from "@/features/cms/PreviewFrame";
+import CmsPublicationControl from "@/features/cms/CmsPublicationControl";
+import AccessRequestPanel from "@/features/auth/AccessRequestPanel";
+type RequestStatus = "none" | "pending" | "denied" | "unavailable";
 const Editor = dynamic(() => import("@/features/cms/Editor"), { ssr: false, loading: () => <p role="status">{CMS_COPY.loading}</p> });
-export default function CmsWorkspace({ initial, initialRevisions, initialContext = {}, siteValues, canPublish }: {
-  initial: CmsSnapshot; initialRevisions: CmsRevision[]; initialContext?: Record<string, CmsValues>; siteValues: CmsValues; canPublish: boolean;
+export default function CmsWorkspace({ initial, initialRevisions, initialContext = {}, siteValues, canEdit, canPublish, editRequestStatus }: {
+  initial: CmsSnapshot; initialRevisions: CmsRevision[]; initialContext?: Record<string, CmsValues>;
+  siteValues: CmsValues; canEdit: boolean; canPublish: boolean; editRequestStatus: RequestStatus;
 }) {
   const [snapshot, setSnapshot] = useState(initial);
   const ref = useRef<HTMLElement>(null);
@@ -22,6 +27,14 @@ export default function CmsWorkspace({ initial, initialRevisions, initialContext
   const [browse, setBrowse] = useState(false);
   const [tab, setTab] = useState<CmsView>("edit");
   const [previewWidth, setPreviewWidth] = useState<number | null>(null);
+  if (!canEdit) return <section className="cms-workspace cms-readonly-workspace">
+    <AccessRequestPanel permission="content:edit" status={editRequestStatus}
+      label="Edit CMS content" description="Save page content and manage media." />
+    {canPublish && <CmsPublicationControl snapshot={snapshot} onChange={setSnapshot} />}
+    <PreviewFrame path={initial.path} values={initial.values} siteValues={initial.path === "/_site" ? initial.values : siteValues}
+      context={context} browse={false} busy={false} onBrowseChange={() => {}} onSelect={() => {}}
+      onNavigate={() => {}} width={null} onWidthChange={() => {}} />
+  </section>;
   async function navigate(path: string) {
     setError("");
     const result = await cmsRequest(path);

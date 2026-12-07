@@ -51,7 +51,7 @@ export async function acceptInvitation(token: string, password: string) {
     if (!rows[0]?.accepted) { await audit(tx, "members.accepted", "failure"); return null; }
     await tx.update(users).set({ passwordHash, mustChangePassword: false, active: true }).where(eq(users.id, candidate.userId));
     await tx.delete(mailOutbox).where(eq(mailOutbox.userId, candidate.userId));
-    await audit(tx, "members.accepted", "success", { userId: candidate.userId, organisationId: candidate.organisationId, role: "staff" });
+    await audit(tx, "members.accepted", "success", { userId: candidate.userId, organisationId: candidate.organisationId, role: "admin" });
     return createSession(tx, candidate.userId, candidate.organisationId, "enroll");
   });
 }

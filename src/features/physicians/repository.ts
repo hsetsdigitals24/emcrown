@@ -4,7 +4,7 @@ import { cache } from "react";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { retryPublicRead } from "@/lib/db/public-read";
-import { db } from "@/lib/db";
+import { db, type AuthTransaction } from "@/lib/db";
 import { physicians, physicianDocuments } from "@/lib/db/clinical";
 import { organisations } from "@/lib/db/schema";
 import { physicianSchema, physicianWriteSchema } from "@/features/clinical/validation";
@@ -13,25 +13,48 @@ import { clinicalActor, clinicalEvent } from "@/features/clinical/access";
 import { CLINICAL_POLICY } from "@/config/clinical";
 import { physicianState } from "@/features/physicians/lifecycle";
 import { hasPermission } from "@/config/auth";
-import type { ClinicalResult, Physician, PublicPhysician } from "@/types/clinical";
-export async function listPhysicians(): Promise<ClinicalResult<Physician[]>> {
+import type { ClinicalResult, Physician, PhysicianView, PublicPhysician } from "@/types/clinical";
+
+async function physicianRows(tx: AuthTransaction, organisationId: string, includeDocuments: boolean) {
+  const rows = await tx.select().from(physicians).where(eq(physicians.organisationId, organisationId))
+    .orderBy(desc(physicians.updatedAt)).limit(CLINICAL_POLICY.pageSize);
+  const docs = includeDocuments ? await tx.select({ id: physicianDocuments.id, physicianId: physicianDocuments.physicianId }).from(physicianDocuments)
+    .where(eq(physicianDocuments.organisationId, organisationId)).orderBy(desc(physicianDocuments.createdAt)) : [];
+  return rows.map(row => {
+    const profile = physicianSchema.parse(JSON.parse(unseal(row.profile, row.organisationId, row.id, "physician")));
+    const common = { id: row.id, version: row.version, active: row.active, published: Boolean(row.publication) };
+    return {
+      full: { ...profile, ...common, documentId: docs.find(doc => doc.physicianId === row.id)?.id },
+      summary: { fullName: profile.fullName, title: profile.title, specialties: profile.specialties, ...common },
+    };
+  });
+}
+
+export async function listPhysicianDirectory(): Promise<ClinicalResult<PhysicianView[]>> {
   return db().transaction(async tx => {
     const actor = await clinicalActor(tx, "physicians:read"); if (!actor) return { ok: false, code: "denied" };
-    const rows = await tx.select().from(physicians).where(eq(physicians.organisationId, actor.organisationId)).orderBy(desc(physicians.updatedAt)).limit(CLINICAL_POLICY.pageSize);
-    const docs = await tx.select({ id: physicianDocuments.id, physicianId: physicianDocuments.physicianId }).from(physicianDocuments)
-      .where(eq(physicianDocuments.organisationId, actor.organisationId)).orderBy(desc(physicianDocuments.createdAt));
+    const canViewProfile = hasPermission(actor.role, "physicians:profile", actor.permissions);
+    const rows = await physicianRows(tx, actor.organisationId, canViewProfile);
     await clinicalEvent(tx, actor.organisationId, "physicians.viewed", actor.userId);
-    return { ok: true, data: rows.map(row => ({ ...physicianSchema.parse(JSON.parse(unseal(row.profile, row.organisationId, row.id, "physician"))),
-      id: row.id, version: row.version, active: row.active, published: Boolean(row.publication), documentId: docs.find(doc => doc.physicianId === row.id)?.id })) };
+    return { ok: true, data: rows.map(row => canViewProfile ? row.full : row.summary) };
+  });
+}
+
+export async function listPhysicians(): Promise<ClinicalResult<Physician[]>> {
+  return db().transaction(async tx => {
+    const actor = await clinicalActor(tx, "physicians:profile"); if (!actor) return { ok: false, code: "denied" };
+    const rows = await physicianRows(tx, actor.organisationId, true);
+    await clinicalEvent(tx, actor.organisationId, "physicians.viewed", actor.userId);
+    return { ok: true, data: rows.map(row => row.full) };
   });
 }
 export async function writePhysician(input: unknown): Promise<ClinicalResult<{ id: string }>> {
   const parsed = physicianWriteSchema.safeParse(input); if (!parsed.success) return { ok: false, code: "invalid" };
   return db().transaction(async tx => {
-    const actor = await clinicalActor(tx, "physicians:manage"); if (!actor) return { ok: false, code: "denied" };
+    const requiredPermission = parsed.data.operation === "save" ? "physicians:edit" : "physicians:manage";
+    const actor = await clinicalActor(tx, requiredPermission); if (!actor) return { ok: false, code: "denied" };
     const { operation, version } = parsed.data;
     let { profile } = parsed.data;
-    if (["publish", "unpublish"].includes(operation) && !hasPermission(actor.role, "content:publish")) return { ok: false, code: "denied" };
     const id = parsed.data.id ?? randomUUID();
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${actor.organisationId}), hashtext(${id}))`);
     const [row] = await tx.select().from(physicians).where(and(eq(physicians.id, id), eq(physicians.organisationId, actor.organisationId))).for("update");

@@ -21,7 +21,7 @@ export async function readSession(tx?: AuthTransaction | ReturnType<typeof db>) 
   const now = new Date();
   const [session] = await database.select({
     tokenHash: sessions.tokenHash, userId: users.id, organisationId: organisations.id,
-    organisationName: organisations.name, role: memberships.role, stage: sessions.stage,
+    organisationName: organisations.name, role: memberships.role, permissions: memberships.permissions, stage: sessions.stage,
     enrollmentSecret: sessions.enrollmentSecret, email: users.email,
     mustChangePassword: users.mustChangePassword, mfaSecret: users.mfaSecret,
     lastMfaStep: users.lastMfaStep,

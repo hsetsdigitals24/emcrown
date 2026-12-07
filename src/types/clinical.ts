@@ -3,6 +3,10 @@ import type { z } from "zod";
 import type { physicianSchema, scheduleSchema, patientSchema } from "@/features/clinical/validation";
 export type PhysicianProfile = z.infer<typeof physicianSchema>;
 export type Physician = PhysicianProfile & { id: string; version: number; published: boolean; documentId?: string };
+export type PhysicianSummary = Pick<PhysicianProfile, "fullName" | "title" | "specialties"> & {
+  id: string; version: number; active: boolean; published: boolean;
+};
+export type PhysicianView = Physician | PhysicianSummary;
 export type ProviderSchedule = z.infer<typeof scheduleSchema>;
 export type PatientDetails = z.infer<typeof patientSchema>;
 export type VisitStatus = "requested" | "confirmed" | "cancelled" | "completed" | "no_show";

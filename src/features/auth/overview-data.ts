@@ -30,12 +30,12 @@ export async function readWorkspaceHighlights() {
   try {
     return await db().transaction(async tx => {
       const actor = await readSession(tx);
-      if (actor?.stage !== "full" || !hasPermission(actor.role, "portal:read")) return null;
-      const { organisationId, role } = actor;
+      if (actor?.stage !== "full" || !hasPermission(actor.role, "portal:read", actor.permissions)) return null;
+      const { organisationId, role, permissions } = actor;
       const [appointments, physicians, activity] = await Promise.all([
-        hasPermission(role, "appointments:read") ? appointmentCounts(tx, organisationId) : undefined,
-        hasPermission(role, "physicians:read") ? physicianCounts(tx, organisationId) : undefined,
-        hasPermission(role, "audit:read") ? readRecentActivity(tx, organisationId) : undefined,
+        hasPermission(role, "appointments:read", permissions) ? appointmentCounts(tx, organisationId) : undefined,
+        hasPermission(role, "physicians:read", permissions) ? physicianCounts(tx, organisationId) : undefined,
+        hasPermission(role, "audit:read", permissions) ? readRecentActivity(tx, organisationId) : undefined,
       ]);
       if (appointments) await clinicalEvent(tx, organisationId, "appointments.summary_viewed", actor.userId);
       if (activity) await audit(tx, "audit.viewed", "success", actor);

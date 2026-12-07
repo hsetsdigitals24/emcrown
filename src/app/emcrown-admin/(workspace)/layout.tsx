@@ -14,5 +14,5 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   if (!session) redirect("/emcrown-admin/login");
   if (session.stage !== "full") redirect(sessionDestination(session.stage));
   // Never pass the session itself: only safe account context belongs in the shell.
-  return <WorkspaceShell actor={{ role: session.role, organisationName: session.organisationName }}>{children}</WorkspaceShell>;
+  return <WorkspaceShell actor={{ role: session.role, permissions: session.permissions, organisationName: session.organisationName }}>{children}</WorkspaceShell>;
 }

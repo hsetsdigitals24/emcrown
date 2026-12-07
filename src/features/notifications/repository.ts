@@ -12,7 +12,7 @@ export async function listNotificationFeed(input: unknown): Promise<ClinicalResu
   const parsed = notificationFeedQuery.safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid" };
   return db().transaction(async tx => {
-    const actor = await clinicalActor(tx, "appointments:read");
+    const actor = await clinicalActor(tx, "notifications:read");
     if (!actor) return { ok: false, code: "denied" };
     const events = await tx.select({ id: appointmentEvents.id, action: appointmentEvents.action, at: appointmentEvents.createdAt }).from(appointmentEvents)
       .where(and(eq(appointmentEvents.organisationId, actor.organisationId), inArray(appointmentEvents.action, Object.keys(NOTIFICATION_EVENTS))))

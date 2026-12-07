@@ -85,6 +85,13 @@
       "when": 1796364372940,
       "tag": "0011_lock_owner_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796647092393,
+      "tag": "0012_lumpy_bedlam",
+      "breakpoints": true
     }
   ]
 }

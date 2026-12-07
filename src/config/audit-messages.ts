@@ -81,6 +81,26 @@ export const AUDIT_MESSAGES: Record<AuditAction, EventMessages> = {
     success: "The mail server accepted a staff invitation email; inbox delivery is unconfirmed.",
     failure: "The mail server did not confirm acceptance of the staff invitation email.", denied: "Sending the staff invitation email was blocked.",
   },
+  "members.viewed": {
+    success: "Viewed organisation team access.",
+    failure: "Team access could not be loaded.", denied: "Viewing team access was blocked.",
+  },
+  "members.permissions_updated": {
+    success: "Updated an organisation member’s permissions.",
+    failure: "Member permissions could not be updated.", denied: "Changing member permissions was blocked.",
+  },
+  "access.requested": {
+    success: "Submitted a request for additional workspace access.",
+    failure: "The access request could not be submitted.", denied: "Submitting the access request was blocked.",
+  },
+  "access.request_email": {
+    success: "The mail server accepted an access request email; inbox delivery is unconfirmed.",
+    failure: "The mail server did not confirm acceptance of the access request email.", denied: "Sending the access request email was blocked.",
+  },
+  "access.request_resolved": {
+    success: "Reviewed a team member’s access request.",
+    failure: "The access request could not be reviewed.", denied: "Reviewing the access request was blocked.",
+  },
 };
 export const AUDIT_DISPLAY = {
   fallback: "Recorded an organisation activity event.",

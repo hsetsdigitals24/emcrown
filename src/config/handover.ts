@@ -2,7 +2,7 @@
 export const HANDOVER_POLICY = { invitationSeconds: 48 * 60 * 60, recoveryCodeCount: 10 } as const;
 export const HANDOVER_COPY = {
   personal: "Your account", team: "Team access", tabs: "Security sections", mfaVerified: "Authenticator verified",
-  inviteTitle: "Invite a team member", inviteIntro: "Invite a new account using their work email. They choose their password and set up their own authenticator. Invitations expire after 48 hours.",
+  inviteTitle: "Invite a team member", inviteIntro: "Invite a new account using their work email. They choose their password and set up their own authenticator. New admins start with dashboard and notifications; grant other access separately. Invitations expire after 48 hours.",
   invite: "Send invitation", inviteForm: "Open invitation form", email: "Work email", code: "Your authenticator code", codePlaceholder: "Enter your 6-digit code",
   codeHint: "Use a fresh authenticator code. A code used to sign in cannot be reused.", pending: "Please wait…",
   sent: "Invitation queued. The scheduled mail worker must run to send it.",
@@ -20,9 +20,9 @@ export const HANDOVER_COPY = {
   generate: "Generate recovery codes", recoveryForm: "Manage recovery codes", generated: "Save these recovery codes now. They will not be shown again.",
   recoveryLink: "Lost your authenticator?", recoverTitle: "Recover authenticator access", recoveryHelp: "After signing in with your password, enter a saved recovery code. All existing codes and sessions will be revoked, and you must set up a new authenticator.",
   recoveryCode: "Recovery code", recover: "Recover and set up new MFA", recovered: "Recovery verified.",
-  acceptTitle: "Accept your invitation", acceptIntro: "Choose your password. You will then set up your own authenticator before entering the workspace.",
+  acceptTitle: "Accept your invitation", acceptIntro: "Choose your password. You will then set up your own authenticator before entering the workspace. Your account starts with dashboard and notifications only.",
   signedInInvitation: "Sign out, then reopen the invitation link from your email to create the invited account.",
   accept: "Create account and set up MFA", password: "New password", confirmPassword: "Confirm password", acknowledge: "I have saved my codes privately", saveCodes: "Copy codes", copied: "Codes copied. Clear your clipboard after storing them securely.",
   ready: "MFA ready", members: "Team accounts", noMembers: "No team accounts available.",
-  invitationSubject: "Your Emcrown staff invitation", invitationBody: "You have been invited to the Emcrown staff workspace. Choose your own password and set up your authenticator using this single-use link. It expires in 48 hours. If unexpected, ignore this email.",
+  invitationSubject: "Your Emcrown admin invitation", invitationBody: "You have been invited to the Emcrown admin workspace. Choose your own password and set up your authenticator using this single-use link. Your account starts with dashboard and notifications only. The organisation owner can grant additional access. It expires in 48 hours. If unexpected, ignore this email.",
 } as const;

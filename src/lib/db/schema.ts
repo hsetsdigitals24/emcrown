@@ -1,14 +1,16 @@
 // Server database contracts: private organisation-scoped authentication storage.
 import { sql } from "drizzle-orm";
-import { pgSchema, uuid, text, timestamp, boolean, integer, bigint, primaryKey, unique, check, index, foreignKey, jsonb } from "drizzle-orm/pg-core";
+import { pgSchema, uuid, text, timestamp, boolean, integer, bigint, primaryKey, unique, uniqueIndex, check, index, foreignKey, jsonb } from "drizzle-orm/pg-core";
 import type { CmsValues } from "@/types/cms";
 import { DATABASE_SCHEMA } from "@/config/database";
-import { ADMIN_ROLES, AUDIT_ACTIONS } from "@/types/auth";
+import { ADMIN_ROLES, AUDIT_ACTIONS, DEFAULT_MEMBER_PERMISSIONS, GRANTABLE_PERMISSIONS, type Permission } from "@/types/auth";
 export const admin = pgSchema(DATABASE_SCHEMA);
 export const roleEnum = admin.enum("role", ADMIN_ROLES);
 export const stageEnum = admin.enum("session_stage", ["password", "enroll", "mfa", "full"]);
 export const actionEnum = admin.enum("audit_action", AUDIT_ACTIONS);
 const time = (name: string) => timestamp(name, { withTimezone: true });
+const memberPermissionValues = [...DEFAULT_MEMBER_PERMISSIONS, ...GRANTABLE_PERMISSIONS].map(permission => `'${permission}'`).join(", ");
+const requestPermissionValues = GRANTABLE_PERMISSIONS.map(permission => `'${permission}'`).join(", ");
 export const organisations = admin.table("organisations", {
   id: uuid().primaryKey().defaultRandom(), name: text().notNull(), key: text().notNull().unique(),
   createdAt: time("created_at").notNull().defaultNow(),
@@ -27,7 +29,11 @@ export const memberships = admin.table("memberships", {
   organisationId: uuid("organisation_id").notNull().references(() => organisations.id),
   userId: uuid("user_id").notNull().references(() => users.id), role: roleEnum().notNull(),
   active: boolean().notNull().default(true),
-}, t => [primaryKey({ columns: [t.organisationId, t.userId] })]);
+  permissions: text().array().$type<Permission[]>().notNull().default(sql.raw("ARRAY['portal:read','notifications:read']::text[]")),
+}, t => [
+  primaryKey({ columns: [t.organisationId, t.userId] }),
+  check("membership_permissions_valid", sql.raw(`"permissions" <@ ARRAY[${memberPermissionValues}]::text[]`)),
+]);
 export const sessions = admin.table("sessions", {
   tokenHash: text("token_hash").primaryKey(), userId: uuid("user_id").notNull(),
   organisationId: uuid("organisation_id").notNull(), stage: stageEnum().notNull(),
@@ -71,6 +77,33 @@ export const invitations = admin.table("invitations", {
   userId: uuid("user_id").notNull().unique().references(() => users.id),
   expiresAt: time("expires_at").notNull(),
 });
+export const accessRequests = admin.table("access_requests", {
+  id: uuid().primaryKey().defaultRandom(),
+  organisationId: uuid("organisation_id").notNull().references(() => organisations.id),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  permission: text().notNull(),
+  status: text().notNull().default("pending"),
+  createdAt: time("created_at").notNull().defaultNow(),
+  resolvedAt: time("resolved_at"),
+  resolvedBy: uuid("resolved_by").references(() => users.id),
+}, t => [
+  check("access_request_permission_valid", sql.raw(`"permission" in (${requestPermissionValues})`)),
+  check("access_request_status_valid", sql`${t.status} in ('pending', 'approved', 'denied')`),
+  check("access_request_resolution_valid", sql`(${t.status} = 'pending' and ${t.resolvedAt} is null and ${t.resolvedBy} is null) or (${t.status} <> 'pending' and ${t.resolvedAt} is not null and ${t.resolvedBy} is not null)`),
+  uniqueIndex("access_request_one_pending").on(t.organisationId, t.userId, t.permission).where(sql`${t.status} = 'pending'`),
+  index("access_request_org_status").on(t.organisationId, t.status, t.createdAt),
+]);
+export const adminEmailOutbox = admin.table("admin_email_outbox", {
+  id: uuid().primaryKey().defaultRandom(),
+  requestId: uuid("request_id").notNull().unique().references(() => accessRequests.id),
+  recipientId: uuid("recipient_id").notNull().references(() => users.id),
+  attempts: integer().notNull().default(0),
+  expiresAt: time("expires_at").notNull(),
+  availableAt: time("available_at").notNull().defaultNow(),
+}, t => [
+  check("admin_email_attempts", sql`${t.attempts} between 0 and 5`),
+  index("admin_email_available").on(t.availableAt),
+]);
 export const recoveryCodes = admin.table("recovery_codes", {
   tokenHash: text("token_hash").primaryKey(), userId: uuid("user_id").notNull().references(() => users.id),
   createdAt: time("created_at").notNull().defaultNow(),

@@ -3,6 +3,7 @@
 const { assert, testUrl, db, migrate, sql, eq, tables, crypto, seedOrganisation, login,
   readSession, setSessionCookie, createSession, verifyMfa } = require("./auth-setup.cjs");
 const { inviteMember, acceptInvitation } = require("../src/features/auth/invitations.ts");
+const { submitAccessRequest, readAccessManagement, resolveAccessRequest, updateMemberPermissions } = require("../src/features/auth/access.ts");
 const { generateRecoveryCodes, recoverAuthenticator } = require("../src/features/auth/recovery.ts");
 const { transferOwnership } = require("../src/features/auth/ownership.ts");
 const { clearSessionCookie } = require("../src/features/auth/session.ts");
@@ -72,7 +73,8 @@ async function invitations(owner, org) {
   const full = await verifyMfa(await generate({ secret: crypto.decrypt(enrolling.enrollmentSecret) }));
   await setSessionCookie(full);
   const client = await readSession();
-  assert.equal(client.stage, "full"); assert.equal(client.role, "staff");
+  assert.equal(client.stage, "full"); assert.equal(client.role, "admin");
+  assert.deepEqual(client.permissions, ["portal:read", "notifications:read"]);
   assert.equal(await acceptInvitation(token, "Different password 123!"), null);
   await session(owner.id, org);
   assert.equal(await inviteMember("client@example.test", await nextCode(owner.id)), "email-unavailable");
@@ -97,6 +99,28 @@ async function recovery(client, org) {
   const enrollment = await readSession(); assert.equal(enrollment.stage, "enroll");
   const full = await verifyMfa(await generate({ secret: crypto.decrypt(enrollment.enrollmentSecret) }));
   await setSessionCookie(full); assert.equal((await readSession()).organisationId, org);
+}
+async function accessManagement(owner, client, org) {
+  await session(client.userId, org);
+  assert.deepEqual((await readSession()).permissions, ["portal:read", "notifications:read"]);
+  assert.equal(await submitAccessRequest({ permission: "appointments:read" }), "sent");
+  assert.equal(await submitAccessRequest({ permission: "appointments:read" }), "pending", "duplicate pending requests are not queued");
+  const [request] = await db().select().from(tables.accessRequests);
+  assert.equal(request.permission, "appointments:read");
+  assert.equal((await db().select().from(tables.adminEmailOutbox)).length, 1, "access request queues owner email");
+
+  await session(owner.id, org);
+  const management = await readAccessManagement();
+  assert.ok(management.requests.some(item => item.id === request.id && item.email === "client@example.test"));
+  assert.equal(await resolveAccessRequest({ requestId: request.id, decision: "approve", code: await nextCode(owner.id) }), true);
+  assert.equal((await db().select().from(tables.adminEmailOutbox)).length, 0, "review clears the queued email");
+
+  await session(client.userId, org);
+  assert.ok((await readSession()).permissions.includes("appointments:read"));
+  await session(owner.id, org);
+  assert.equal(await updateMemberPermissions({ memberId: client.userId, permissions: [], code: await nextCode(owner.id) }), true);
+  await session(client.userId, org);
+  assert.deepEqual((await readSession()).permissions, ["portal:read", "notifications:read"], "owner can revoke optional access");
 }
 async function handover(owner, client, org) {
   await session(owner.id, org);
@@ -149,8 +173,9 @@ async function handover(owner, client, org) {
 async function main() {
   const { owner, org } = await prepare();
   const client = await invitations(owner, org);
+  await accessManagement(owner, client, org);
   await recovery(client, org);
   await handover(owner, client, org);
-  console.log("Passed: expiring/rotated single-use invitations, mandatory MFA, recovery replay/races, tenant isolation, fresh MFA, atomic handover, old-access revocation, permanent latch and runtime permissions. No email sent.");
+  console.log("Passed: least-privilege invitations, owner-managed access requests/grants/revocation, mandatory MFA, recovery replay/races, tenant isolation, atomic handover, permanent latch and runtime permissions. No email sent.");
 }
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => { await db().$client.end(); });

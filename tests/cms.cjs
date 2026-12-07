@@ -91,11 +91,27 @@ async function publishing(owner, org) {
 async function permissions(owner, org) {
   const [staff] = await db().insert(tables.users).values({ email: "editor@example.test", passwordHash: await crypto.hashPassword("TestPasswordOnly123"),
     mustChangePassword: false, mfaSecret: crypto.encrypt(generateSecret()) }).returning();
-  await db().insert(tables.memberships).values({ userId: staff.id, organisationId: org, role: "staff" });
+  await db().insert(tables.memberships).values({ userId: staff.id, organisationId: org, role: "admin",
+    permissions: ["portal:read", "notifications:read", "content:edit"] });
   await session(staff.id, org);
   const values = findDefinition("/about").initial;
   assert.equal((await mutateCms({ path: "/about", operation: "publish", version: 0, values })).code, "denied");
   assert.equal((await mutateCms({ path: "/about", operation: "save", version: 0, values })).ok, true);
+
+  const [publisher] = await db().insert(tables.users).values({ email: "publisher@example.test", passwordHash: await crypto.hashPassword("TestPasswordOnly123"),
+    mustChangePassword: false, mfaSecret: crypto.encrypt(generateSecret()) }).returning();
+  await db().insert(tables.memberships).values({ userId: publisher.id, organisationId: org, role: "admin",
+    permissions: ["portal:read", "notifications:read", "content:publish"] });
+  await session(publisher.id, org);
+  const initial = await loadCms("/services");
+  assert.equal(initial.ok, true, "Publish permission includes CMS read access");
+  const altered = { ...initial.snapshot.values, [Object.keys(initial.snapshot.values)[0]]: "Unapproved change" };
+  const published = await mutateCms({ path: "/services", operation: "publish", version: initial.snapshot.version, values: altered });
+  assert.equal(published.ok, true);
+  assert.deepEqual(published.snapshot.values, initial.snapshot.values, "Publish-only access publishes the saved draft, not submitted values");
+  assert.deepEqual(await publicValues("/services"), initial.snapshot.values);
+  assert.equal((await mutateCms({ path: "/services", operation: "save", version: published.snapshot.version, values: altered })).code, "denied");
+
   const [other] = await db().insert(tables.organisations).values({ name: "Other test organisation", key: "cms-test-other" }).returning();
   await db().insert(tables.memberships).values({ userId: owner.id, organisationId: other.id, role: "admin" });
   await session(owner.id, other.id);

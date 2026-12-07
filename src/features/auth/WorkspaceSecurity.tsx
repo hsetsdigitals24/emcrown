@@ -8,6 +8,7 @@ import SecurityTabs from "@/features/auth/SecurityTabs";
 import SecurityRefresh from "@/features/auth/SecurityRefresh";
 import SecurityForm from "@/features/auth/SecurityForm";
 import WorkspaceIcon from "@/features/auth/WorkspaceIcon";
+import AccessManagement from "@/features/auth/AccessManagement";
 
 export default async function WorkspaceSecurity() {
   const details = await securityDetails();
@@ -25,6 +26,7 @@ export default async function WorkspaceSecurity() {
           </details>
         </SecurityCard>
       </div>
+      {details?.isOwner && <AccessManagement />}
     </section>
   </>;
   const team = details && (details.isOwner || details.locked) ? <>
