@@ -146,6 +146,13 @@ async function checkRoutes() {
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(HomeContent, { content: stale, records: [] })), /STALE IDENTITY/);
   const about = CMS_DEFINITIONS.find(entry => entry.path === '/about');
   assert.ok(!about.fields.some(field => ['insurance.buttonLabel', 'insurance.buttonLink'].includes(field.key)));
+  // A saved four-item menu gains the physician link without moving edited labels onto other routes.
+  const fourItemMenu = { ...require('../src/config/cms/registry.ts').findDefinition('/_site').initial, 'navigation.items.2.label': 'Visits', 'navigation.items.2.href': '/book', 'navigation.items.3.label': 'Say hello', 'navigation.items.3.href': '/contact' };
+  delete fourItemMenu['navigation.items.4.label'];
+  delete fourItemMenu['navigation.items.4.href'];
+  const migratedMenu = storedValues('/_site', fourItemMenu);
+  assert.deepEqual([2, 3, 4].map(index => [migratedMenu[`navigation.items.${index}.label`], migratedMenu[`navigation.items.${index}.href`]]),
+    [['Find your physician', '/physicians'], ['Visits', '/book'], ['Say hello', '/contact']]);
   const legacyAbout = storedValues('/about', {
     'content.hero.headline': 'Previous published hero',
     'content.hero.image.src': '/media/hero-care.jpg',
@@ -214,6 +221,11 @@ async function checkRoutes() {
       assert.match(html, /\/media\/dr-margaret-mgbemena\.jpg/);
       assert.doesNotMatch(html, /Care starts with|Understanding is part of care|A little preparation makes a difference/);
     }
+    if (path === 'physicians') {
+      assert.match(html, /href="\/physicians\/margaret-mgbemena"/);
+      // No stated role or biography: not presented as a physician.
+      assert.doesNotMatch(html, /Susan Thyme/);
+    }
     if (path === "contact") {
       assert.equal((html.match(/<iframe/g) ?? []).length, 1);
       assert.match(html, /src="https:\/\/www.google.com\/maps\?/);
@@ -263,6 +275,13 @@ async function checkRoutes() {
     }
     await assert.rejects(route.default({params:Promise.resolve({slug:'missing'})}), error=>error.digest==='NEXT_HTTP_ERROR_FALLBACK;404');
   }
+  const physicianRoute = require('../src/app/(public)/physicians/[slug]/page.tsx');
+  const physicianPage = { params: Promise.resolve({ slug: 'margaret-mgbemena' }) };
+  const physicianHtml = renderToStaticMarkup(await physicianRoute.default(physicianPage));
+  assert.match(physicianHtml, /<h1[^>]*>Margaret Mgbemena<\/h1>/);
+  assert.match(physicianHtml, /Lead Physician/);
+  assert.match(physicianHtml, /href="\/book"/);
+  assert.match((await physicianRoute.generateMetadata(physicianPage)).alternates.canonical, /\/physicians\/margaret-mgbemena$/);
   const PageContent = require('../src/features/cms/PageContent.tsx').default;
   const customService = renderToStaticMarkup(React.createElement(PageContent, {
     path: PRACTICE_SERVICES[0].path, siteValues: {}, values: {

@@ -1,4 +1,5 @@
 // Shared renderer: public server pages and preview use the same seeds and components.
+import { teamProfiles } from "@/features/physicians/team-profiles";
 import type { PublicPhysician } from "@/types/clinical";
 import { PublicPhysicianList } from "@/features/physicians/PublicPhysicians";
 import { HOME_SEED, SITE_SEED, BOOKING_SEED, PAGE_SEEDS } from "@/config/cms/content";
@@ -30,7 +31,9 @@ export default function PageContent({ path, values, siteValues, context = {}, pr
     const backLabel = navigation.items.find(item => item.href === SERVICES_SEED.path)?.label ?? SERVICES_SEED.metadata.title;
     return <ServiceContent service={applyContent({ content: service }, values).content} backLabel={backLabel} />;
   }
-  if (path === "/physicians" && physicianRecords?.length) return <PublicPhysicianList records={physicianRecords} content={applyContent(PAGE_SEEDS["/physicians"], values).content} site={applyContent(SITE_SEED, siteValues)} />;
+  const directory = path !== "/physicians" ? [] : physicianRecords?.length ? physicianRecords
+    : context["/about"] === null ? [] : teamProfiles(applyContent(ABOUT_SEED, context["/about"] ?? {}).team);
+  if (directory.length) return <PublicPhysicianList records={directory} content={applyContent(PAGE_SEEDS["/physicians"], values).content} site={applyContent(SITE_SEED, siteValues)} />;
   if (path === "/book" && schedule) return <BookingContent content={applyContent(BOOKING_SEED, values)} site={applyContent(SITE_SEED, siteValues)} schedule={schedule} />;
   if (path === "/" || path === "/_site") {
     const content = applyContent(HOME_SEED, path === "/" ? values : context["/"] ?? {});

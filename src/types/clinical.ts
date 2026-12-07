@@ -7,6 +7,8 @@ export type ProviderSchedule = z.infer<typeof scheduleSchema>;
 export type PatientDetails = z.infer<typeof patientSchema>;
 export type VisitStatus = "requested" | "confirmed" | "cancelled" | "completed" | "no_show";
 export type PublicPhysician = Pick<PhysicianProfile, "fullName" | "title" | "bio" | "credentials" | "specialties" | "languages" | "photo" | "slug"> & { id: string; bookingAvailable: boolean };
+// Team biographies shown as profiles carry a role and the general booking link.
+export type PublicPhysicianPage = PublicPhysician & { role?: string; bookingHref?: string };
 export type Appointment = { id: string; physicianId: string; locationId: string; typeId: string; startUtc: string; endUtc: string; status: VisitStatus; version: number; patient: PatientDetails };
 export type AvailabilitySlot = { physicianId: string; locationId: string; typeId: string; startUtc: string; endUtc: string; bufferMinutes: number };
 export type ClinicalResult<T> = { ok: true; data: T } | { ok: false; code: "invalid" | "denied" | "conflict" | "unavailable" };

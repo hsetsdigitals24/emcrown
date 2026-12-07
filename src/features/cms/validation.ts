@@ -47,6 +47,14 @@ export function storedValues(path: string, input: unknown): CmsValues | null {
       }
     }
   }
+  // Four-item menus predate the physician link at position 2: move later items along and keep staff edits.
+  if (path === "/_site" && parsed.data["navigation.items.3.href"] !== undefined && parsed.data["navigation.items.4.href"] === undefined) {
+    for (const part of ["label", "href"]) {
+      known[`navigation.items.4.${part}`] = parsed.data[`navigation.items.3.${part}`];
+      known[`navigation.items.3.${part}`] = parsed.data[`navigation.items.2.${part}`];
+      known[`navigation.items.2.${part}`] = definition.initial[`navigation.items.2.${part}`];
+    }
+  }
   // Retire only the old insurance guide; preserve unrelated staff edits and route IDs.
   const prefix = path === "/" ? "services.items.4." : path === "/services/service-5" ? "content." : null;
   if (prefix && known[`${prefix}title`] === "Checking insurance and visit costs") {
