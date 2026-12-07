@@ -14,7 +14,7 @@ export default function HomeContent({ content, preview = false, records = [], in
   const physicianContent = records?.length ? { ...content.physicians, isMock: false, physicians: records.slice(0, 3).map(record => ({ id: record.id, name: physicianName(record),
     booking: record.bookingAvailable ? { label: content.physicians.labels.book, href: `/book?physician=${encodeURIComponent(record.slug)}` } : undefined,
     specialty: record.specialties, photo: record.photo, photoLabel: physicianName(record), link: { label: content.physicians.labels.profile, href: `/physicians/${record.slug}` } })) } : { ...content.physicians, physicians: [] };
-  const sections = <div className="reference-home" data-homepage><Hero content={content.hero} />
+  const sections = <div className="reference-home" data-homepage><Hero content={content.hero} services={content.services} hours={content.location.hours} />
     <About content={content.about} /><Services content={content.services} /><Physicians content={physicianContent} unavailable={records === null} />
     <Testimonials content={content.testimonials} />{insuranceAvailable && <Insurance content={content.insurance} />}<Location content={content.location} /></div>;
   return preview ? <div className="cms-site-preview">{sections}</div> : <HomeMotion>{sections}</HomeMotion>;

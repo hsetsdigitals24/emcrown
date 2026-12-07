@@ -37,7 +37,7 @@
 .practice-service-card-link::after {
   content: "";
   pointer-events: none;
-  border: 2px solid var(--color-accentOrange);
+  border: 2px solid var(--color-glow);
   border-radius: inherit;
   opacity: 0;
 }
@@ -50,7 +50,7 @@
   backdrop-filter: blur(8px);
 }
 .editorial-site .practice-service-card-copy h2 {
-  font: 750 clamp(1.2rem, 2.4vw, 1.625rem) / 1.23 var(--font-heading);
+  font: 500 clamp(1.2rem, 2.4vw, 1.625rem) / 1.23 var(--font-heading);
   letter-spacing: -.025em;
 }
 .practice-service-card-copy p { margin-top: .45rem; color: var(--color-surfaceTint); font-size: .9375rem; line-height: 1.55; }
@@ -63,7 +63,7 @@
   font-weight: 750;
   letter-spacing: .04em;
 }
-.practice-service-card-action span { color: var(--color-accentOrange); }
+.practice-service-card-action span { color: var(--color-glow); }
 .practice-service-back {
   display: inline-flex;
   align-items: center;
@@ -93,7 +93,7 @@
   color: var(--color-navy);
   font-family: var(--font-heading);
   font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.45;
 }
 .practice-service-detail-card::before {

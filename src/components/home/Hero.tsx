@@ -1,17 +1,28 @@
-// Server component: full-viewport homepage hero with CMS-managed copy and media.
+// Server component: homepage hero with CMS copy, service callouts and practical visit facts.
+import HeroCallouts from "@/components/home/HeroCallouts";
+import HeroFacts from "@/components/home/HeroFacts";
 import HeroVideo from "@/components/home/HeroVideo";
 import PageHero from "@/components/pages/PageHero";
 import Button from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Typography";
-import type { HeroContent } from "@/types/home";
-export default function Hero({ content }: { content: HeroContent }) {
+import { HERO_ARTWORK } from "@/config/home-content";
+import type { HeroContent, HomeBlock } from "@/types/home";
+
+export default function Hero({ content, services, hours }: { content: HeroContent; services?: HomeBlock; hours?: string }) {
+  // Callout lines point at the helix, so they are omitted when staff choose other media.
+  const showCallouts = services && content.media.poster === HERO_ARTWORK && !content.media.video;
   return <section id={content.id} aria-labelledby="hero-heading">
     <PageHero image={{ src: content.media.poster, alt: content.photoLabel }} imageField="hero.media.poster" group="hero"
-      video={<HeroVideo key={content.media.video} src={content.media.video} />}>
+      video={content.media.video && <HeroVideo key={content.media.video} src={content.media.video} />}
+      overlay={showCallouts && <HeroCallouts labels={services.items.map(item => item.title)} />}
+      footer={<HeroFacts content={content} hours={hours} />}>
       <Heading as="h1" id="hero-heading" highlightedPhrase={content.highlightedPhrase}
         cmsFields={{ headline: "hero.headline", highlightedPhrase: "hero.highlightedPhrase" }}>{content.headline}</Heading>
       {content.subheading && <p data-cms-field="hero.subheading">{content.subheading}</p>}
-      <div data-cms-field="hero.buttonLabel"><Button purpose="primary" bookingAction href={content.buttonLink}>{content.buttonLabel}<span aria-hidden="true">›</span></Button></div>
+      <div className="home-hero-actions">
+        <Button purpose="primary" bookingAction href={content.buttonLink} cmsField="hero.buttonLabel">{content.buttonLabel}<span aria-hidden="true">→</span></Button>
+        {services?.buttonLabel && <Button className="home-hero-secondary" href={services.buttonLink} cmsField="services.buttonLabel">{services.buttonLabel}<span aria-hidden="true">→</span></Button>}
+      </div>
     </PageHero>
   </section>;
 }
