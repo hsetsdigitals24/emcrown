@@ -36,5 +36,17 @@ async function main() {
     try { await migrate(drizzle(client), { migrationsFolder: "drizzle" }); } finally { await client.end(); }
   } else throw new Error("Unknown auth operation");
 }
+function safeErrorDetails(error) {
+  if (!(error instanceof Error)) return { errorType: "UnknownError" };
+  const errorType = /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(error.name) ? error.name : "UnknownError";
+  const code = error.code;
+  return {
+    errorType,
+    ...(typeof code === "string" && /^[A-Z0-9_]{2,32}$/.test(code) ? { code } : {}),
+  };
+}
 if (require.main === module) main().then(() => { console.log("Auth operation completed."); process.exit(0); })
-  .catch(() => { console.error("Auth operation failed. Check configuration and database setup; no credentials were logged."); process.exit(1); });
+  .catch(error => {
+    console.error("Auth operation failed; diagnostic details contain no message or credentials.", safeErrorDetails(error));
+    process.exit(1);
+  });
