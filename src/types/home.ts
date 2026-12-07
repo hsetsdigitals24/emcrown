@@ -9,7 +9,8 @@ export type HomeBlock = SectionContent & { items: HomeItem[] };
 export type InsuranceContent = Pick<SectionContent, "id" | "status" | "isMock" | "eyebrow" | "headline" | "highlightedPhrase" | "body">;
 export type HeroContent = HomeBlock & {
   photoLabel: string; chip: string;
-  notice: string; imageCaption: string;
+  notice: string; imageCaption: string; hoursLabel: string;
+  facts: Array<{ id: string; icon: "calendar" | "location"; label: string; value: string; note: string }>;
   media: { poster: string; photo: string; video: string; label: string };
 };
 export type BookingStepsContent = HomeBlock & { background: { images: string[]; label: string } };

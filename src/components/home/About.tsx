@@ -14,7 +14,7 @@ export default function About({ content }: { content: AboutContent }) {
       <div className="reference-about-copy"><BlockHeading content={content} cmsPrefix="about" />
         <h3 data-cms-field="about.subheading">{content.subheading}</h3>
         <ul className="reference-values">{content.items.map((item, index) => <li key={item.id} data-cms-id={item.id}><span aria-hidden="true">✓</span><span data-cms-field={"about.items." + index + ".title"}>{item.title}</span></li>)}</ul>
-        <div className="reference-actions" data-cms-field="about.buttonLabel"><Button purpose="primary" href={content.buttonLink}>{content.buttonLabel}<span aria-hidden="true">›</span></Button></div>
+        <div className="reference-actions" data-cms-field="about.buttonLabel"><Button purpose="primary" href={content.buttonLink}>{content.buttonLabel}<span aria-hidden="true">→</span></Button></div>
       </div>
     </div></Container>
   </section>;

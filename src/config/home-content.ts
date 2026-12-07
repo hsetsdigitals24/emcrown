@@ -5,16 +5,21 @@ function block(id: string, eyebrow: string, headline: string, highlightedPhrase:
   return { id, status: "draft", isMock: true, eyebrow, headline, highlightedPhrase,
     subheading: "", body, buttonLabel: "", buttonLink: "", items: [] };
 }
+export const HERO_ARTWORK = "/media/hero-helix.webp";
 export const HERO: HeroContent = {
   ...block("home", "", "Need to see", "a doctor?",
     ""),
   subheading: "Walk-Ins & Same Day available at EmCrown Physician Services",
   buttonLabel: "Book an appointment", buttonLink: "/book",
-  photoLabel: "People talking during a consultation",
-  media: { poster: "/media/hero-consultation.jpg", photo: "/media/hero-care.jpg", video: "/media/hero-consultation.mp4",
+  photoLabel: "Illustration of a DNA helix",
+  media: { poster: HERO_ARTWORK, photo: "/media/hero-care.jpg", video: "",
     label: "A consultation with a physician" },
   chip: "Start with a conversation", imageCaption: "A space for your next chapter.",
-  notice: "",
+  notice: "", hoursLabel: "Practice hours",
+  facts: [
+    { id: "fact-visits", icon: "calendar", label: "Appointments", value: "Same day", note: "Walk-ins available" },
+    { id: "fact-location", icon: "location", label: "Location", value: "Stuart", note: "Florida" },
+  ],
   items: [
     { id: "trust-1", title: "Free parking", description: "" },
     { id: "trust-2", title: "ADA accessible", description: "" },

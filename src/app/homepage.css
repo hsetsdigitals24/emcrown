@@ -1,43 +1,39 @@
 /* Homepage sections and the shared appointment banner. */
-.reference-home :is(h1, h2, h3), .editorial-site .closing-section h2 { font-family: var(--font-heading); font-weight: 700; }
+.reference-home :is(h1, h2, h3), .editorial-site .closing-section h2 { font-family: var(--font-heading); }
 .reference-home .page-hero {
-  --page-hero-copy-width: 62rem;
-  --page-hero-body-width: 40rem;
-  --page-hero-heading-size: clamp(2.5rem, 1.625rem + 5.9vw, 6rem);
-  min-height: 100vh;
+  --page-hero-copy-width: 40rem;
+  --page-hero-body-width: 30rem;
+  --page-hero-heading-size: clamp(2.75rem, 1.5rem + 4.4vw, 5.5rem);
   min-height: 100svh;
-  padding-block: 6rem;
 }
-.reference-home .page-hero-photo { inset-inline: 0; }
 .reference-home .page-hero-photo img, .home-hero-video { object-position: center; }
-.reference-home .page-hero::before {
-  pointer-events: none;
-  background: color-mix(in srgb, var(--color-footer) 40%, transparent);
+.reference-home .page-hero-frame { justify-content: space-between; gap: 3rem; }
+.reference-home .page-hero-copy { margin-block: auto; }
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: .75rem; }
+.home-hero-actions a { min-height: 3rem; gap: .75rem; font-size: 1rem; font-weight: 600; }
+.home-hero-actions .home-hero-secondary {
+  border-color: color-mix(in srgb, var(--color-background) 60%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  color: var(--color-background);
 }
-.reference-home .page-hero-copy {
-  justify-items: center;
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  text-align: center;
-  text-wrap: balance;
+.home-hero-actions .home-hero-secondary:hover { background: color-mix(in srgb, var(--color-background) 16%, transparent); }
+.home-hero-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+.home-hero-facts > div:nth-child(3) { grid-column: 1 / -1; }
+.home-hero-facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .75rem; align-content: start; }
+.home-hero-facts .reference-feature-icon { grid-row: 1 / 3; align-self: center; width: 1.75rem; height: 1.75rem; color: var(--color-glow); }
+.home-hero-facts :is(dt, dd span) { color: var(--color-surfaceSoft); font-size: .75rem; line-height: 1.5; }
+.home-hero-facts strong { display: block; font-family: var(--font-heading); font-size: clamp(1.375rem, 2.2vw, 2rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
+.home-hero-callouts { display: none; }
+@media (min-width: 48rem) {
+  .home-hero-facts { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(1.75rem, 2.8vw, 3.5rem); }
 }
-.reference-home .page-hero .page-hero-copy > p { font-size: clamp(1rem, 1.5vw, 1.125rem); }
-.reference-home .page-hero .booking-action { min-height: var(--spacing-target); padding: .375rem 1rem; font-size: .9375rem; }
-.reference-home .page-hero .booking-action-content { gap: .5rem; }
-.reference-home .page-hero .booking-action [aria-hidden] { font-size: 1.125rem; }
-@media (prefers-reduced-motion: no-preference) {
-  .reference-home .page-hero-copy:not(:where([data-preview] *, .cms-preview-root *)) { animation: none; }
-  .reference-home .page-hero-copy:not(:where([data-preview] *, .cms-preview-root *)) > :is(h1, p[data-cms-field="hero.subheading"], div[data-cms-field="hero.buttonLabel"]) {
-    animation: homepage-hero-text-in 700ms cubic-bezier(.16, 1, .3, 1) var(--homepage-hero-text-delay, 80ms) both;
-  }
-  .reference-home .page-hero-copy > h1 { --homepage-hero-text-delay: 80ms; }
-  .reference-home .page-hero-copy > p[data-cms-field="hero.subheading"] { --homepage-hero-text-delay: 200ms; }
-  .reference-home .page-hero-copy > div[data-cms-field="hero.buttonLabel"] { --homepage-hero-text-delay: 320ms; }
-}
-@keyframes homepage-hero-text-in {
-  from { opacity: 0; transform: translateY(1rem); }
-  to { opacity: 1; transform: translateY(0); }
+/* Narrower or squarer windows crop the artwork too tightly for readable labels. */
+@media (min-width: 80rem) and (min-aspect-ratio: 3 / 2) {
+  .home-hero-callouts { display: block; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  .home-hero-callouts path { fill: none; stroke: var(--color-background); stroke-opacity: .5; stroke-width: 1.5; }
+  .home-hero-callouts circle { fill: var(--color-background); }
+  .home-hero-callouts .home-hero-callout-halo { fill-opacity: .25; }
+  .home-hero-callouts text { fill: var(--color-background); font-size: 23px; font-weight: 500; }
 }
 .home-hero-video {
   position: absolute;
@@ -50,46 +46,44 @@
 }
 .home-hero-video[data-has-frame="false"] { opacity: 0; }
 .cms-preview-root[data-cms-mode="edit"] .home-hero-video { display: none; }
-@media (min-width: 80rem) {
-  .reference-home .page-hero { padding-block: 8.75rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   .home-hero-video { display: none; }
 }
 .reference-home .home-section { padding-block: var(--spacing-section-mobile); }
 :is(.reference-home, .closing-section) .block-heading { max-width: 54rem; gap: 1rem; margin-bottom: 2.5rem; }
-:is(.reference-home, .closing-section) .block-heading h2 { color: var(--color-text); font-size: clamp(1.75rem, 3.2vw, 2.5rem); letter-spacing: -.035em; line-height: 1.3; }
-:is(.reference-home, .closing-section) .block-heading h2 .text-highlight { color: var(--color-accentOrange); text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 2px; }
-:is(.reference-home, .closing-section) .block-heading .text-eyebrow { display: flex; align-items: center; gap: .75rem; color: var(--color-text); font-size: .8125rem; letter-spacing: .1em; }
-:is(.reference-home, .closing-section) .block-heading .text-eyebrow::before { content: ""; width: 1.5rem; height: 2px; background: var(--color-accentOrange); }
-.reference-home .block-heading.text-center .text-eyebrow { justify-content: center; }
+:is(.reference-home, .closing-section) .block-heading h2 { color: var(--color-text); font-size: clamp(2rem, 3.8vw, 3.25rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.12; }
+:is(.reference-home, .closing-section) .block-heading h2 .text-highlight { color: inherit; font-weight: 600; }
+:is(.reference-home, .closing-section) .block-heading .text-eyebrow { color: var(--color-primary); font-size: .8125rem; letter-spacing: .06em; }
 :is(.reference-home, .closing-section) .block-heading > p:last-child { max-width: 48rem; font-size: 1rem; line-height: 1.8; }
 .reference-home .reference-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.75rem; }
-:is(.reference-home, .closing-section) a[class*="rounded-pill"] { gap: .75rem; border-radius: var(--radius-control); padding-inline: 1.25rem; }
-:is(.reference-home, .closing-section) a[class*="rounded-pill"] span[aria-hidden] { font-size: 1.25rem; }
+:is(.reference-home, .closing-section) a[class*="rounded-pill"] { gap: .75rem; }
 .reference-centered { justify-content: center; text-align: center; }
 .reference-eyebrow { text-transform: uppercase; font-size: .8125rem; letter-spacing: .12em; font-weight: 600; }
 .reference-features { display: grid; gap: 1.5rem; }
 .reference-feature { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; min-width: 0; padding: 2rem; border-radius: var(--radius-feature); background: var(--color-sectionAlt); }
 .reference-feature-top { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: .5rem; }
 .reference-feature-top > span { color: var(--color-surfaceSoft); font-family: var(--font-heading); font-size: 3rem; font-weight: 800; line-height: 1; }
-.reference-feature-icon { width: 3.5rem; height: 3.5rem; flex-shrink: 0; color: var(--color-accentOrange); }
-.reference-feature h3 { font-size: 1.375rem; line-height: 1.45; letter-spacing: -.025em; }
+.reference-feature-icon { width: 3.5rem; height: 3.5rem; flex-shrink: 0; color: var(--color-primary); }
+.reference-feature h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.45; letter-spacing: -.025em; }
 .reference-feature p { font-size: 1rem; line-height: 1.75; color: var(--color-textSecondary); }
 .reference-feature a { margin-top: auto; }
-.reference-about { background: var(--color-sectionAlt); }
-.reference-home :is(.reference-about, #physicians, .location-section) .block-heading h2 .text-highlight { color: inherit; text-decoration-color: var(--color-accentOrange); }
+.reference-about { background: var(--color-background); }
 .reference-about-grid { display: grid; align-items: center; gap: 2.5rem; }
-.reference-about-photo { overflow: hidden; border-radius: var(--radius-picture); background: var(--color-surfaceSoft); }
-.reference-about-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%; }
+.reference-about-photo {
+  padding: clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 4.5rem) 0;
+  overflow: hidden;
+  border-radius: var(--radius-feature);
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--color-glow) 45%, transparent), transparent 70%), var(--color-surfaceTint);
+}
+.reference-about-photo img { width: 100%; border-radius: var(--radius-feature) var(--radius-feature) 0 0; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%; }
 .reference-about-copy .block-heading { margin-bottom: 1.5rem; }
 .reference-about-copy h3 { font-size: 1rem; margin-bottom: .75rem; }
 .reference-values { display: grid; gap: .75rem; font-size: 1rem; }
 .reference-values li { display: flex; align-items: baseline; gap: .75rem; }
 .reference-values li > span[aria-hidden] { color: var(--color-primary); font-weight: 700; }
-.reference-home .services-section { background: var(--color-background); }
+.reference-home .services-section { background: var(--color-sectionAlt); }
 .reference-service { border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); }
-.reference-home #physicians { background: var(--color-sectionAlt); }
+.reference-home #physicians { background: var(--color-background); }
 .reference-home .physicians-grid {
   --physician-card-width: 100%;
   display: flex;
@@ -100,32 +94,34 @@
 .reference-home .physician-card {
   flex: 0 0 var(--physician-card-width);
   max-width: 28rem;
-  border: 0;
   box-shadow: none;
 }
-.reference-home .physician-card h3 { font-weight: 700; color: var(--color-primary); }
+.reference-home .physician-card h3 { font-weight: 500; color: var(--color-primary); }
 .reference-physician-avatar { display: grid; place-items: center; min-height: 15rem; background: var(--color-surfaceTint); }
 .reference-physician-avatar svg { width: 5rem; height: 5rem; }
-.reference-insurance-grid { display: grid; gap: 2.5rem; align-items: center; }
+.reference-home .reference-insurance { padding-top: 0; }
+.reference-insurance-grid {
+  padding: clamp(1.75rem, 5vw, 4.5rem);
+  border-radius: var(--radius-feature);
+  background: radial-gradient(ellipse at 90% 20%, color-mix(in srgb, var(--color-glow) 40%, transparent), transparent 60%), var(--color-surfaceTint);
+}
+.reference-home .reference-insurance-grid .block-heading { margin-bottom: 0; }
 .reference-home .location-section { background: var(--color-sectionAlt); }
-.reference-home .location-details { display: grid; gap: 1rem; padding: 2rem; border: 0; box-shadow: none; }
+.reference-home .location-details { display: grid; justify-content: start; gap: 1rem; padding: 2rem; border: 0; box-shadow: none; }
 .reference-home .location-details > .text-eyebrow { color: var(--color-text); }
 .reference-home .location-details > a:last-child { justify-self: start; }
-.editorial-site .closing-section { background: var(--color-primary); }
+.editorial-site .closing-section { padding-block: 1.5rem; background: var(--color-ink); }
 .reference-closing-photo { position: absolute; inset: 0; z-index: -2; }
 .reference-closing-photo img { object-fit: cover; object-position: 70% center; }
-.closing-section::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 90%, transparent) 60%, color-mix(in srgb, var(--color-navy) 65%, transparent)); }
-.closing-content { align-items: center; text-align: center; }
+.closing-section::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--color-ink) 10%, color-mix(in srgb, var(--color-ink) 72%, transparent)); }
+.closing-content { align-items: center; padding: clamp(2.5rem, 6vw, 5rem) 1.5rem; border: 1px solid color-mix(in srgb, var(--color-background) 35%, transparent); border-radius: var(--radius-feature); text-align: center; }
 .closing-section .closing-content .block-heading { max-width: 45rem; margin-bottom: 1.25rem; }
-.closing-section .block-heading .text-eyebrow { justify-content: center; }
 .editorial-site .closing-section .block-heading :is(h2, p) { color: var(--color-background); }
-.editorial-site .closing-section .block-heading h2 .text-highlight { color: inherit; text-decoration-color: var(--color-accentOrange); }
-.closing-content > a { border: 1px solid color-mix(in srgb, var(--color-background) 45%, transparent); }
+.editorial-site .closing-section .block-heading .text-eyebrow { color: var(--color-glow); }
+.closing-content > a { font-size: 1rem; }
 .closing-content :focus-visible { outline-color: var(--color-background); }
 @media (max-width: 63.999rem) {
-  .closing-section { padding-block: 4rem; }
   .closing-section .closing-content .block-heading { margin-bottom: .75rem; }
-  .closing-section .block-heading h2 { font-size: clamp(1.625rem, 3.5vw, 2rem); }
   .closing-section .block-heading > p:last-child { font-size: .9375rem; line-height: 1.6; }
 }
 @media (min-width: 48rem) {
@@ -140,22 +136,19 @@
   .reference-home .physicians-grid { --physician-card-width: calc((100% - 2 * var(--editorial-gap)) / 3); }
 }
 @media (min-width: 80rem) {
-  .reference-feature { min-height: 25rem; padding: 3rem; }
+  .reference-feature { min-height: 23rem; padding: 2.5rem; }
   .reference-about-photo img { aspect-ratio: 5 / 6; }
 }
 @media (max-width: 47.999rem) {
-  :is(.reference-home, .closing-section) .block-heading h2 { font-size: 1.875rem; }
+  :is(.reference-home, .closing-section) .block-heading h2 { font-size: 2rem; }
   :is(.reference-home, .closing-section) .block-heading h2 .text-highlight { display: inline; }
-  .closing-section { padding-block: 2.5rem; }
   .closing-section .closing-content .block-heading { margin-bottom: .5rem; }
-  .closing-section .block-heading h2 { font-size: 1.5rem; }
   .closing-content > a { padding-inline: 1rem; }
-  .reference-about-photo { max-width: 28rem; width: 100%; margin-inline: auto; border-radius: var(--radius-picture) var(--radius-picture) var(--radius-feature) var(--radius-feature); }
   .reference-feature { padding: 2rem; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .reference-feature, .reference-home .physician-card, .reference-home .location-details { position: relative; transition: transform 300ms cubic-bezier(.16, 1, .3, 1); }
-  .reference-feature::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-accentOrange); border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity 250ms ease; }
+  .reference-feature::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-primary); border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity 250ms ease; }
   .reference-feature:hover, .reference-feature:focus-within, .reference-home .physician-card:hover, .reference-home .physician-card:focus-within, .reference-home .location-details:focus-within { transform: translateY(-6px); }
   .reference-feature:hover::after, .reference-feature:focus-within::after { opacity: .7; }
   .reference-feature .reference-feature-icon { transition: transform 350ms cubic-bezier(.16, 1, .3, 1); }

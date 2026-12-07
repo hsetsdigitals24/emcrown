@@ -10,7 +10,7 @@ export default function Location({ content }: { content: LocationContent }) {
       <div className="location-details"><p className="text-eyebrow uppercase tracking-eyebrow">{content.detailsLabel}</p><address>{content.address}</address>
         <p>{content.hours}</p>
         <a className="inline-flex min-h-target items-center gap-3 text-primary" href={content.directions.href}>{content.directions.label}<span aria-hidden="true">↗</span></a>
-        {content.buttonLabel && <Button purpose="primary" href={content.buttonLink} cmsField="location.buttonLabel">{content.buttonLabel}<span aria-hidden="true">›</span></Button>}
+        {content.buttonLabel && <Button purpose="primary" href={content.buttonLink} cmsField="location.buttonLabel">{content.buttonLabel}<span aria-hidden="true">→</span></Button>}
       </div></div></Container>
   </section>;
 }

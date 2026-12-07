@@ -1,5 +1,21 @@
 /* Public frontend: shared clinical editorial surfaces, scoped away from the staff workspace. */
-.editorial-site { --editorial-gap: 1.5rem; }
+.editorial-site {
+  --editorial-gap: 1.5rem;
+  --color-primary: var(--color-azure);
+  --color-primaryHover: var(--color-azureHover);
+  --font-manrope: var(--font-bricolage);
+  --font-heading: var(--font-bricolage), sans-serif;
+  --radius-card: 1.25rem;
+  --radius-feature: 2rem;
+  /* The navigation and hero frame share one edge, growing with very wide screens. */
+  --frame-width: max(84vw, min(100vw - 2rem, 100rem));
+}
+/* Theme utilities are compiled to fixed values, so point them at the public palette. */
+.editorial-site .text-primary { color: var(--color-primary); }
+.editorial-site h2.text-primary, .editorial-site .contact-links h2 { color: var(--color-text); }
+.editorial-site :is(a, button).bg-primary { background: var(--color-primary); }
+.editorial-site :is(a, button).bg-primary:hover { background: var(--color-primaryHover); }
+.editorial-site .booking-action.text-background { color: var(--color-background); }
 .editorial-site h1, .editorial-site h2 { font-weight: 400; }
 .editorial-site .text-eyebrow { color: var(--color-primary); font-size: var(--text-eyebrow); }
 .editorial-site .block-heading { gap: .75rem; margin-bottom: 2.5rem; max-width: 44rem; }

@@ -13,6 +13,29 @@
 .physician-directory-copy h2 { color: var(--color-primary); font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.3; overflow-wrap: anywhere; }
 .physician-directory-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-top: .5rem; border-top: 1px solid var(--color-border); color: var(--color-primary); }
 .physician-directory-link:hover { text-decoration: underline; text-underline-offset: .3em; }
+.physician-directory-card { display: flex; flex-direction: column; }
+.physician-directory-copy { flex: 1; align-content: start; }
+.physician-directory-copy .editorial-physician-actions { align-self: end; }
+.physician-credentials, .physician-excerpt { color: var(--color-textSecondary); font-size: .9375rem; }
+.physician-specialties { color: var(--color-primary); font-weight: 600; }
+.physician-excerpt { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-height: 1.75; }
+/* A single physician gets a full-width feature instead of one narrow card. */
+.physician-directory-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.editorial-site .physician-directory-grid > :only-child .physician-directory-frame, .profile-portrait {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  aspect-ratio: auto;
+  border-radius: var(--radius-card);
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--color-glow) 45%, transparent), transparent 70%), var(--color-surfaceTint);
+}
+.editorial-site .physician-directory-grid > :only-child .physician-directory-frame img { max-width: 15rem; aspect-ratio: 3 / 4; border-radius: var(--radius-card); }
+@media (min-width: 48rem) {
+  .physician-directory-grid > :only-child { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .physician-directory-grid > :only-child .physician-directory-copy { align-content: center; padding: clamp(1.5rem, 4vw, 3.5rem); }
+  .editorial-site .physician-directory-grid > :only-child h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 500; }
+  .physician-directory-grid > :only-child .physician-excerpt { -webkit-line-clamp: 6; }
+}
 
 /* Public profile: compact portrait, readable record and shared practice details. */
 .profile-page { padding-block: 1rem var(--spacing-section); background: var(--color-sectionAlt); }
@@ -20,8 +43,7 @@
 .profile-back:hover { text-decoration: underline; text-underline-offset: .3em; }
 .profile-layout { display: grid; gap: 2rem; align-items: start; }
 .profile-portrait-column { min-width: 0; }
-.profile-portrait { padding: .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); box-shadow: var(--shadow-soft); }
-.profile-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; border-radius: var(--radius-control); }
+.profile-portrait img { width: 100%; max-width: 15rem; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 25%; border-radius: var(--radius-control); }
 .profile-practice-name { margin: 1rem auto 0; max-width: 15rem; text-align: center; color: var(--color-textSecondary); font-size: .875rem; }
 .profile-content { min-width: 0; padding: clamp(1.5rem, 3vw, 3rem); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
 .profile-specialty { white-space: pre-line; }

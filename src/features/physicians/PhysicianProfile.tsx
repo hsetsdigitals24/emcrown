@@ -9,10 +9,13 @@ import { Eyebrow } from "@/components/ui/Typography";
 import PhysicianVisit from "@/features/physicians/PhysicianVisit";
 import { CLINICAL_COPY as copy } from "@/config/clinical";
 import { SITE_SEED } from "@/config/cms/content";
+import { physicianBookingHref } from "@/features/physicians/team-profiles";
 import { physicianName } from "@/lib/physician-name";
-import type { PublicPhysician } from "@/types/clinical";
-export default function PhysicianProfile({ record, site = SITE_SEED }: { record: PublicPhysician; site?: typeof SITE_SEED }) {
+import type { PublicPhysicianPage } from "@/types/clinical";
+export default function PhysicianProfile({ record, site = SITE_SEED }: { record: PublicPhysicianPage; site?: typeof SITE_SEED }) {
   const name = physicianName(record);
+  const focus = record.role || record.specialties;
+  const booking = physicianBookingHref(record);
   const facts = [
     { id: "credentials", label: copy.credentials, value: record.credentials },
     { id: "specialties", label: copy.specialties, value: record.specialties },
@@ -22,7 +25,7 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
     <PageHero>
       <Eyebrow>{copy.profileHeading}</Eyebrow>
       <h1 id="physician-heading">{name}</h1>
-      {record.specialties && <p className="profile-specialty">{record.specialties}</p>}
+      {focus && <p className="profile-specialty">{focus}</p>}
     </PageHero>
     <div className="profile-page"><Container>
     <Link href="/physicians" className="profile-back"><span aria-hidden="true">←</span>{copy.allPhysicians}</Link>
@@ -34,8 +37,8 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
         <p className="profile-practice-name">{site.footer.practiceName}</p>
       </aside>}
       <div className="profile-content">
-        <div className="profile-primary-action">{record.bookingAvailable ?
-          <Button href={`/book?physician=${encodeURIComponent(record.slug)}`} purpose="primary">{copy.book}<span aria-hidden="true">↗</span></Button> :
+        <div className="profile-primary-action">{booking ?
+          <Button href={booking} purpose="primary">{copy.book}<span aria-hidden="true">↗</span></Button> :
           <p className="profile-booking-status" role="status">{copy.bookingPaused}</p>}
         </div>
         <nav className="profile-navigation" aria-label={copy.profileExplore}>

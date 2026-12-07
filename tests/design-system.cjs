@@ -60,7 +60,7 @@ assert.doesNotMatch(hero, /<figcaption|editorial-trust|Call us|Free parking|ADA 
 assert.doesNotMatch(hero, /Compassionate and personalized care|reference-eyebrow/);
 assert.doesNotMatch(home, /href="tel:|editorial-mobile-call/);
 assert.doesNotMatch(home, /Our approach|Please bring to each appointment|Free parking|ADA accessible|pb-24/);
-assert.deepEqual([SITE_NAVIGATION.home, ...SITE_NAVIGATION.items].map(item => item.label), ['Home','About Us','Our Services','Appointment','Contact Us']);
+assert.deepEqual([SITE_NAVIGATION.home, ...SITE_NAVIGATION.items].map(item => item.label), ['Home','About Us','Our Services','Find your physician','Appointment','Contact Us']);
 
 assert.equal((home.match(/class="faq-item"/g) || []).length, 0);
 assert.equal((home.match(/class="reference-feature reference-service"/g) || []).length, 3);

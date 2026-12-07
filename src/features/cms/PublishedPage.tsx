@@ -15,7 +15,7 @@ import { contactEnv } from "@/features/contact/env";
 export default async function PublishedPage({ path }: { path: string }) {
   const definition = findDefinition(path);
   if (!definition) notFound();
-  const related = path === "/" ? [{ path: "/insurance" }] : path === "/physicians" ? PHYSICIAN_ENTRIES : path === "/resources" ? ARTICLE_ENTRIES : path === "/legal" ? LEGAL_ENTRIES : [];
+  const related = path === "/" ? [{ path: "/insurance" }] : path === "/physicians" ? [{ path: "/about" }, ...PHYSICIAN_ENTRIES] : path === "/resources" ? ARTICLE_ENTRIES : path === "/legal" ? LEGAL_ENTRIES : [];
   const data = await recoverPublicRead(() => Promise.all([
     publishedContent(path, definition.initial), publishedContent("/_site", findDefinition("/_site")!.initial),
     path === "/services" ? publicCollection(PRACTICE_SERVICES.map(entry => entry.path)) : {},
