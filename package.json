@@ -17,6 +17,7 @@
     "auth:mail-check": "node --conditions=react-server scripts/auth-mail-check.cjs",
     "test:auth-handover": "node --conditions=react-server tests/auth-handover.cjs",
     "test:cms": "node --conditions=react-server tests/cms.cjs",
+    "test:cms-services": "node tests/cms-services.cjs",
     "test:cms-selection": "node tests/cms-selection.cjs",
     "cv:assets": "node scripts/cv-assets.cjs",
     "appointments:deliver": "node --conditions=react-server scripts/appointments.cjs",

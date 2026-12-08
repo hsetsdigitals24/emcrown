@@ -7,6 +7,7 @@ import { validateRequest } from "@/features/auth/request";
 import { allowAttempt } from "@/features/auth/rate-limit";
 import { cmsJson, boundedBody } from "@/features/cms/http";
 import { CMS_POLICY } from "@/config/cms/copy";
+import { isManagedServicePath } from "@/features/cms/service-content";
 export async function GET(request: Request) {
   const token = await readSessionToken();
   if (!token) return cmsJson({ ok: false, code: "denied" }, 401);
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
     if (result.ok && ["publish", "unpublish"].includes(parsed.data.operation)) {
       revalidateTag("cms:public", { expire: 0 });
       revalidatePath(result.snapshot.path === "/_site" ? "/" : result.snapshot.path, result.snapshot.path === "/_site" ? "layout" : "page");
+      if (isManagedServicePath(result.snapshot.path)) revalidatePath("/services", "page");
     }
     return cmsJson(result, result.ok ? 200 : result.code === "conflict" ? 409 : result.code === "denied" ? 403 : 400);
   } catch { return cmsJson({ ok: false, code: "unavailable" }, 503); }

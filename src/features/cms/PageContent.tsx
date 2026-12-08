@@ -14,19 +14,22 @@ import { PRACTICE_SERVICES, SERVICES_SEED } from "@/config/pages/services";
 import { ServiceContent, ServicesContent } from "@/features/cms/ServicesContent";
 import { InformationContent, type CmsContext } from "@/features/cms/InformationContent";
 import type { CmsValues } from "@/types/cms";
+import type { PracticeService } from "@/types/service";
+import { serviceForPath, serviceFromValues } from "@/features/cms/service-content";
 import type { ContactVerification } from "@/types/contact";
-export default function PageContent({ path, values, siteValues, context = {}, preview = false, schedule, physicianRecords, contactVerification }: {
+export default function PageContent({ path, values, siteValues, context = {}, preview = false, schedule, physicianRecords, contactVerification, services: publishedServices }: {
   path: string; values: CmsValues; siteValues: CmsValues; context?: CmsContext; preview?: boolean; schedule?: MockSchedule; physicianRecords?: PublicPhysician[] | null;
-  contactVerification?: ContactVerification;
+  contactVerification?: ContactVerification; services?: PracticeService[];
 }) {
   if (path === "/about") return <AboutContent content={applyContent(ABOUT_SEED, values)} preview={preview} records={physicianRecords} />;
   if (path === SERVICES_SEED.path) {
-    const services = PRACTICE_SERVICES.filter(service => context[service.path] !== null)
+    const services = publishedServices ?? PRACTICE_SERVICES.filter(service => context[service.path] !== null)
       .map(service => applyContent({ content: service }, context[service.path] ?? {}).content);
     return <ServicesContent content={applyContent(SERVICES_SEED, values)} services={services} />;
   }
-  const service = PRACTICE_SERVICES.find(entry => entry.path === path);
-  if (service) {
+  if (serviceForPath(path)) {
+    const service = serviceFromValues(path, values);
+    if (!service) return null;
     const navigation = applyContent(SITE_SEED, siteValues).navigation;
     const backLabel = navigation.items.find(item => item.href === SERVICES_SEED.path)?.label ?? SERVICES_SEED.metadata.title;
     return <ServiceContent service={applyContent({ content: service }, values).content} backLabel={backLabel} />;

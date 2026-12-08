@@ -22,7 +22,7 @@ export function toPuckData(definition: CmsDefinition, values: CmsValues): CmsDat
   })) };
 }
 export function fromPuckData(definition: CmsDefinition, data: CmsData): CmsValues {
-  const values = { ...definition.initial };
+  const values = Object.fromEntries(definition.fields.map(field => [field.key, definition.initial[field.key] ?? ""]));
   for (const item of data.content) definition.fields.forEach((field, index) => { if (typeof item.props[`f${index}`] === "string") values[field.key] = item.props[`f${index}`]; });
   return values;
 }

@@ -29,7 +29,7 @@ export default function EditorPanels(props: EditorProps) {
   const { confirm, confirmation } = useConfirmation();
   const data = useCmsPuck(state => state.appState.data);
   const dispatch = useCmsPuck(state => state.dispatch);
-  const values = fromPuckData(definition, data);
+  const values = { ...props.snapshot.values, ...fromPuckData(definition, data) };
   const [snapshot, setSnapshot] = useState(props.snapshot);
   const [revisions, setRevisions] = useState(props.revisions);
   const [busy, setBusy] = useState(false);
