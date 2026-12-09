@@ -1,21 +1,21 @@
-/* Shared theme: proposed brand tokens, configurable pending verification. */
+/* Shared theme: brand tokens derived from the EmCrown logo (blue #284ECA, orange-red #F44911). */
 @import "tailwindcss";
 
 @theme inline {
-  --color-primary: #0B3D91;
-  --color-primaryHover: #082C6C;
-  --color-highlight: #2F6BFF;
-  --color-surfaceTint: #EEF3FB;
-  --color-surfaceSoft: #DCE6F7;
+  --color-primary: #284ECA;
+  --color-primaryHover: #1F3EA3;
+  --color-highlight: #4F6FE0;
+  --color-surfaceTint: #EEF2FC;
+  --color-surfaceSoft: #DCE4F8;
   --color-background: #FFFFFF;
-  --color-sectionAlt: #F6F8FC;
-  --color-navy: #0A1F4D;
-  --color-accentOrange: #EB6C1B;
-  --color-accentOrangeHover: #EB6C1B;
-  --color-accentOrangeDark: #C2410C;
-  --color-azure: #1767C8;
-  --color-azureHover: #1153A6;
-  --color-glow: #6CC4FF;
+  --color-sectionAlt: #F6F8FD;
+  --color-navy: #14286B;
+  --color-accentOrange: #F44911;
+  --color-accentOrangeHover: #DB3F0C;
+  --color-accentOrangeDark: #C2380A;
+  --color-azure: #284ECA;
+  --color-azureHover: #1F3EA3;
+  --color-glow: #8FA7F0;
   --color-ink: #03070D;
   --color-footer: #070B12;
   --color-text: #0F172A;
@@ -45,8 +45,8 @@
   --leading-heading: 1.15;
   --leading-body: 1.65;
   --tracking-eyebrow: 0.16em;
-  --shadow-soft: 0 8px 32px rgb(10 31 77 / 0.06);
-  --shadow-raised: 0 12px 40px rgb(10 31 77 / 0.12);
+  --shadow-soft: 0 8px 32px rgb(20 40 107 / 0.06);
+  --shadow-raised: 0 12px 40px rgb(20 40 107 / 0.12);
 }
 
 @layer base {
@@ -496,7 +496,7 @@
 }
 
 /* Brand loaders leave content accessible without scripting and never wait indefinitely. */
-.brand-logo { flex-shrink: 0; width: 40px; height: 41px; object-fit: contain; }
+.brand-logo { flex-shrink: 0; width: 54px; height: 41px; object-fit: contain; }
 .brand-link { gap: 0.5rem; }
 /* Suppress the retired generated cross, including during stylesheet refreshes. */
 .brand-link::before { content: none; display: none; }

@@ -5,14 +5,13 @@ import PublishedPage from "@/features/cms/PublishedPage";
 import { cmsMetadata } from "@/features/cms/metadata";
 import { publishedContent } from "@/features/cms/public";
 import { SITE_SEED } from "@/config/cms/content";
-import { PHYSICIAN_ENTRIES } from "@/config/cms/content";
 import { findDefinition } from "@/config/cms/registry";
 import { findPhysicianPage } from "@/features/physicians/public-page";
 import { PublicPhysicianDetail } from "@/features/physicians/PublicPhysicians";
 import { SITE_SETTINGS } from "@/config/practice";
 import "@/features/clinical/styles.css";
 type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() { return PHYSICIAN_ENTRIES.map(entry => ({ slug: entry.slug })); }
+// Rendered per request: profiles come from the database, and the nonce CSP needs request headers.
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params; const record = await findPhysicianPage(slug);
   if (!record) { const path = `/physicians/${slug}`; if (!findDefinition(path)) notFound(); return cmsMetadata(path); }
