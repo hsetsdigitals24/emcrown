@@ -1,4 +1,5 @@
 // Server component: readable guide content and direct navigation shared by both catalogs.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import Image from "next/image";
 import Link from "next/link";
 export default function GuideCard({ title, description, category, href, action, heading: Heading = "h3", image, showImage = false }: {
@@ -10,6 +11,6 @@ export default function GuideCard({ title, description, category, href, action, 
     {category && <span className="service-tag">{category}</span>}
     <Heading className="font-heading"><Link href={href}>{title}</Link></Heading>
     <p>{description}</p>
-    <Link className="editorial-card-link" href={href}>{action}<span aria-hidden="true">↗</span></Link>
+    <Link className="editorial-card-link" href={href}>{action}<GlyphIcon name="external" /></Link>
   </div>;
 }

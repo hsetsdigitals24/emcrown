@@ -1,4 +1,5 @@
 // Server component: homepage hero with CMS copy, service callouts and practical visit facts.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import HeroCallouts from "@/components/home/HeroCallouts";
 import HeroFacts from "@/components/home/HeroFacts";
 import HeroVideo from "@/components/home/HeroVideo";
@@ -25,8 +26,8 @@ export default function Hero({ content, services, hours }: { content: HeroConten
         cmsFields={{ headline: "hero.headline", highlightedPhrase: "hero.highlightedPhrase" }}>{content.headline}</Heading>
       {content.subheading && <p data-cms-field="hero.subheading">{content.subheading}</p>}
       <div className="home-hero-actions">
-        <Button purpose="primary" bookingAction href={content.buttonLink} cmsField="hero.buttonLabel">{content.buttonLabel}<span aria-hidden="true">→</span></Button>
-        {services?.buttonLabel && <Button className="home-hero-secondary" href={services.buttonLink} cmsField="services.buttonLabel">{services.buttonLabel}<span aria-hidden="true">→</span></Button>}
+        <Button purpose="primary" bookingAction href={content.buttonLink} cmsField="hero.buttonLabel">{content.buttonLabel}<GlyphIcon name="arrowRight" /></Button>
+        {services?.buttonLabel && <Button className="home-hero-secondary" href={services.buttonLink} cmsField="services.buttonLabel">{services.buttonLabel}<GlyphIcon name="arrowRight" /></Button>}
       </div>
     </PageHero>
   </section>;

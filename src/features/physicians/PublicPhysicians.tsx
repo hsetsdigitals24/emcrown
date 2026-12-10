@@ -1,4 +1,5 @@
 // Server public profiles: only explicitly published fields; private contacts and CVs are never rendered.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import Button from "@/components/ui/Button";
 import { physicianName } from "@/lib/physician-name";
 import Image from "next/image";
@@ -27,7 +28,7 @@ export function PublicPhysicianList({ records, content, site }: { records: Publi
             {record.credentials && <p className="physician-credentials">{record.credentials}</p>}
             {focus && <p className="physician-specialties">{focus}</p>}
             {record.bio && <p className="physician-excerpt">{record.bio}</p>}
-            <div className="editorial-physician-actions"><Link className="physician-directory-link" href={`/physicians/${record.slug}`}>{site.catalog.physicianLink}<span aria-hidden="true">↗</span></Link>
+            <div className="editorial-physician-actions"><Link className="physician-directory-link" href={`/physicians/${record.slug}`}>{site.catalog.physicianLink}<GlyphIcon name="external" /></Link>
               {booking && <Button purpose="primary" href={booking}>{c.book}</Button>}</div>
           </div>
         </article>;

@@ -497,6 +497,13 @@
 
 /* Brand loaders leave content accessible without scripting and never wait indefinitely. */
 .brand-logo { flex-shrink: 0; width: 54px; height: 41px; object-fit: contain; }
+/* Inline Lucide marks sit on the text baseline and inherit its colour and size. */
+.glyph-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; line-height: 1; vertical-align: -0.15em; }
+.glyph-icon > svg { display: block; }
+/* Full lockup: the light-ink copy is hidden until a dark backdrop swaps it in. */
+.brand-logo-full { display: block; flex-shrink: 0; }
+.brand-logo-full img { display: block; width: auto; height: 2rem; }
+.brand-logo-full-light { display: none !important; }
 .brand-link { gap: 0.5rem; }
 /* Suppress the retired generated cross, including during stylesheet refreshes. */
 .brand-link::before { content: none; display: none; }

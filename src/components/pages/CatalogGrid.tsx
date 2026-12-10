@@ -1,4 +1,5 @@
 // Server component: reusable typed service, physician, resource and policy cards.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import Image from "next/image";
 import GuideCard from "@/components/pages/GuideCard";
 import { GUIDE_CARD_COPY } from "@/config/pages/guide-card";
@@ -23,6 +24,6 @@ function CatalogCard({ entry, actionLabel, images, portraits }: { entry: PublicE
       <span className="service-tag">{entry.category}</span>
       <h2 className="font-heading text-2xl font-light text-primary"><Link href={entry.path}>{entry.title}</Link></h2>
       <p className="text-textSecondary">{entry.hero.body}</p>
-      <Link className="inline-flex min-h-target items-center gap-3 text-primary" href={entry.path}>{actionLabel}<span aria-hidden="true">↗</span></Link>
+      <Link className="inline-flex min-h-target items-center gap-3 text-primary" href={entry.path}>{actionLabel}<GlyphIcon name="external" /></Link>
     </div>;
 }

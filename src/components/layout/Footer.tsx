@@ -1,4 +1,5 @@
 // Server component: aligned practice, contact, navigation and visit columns with a separate legal bar.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import BrandLogo from "@/components/ui/BrandLogo";
 import ContactIcon from "@/components/ui/ContactIcon";
 import Link from "@/components/layout/PublicLink";
@@ -32,7 +33,7 @@ export default function Footer({ content }: { content: FooterContent }) {
         <div className="footer-group">
           <h2 className="footer-group-title">{content.panels?.hoursTitle ?? content.hoursLabel}</h2>
           <div className="footer-hours">{content.hours.map((hours) => <p key={hours}>{hours}</p>)}</div>
-          {cta && <Link className="footer-cta" href={ctaHref ?? cta.href}>{cta.label}<span aria-hidden="true">↗</span></Link>}
+          {cta && <Link className="footer-cta" href={ctaHref ?? cta.href}>{cta.label}<GlyphIcon name="external" /></Link>}
         </div>
       </div>
     </Container>

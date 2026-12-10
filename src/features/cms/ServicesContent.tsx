@@ -1,4 +1,5 @@
 // Shared presentation: the Services catalog and the same editable details in CMS preview.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import Link from "next/link";
 import type { SERVICES_SEED } from "@/config/pages/services";
 import type { PracticeService } from "@/types/service";
@@ -45,7 +46,7 @@ export function ServiceContent({ service, backLabel }: { service: PracticeServic
     </PageHero>
     <div className="practice-services-body"><Container>
       <div className="practice-service-detail-copy">
-        <Link href="/services" className="practice-service-back"><span aria-hidden="true">←</span>{backLabel}</Link>
+        <Link href="/services" className="practice-service-back"><GlyphIcon name="arrowLeft" />{backLabel}</Link>
         {items.length > 0 && <Reveal className="w-full" selector=".practice-service-detail-card" duration={520} interval={70}>
           <ul id="service-options" className="practice-service-detail-grid" role="list" tabIndex={-1}>
             {items.map(({ text, field }) => <li key={field} className="practice-service-detail-card" data-cms-field={field}>{text}</li>)}

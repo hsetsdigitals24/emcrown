@@ -1,6 +1,7 @@
 // Client island: rotate two permanently attached faces, with hover and accessible controls.
 // @refresh reset
 "use client";
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import { useMobileCardTurn } from "@/components/motion/useMobileCardTurn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 export default function GuideFlip({ front, children, label, closeLabel }: { front: ReactNode; children: ReactNode; label: string; closeLabel: string }) {
@@ -27,8 +28,8 @@ export default function GuideFlip({ front, children, label, closeLabel }: { fron
     onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) turnTo(false); }}
     onKeyDown={(event) => { if (event.key === "Escape") turnTo(false, true); }}>
     <div className="guide-turn">
-      <div className="guide-front" aria-hidden={open}>{front}<button type="button" className="guide-turn-button" tabIndex={open ? -1 : 0} aria-expanded={open} onClick={() => turnTo(true, true)}>{label}<span aria-hidden="true"> ↻</span></button></div>
-      <div className="guide-back" inert={!open}>{children}<button type="button" className="guide-close" onClick={() => turnTo(false, true)}>{closeLabel}<span aria-hidden="true"> ↶</span></button></div>
+      <div className="guide-front" aria-hidden={open}>{front}<button type="button" className="guide-turn-button" tabIndex={open ? -1 : 0} aria-expanded={open} onClick={() => turnTo(true, true)}>{label}{" "}<GlyphIcon name="redo" /></button></div>
+      <div className="guide-back" inert={!open}>{children}<button type="button" className="guide-close" onClick={() => turnTo(false, true)}>{closeLabel}{" "}<GlyphIcon name="undo" /></button></div>
     </div>
   </div>;
 }

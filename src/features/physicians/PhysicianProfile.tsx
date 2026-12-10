@@ -1,4 +1,5 @@
 // Server component: published physician information and shared practice contact details.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/layout/Container";
@@ -28,7 +29,7 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
       {focus && <p className="profile-specialty">{focus}</p>}
     </PageHero>
     <div className="profile-page"><Container>
-    <Link href="/physicians" className="profile-back"><span aria-hidden="true">←</span>{copy.allPhysicians}</Link>
+    <Link href="/physicians" className="profile-back"><GlyphIcon name="arrowLeft" />{copy.allPhysicians}</Link>
     <div className={`profile-layout ${record.photo ? "" : "profile-layout-text"}`}>
       {record.photo && <aside className="profile-portrait-column">
         <Reveal duration={550}><figure className="profile-portrait">
@@ -38,7 +39,7 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
       </aside>}
       <div className="profile-content">
         <div className="profile-primary-action">{booking ?
-          <Button href={booking} purpose="primary">{copy.book}<span aria-hidden="true">↗</span></Button> :
+          <Button href={booking} purpose="primary">{copy.book}<GlyphIcon name="external" /></Button> :
           <p className="profile-booking-status" role="status">{copy.bookingPaused}</p>}
         </div>
         <nav className="profile-navigation" aria-label={copy.profileExplore}>
@@ -51,7 +52,7 @@ export default function PhysicianProfile({ record, site = SITE_SEED }: { record:
           <p>{record.bio}</p>
         </section>}
         {facts.length > 0 && <div className="profile-facts">{facts.map(fact => <details key={fact.id} id={`physician-${fact.id}`} open>
-          <summary>{fact.label}<span aria-hidden="true">+</span></summary><p>{fact.value}</p>
+          <summary>{fact.label}<GlyphIcon name="plus" /></summary><p>{fact.value}</p>
         </details>)}</div>}
         <PhysicianVisit site={site} />
       </div>

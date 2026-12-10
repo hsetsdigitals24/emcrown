@@ -1,5 +1,6 @@
 // Client notification: timed feedback with a separate exit phase and accessible pause controls.
 "use client";
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import { useEffect, useRef, useState } from "react";
 import { ADMIN_COPY, TOAST_POLICY } from "@/config/admin";
 export default function Toast({ message, success = false, duration = success ? TOAST_POLICY.successMs : TOAST_POLICY.errorMs, onDismiss }: { message: string; success?: boolean; duration?: number; onDismiss?: () => void }) {
@@ -23,8 +24,8 @@ export default function Toast({ message, success = false, duration = success ? T
   return <div className={`admin-toast ${success ? "is-success" : "is-error"}${exiting ? " is-exiting" : ""}`} role={success ? "status" : "alert"}
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
     onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
-    <span className="toast-symbol" aria-hidden="true">{success ? "✓" : "!"}</span>
+    <GlyphIcon className="toast-symbol" name={success ? "check" : "alert"} />
     <div><strong>{success ? ADMIN_COPY.success : ADMIN_COPY.error}</strong><p>{message}</p></div>
-    <button type="button" onClick={() => setExiting(true)} aria-label={ADMIN_COPY.dismiss}>×</button>
+    <button type="button" onClick={() => setExiting(true)} aria-label={ADMIN_COPY.dismiss}><GlyphIcon name="close" /></button>
   </div>;
 }

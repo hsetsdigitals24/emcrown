@@ -1,4 +1,5 @@
 // Shared presentation: supplied biographies and approved portraits, with native disclosures.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import Image from "next/image";
 import Container from "@/components/layout/Container";
 import FeatureIcon from "@/components/home/FeatureIcon";
@@ -46,7 +47,7 @@ export default function AboutTeam({ content, records }: { content: typeof ABOUT_
       </Reveal>
       {content.buttonLabel && content.buttonLink && <div className="mt-8 flex justify-center text-center">
         <Button purpose="primary" href={content.buttonLink} cmsField="team.buttonLabel" className="gap-2">
-          {content.buttonLabel}<span aria-hidden="true">›</span>
+          {content.buttonLabel}<GlyphIcon name="chevronRight" />
         </Button>
       </div>}
     </Container>

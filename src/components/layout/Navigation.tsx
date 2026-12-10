@@ -1,4 +1,5 @@
 // Server component: native disclosure navigation works with keyboard and without JS.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import "@/components/layout/navigation.css";
 import BrandLogo from "@/components/ui/BrandLogo";
 import Image from "next/image";
@@ -19,7 +20,7 @@ export default function Navigation({ content, contact, currentPath }: { content:
         <p><ContactIcon kind="clock" />{contact.hours[0]}</p>
       </div></div>}
       <nav aria-label={content.label} className="navigation-pill" data-cms-group="navigation">
-      <Link href={content.brand.href} aria-label={content.brand.label} className="brand-link"><BrandLogo /><span className="navigation-brand-copy"><NavigationLabel label={content.brand.label} />{content.tagline && <small data-cms-field="navigation.tagline"><NavigationLabel label={content.tagline} /></small>}</span></Link>
+      <Link href={content.brand.href} aria-label={content.brand.label} className="brand-link"><BrandLogo variant="full" /></Link>
       <ul className="hidden items-center gap-2 xl:flex">
         {content.home && <li><NavigationItemLink className="navigation-link navigation-home" href={content.home.href} currentPath={currentPath}
           label={content.home.label} cmsField="navigation.home.label"><NavigationLabel label={content.home.label} /></NavigationItemLink></li>}
@@ -41,7 +42,7 @@ export default function Navigation({ content, contact, currentPath }: { content:
         <summary className="navigation-link hamburger-toggle cursor-pointer" aria-label={content.menuLabel}><span className="hamburger-icon" aria-hidden="true"><span /><span /><span /></span><span className="sr-only">{content.menuLabel}</span></summary>
         <div className="menu-backdrop" aria-hidden="true" />
         <ul className="navigation-mobile-panel">
-          <li className="navigation-drawer-close"><button type="button" className="navigation-link" aria-label={`Close ${content.menuLabel.toLowerCase()}`} data-close-navigation><span aria-hidden="true">×</span></button></li>
+          <li className="navigation-drawer-close"><button type="button" className="navigation-link" aria-label={`Close ${content.menuLabel.toLowerCase()}`} data-close-navigation><GlyphIcon name="close" /></button></li>
           {content.home && <li><NavigationItemLink className="navigation-link navigation-home" href={content.home.href} currentPath={currentPath}>{content.home.label}</NavigationItemLink></li>}{content.items.map((item) => <li key={item.href}>
           {item.previews?.length ? <details className="mobile-submenu">
             <NavigationItemLink href={item.href} currentPath={currentPath} disclosure>{item.label}<NavIcon dropdown /></NavigationItemLink>

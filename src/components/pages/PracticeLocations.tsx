@@ -1,4 +1,5 @@
 // Server component: native location disclosure selector works without JavaScript.
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import PracticeMap from "@/components/ui/PracticeMap";
 import { singlePractice } from "@/lib/practice";
 import type { PracticeConfig, PracticeLocation } from "@/types/public";
@@ -7,7 +8,7 @@ function LocationDetails({ location, copy: CONTACT_COPY }: { location: PracticeL
   return <div className="public-location-layout"><PracticeMap address={location.address} label={location.mapLabel} />
     <div className="location-details"><address>{location.address}</address><dl className="space-y-4">
       <div><dt>{CONTACT_COPY.hours}</dt><dd>{location.hours}</dd></div>
-    </dl><a className="inline-flex min-h-target items-center gap-3 text-primary" href={location.directions.href}>{location.directions.label}<span aria-hidden="true">↗</span></a></div>
+    </dl><a className="inline-flex min-h-target items-center gap-3 text-primary" href={location.directions.href}>{location.directions.label}<GlyphIcon name="external" /></a></div>
   </div>;
 }
 export default function PracticeLocations({ practice, copy: CONTACT_COPY = DEFAULT_COPY }: { practice: PracticeConfig; copy?: typeof DEFAULT_COPY }) {

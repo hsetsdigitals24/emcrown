@@ -1,5 +1,6 @@
 // Client component: local search filters public navigation without URLs or analytics.
 "use client";
+import GlyphIcon from "@/components/ui/GlyphIcon";
 import { useState } from "react";
 import Link from "@/components/layout/PublicLink";
 import type { ContentLink } from "@/types/content";
@@ -14,7 +15,7 @@ export default function PageSearch({ pages, copy }: { pages: ContentLink[]; copy
     <input id="page-search-input" type="search" value={query} placeholder={copy.searchPlaceholder} onChange={(event) => setQuery(event.target.value)} />
     <div aria-live="polite">{matches.length === 0 && <p>{copy.searchEmpty}</p>}</div>
     {matches.length > 0 && <ul>{matches.map((page) => <li key={page.href}>
-      <Link href={page.href} prefetch={false}>{page.label}<span aria-hidden="true">→</span></Link>
+      <Link href={page.href} prefetch={false}>{page.label}<GlyphIcon name="arrowRight" /></Link>
     </li>)}</ul>}
   </section>;
 }
